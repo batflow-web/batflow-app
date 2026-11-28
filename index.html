@@ -38,60 +38,44 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6
   <h4>👤 Approve Users</h4><div id="aU"></div><h4>📥 Deposits</h4><div id="aD"></div><h4>📤 Withdraws</h4><div id="aW"></div><h4>🏆 Settle Bets</h4><div id="aB"></div>
 </div>
 <script>
-firebase.initializeApp({apiKey:"AIzaSyB0Y1pHxUrnjZdYLiZtrhlak8qMXsQ2wu4",authDomain:"://firebaseapp.com",projectId:"batflow-e63b7",storageBucket:"batflow-e63b7.firebasestorage.app",messagingSenderId:"30081453878",appId:"1:30081453878:web:fb803ec722c6073fd0ed97"});
-var db=firebase.firestore();
-db.settings({experimentalForceLongPolling:true});
-var me="",bal=0;
+firebase.initializeApp({apiKey:"AIzaSyB0Y1pHxUrnjZdYLiZtrhlak8qMXsQ2wu4",authDomain:"://firebaseapp.com",databaseURL:"https://firebaseio.com",projectId:"batflow-e63b7"});
+var db=firebase.database(),me="",bal=0;
 function go(s){['home','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));}
 function reg(){
-  var u=document.getElementById('lUser').value.trim().toLowerCase(),p=document.getElementById('lPass').value.trim();
-  if(!u||!p||u==="admin")return alert("Enter valid Username & Password!");
-  document.getElementById('msg').innerText="⏳ Sending request...";
-  db.collection("users").doc(u).set({pass:p,bal:0,ok:false}).then(function(){
-    document.getElementById('msg').innerText="✅ Request Sent! Admin can approve now.";
-  }).catch(function(e){alert("Firebase Error: "+e.message);});
+  var u=lUser.value.trim().toLowerCase(),p=lPass.value.trim();if(!u||!p||u==="admin")return alert("Invalid!");
+  msg.innerText="⏳ Sending...";
+  db.ref("users/"+u).once("value",s=>{
+    if(s.exists())return alert("Username exists!");
+    db.ref("users/"+u).set({pass:p,bal:0,ok:false}).then(()=>msg.innerText="✅ Request Sent! Admin can approve now.");
+  });
 }
 function login(){
   var u=lUser.value.trim().toLowerCase(),p=lPass.value.trim();
   if(u==="admin"){if(p!=="admin123")return alert("Wrong Pass!");auth.classList.add('hide');adm.classList.remove('hide');loadAdm();return;}
-  db.collection("users").doc(u).get().then(s=>{
-    if(!s.exists||s.data().pass!==p)return alert("Wrong Login!");if(!s.data().ok)return msg.innerText="⏳ Pending Admin Approval!";
+  db.ref("users/"+u).once("value",s=>{
+    if(!s.exists()||s.val().pass!==p)return alert("Wrong Login!");
+    if(!s.val().ok)return msg.innerText="⏳ Waiting for Admin Approval!";
     me=u;uName.innerText=u.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');
     fetch("https://cricapi.com").then(r=>r.json()).then(res=>{
       liveBox.innerHTML=res.data.filter(m=>m.ms==="live"||m.ms==="fixture").slice(0,8).map(m=>"<div class='card'><b>"+m.t1+" vs "+m.t2+"</b><br><small>"+m.status+"</small><br><button class='r' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('"+m.t1+"',1.88)\">"+m.t1+" 1.88</button> <button class='b' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('"+m.t2+"',1.92)\">"+m.t2+" 1.92</button></div>").join('');
     });
-    db.collection("users").doc(u).onSnapshot(d=>{bal=d.data().bal;uBal.innerText=bal;});
-    db.collection("deposits").where("u","==",me).onSnapshot(q=>dList.innerHTML=q.docs.map(d=>"<div>"+d.data().utr+" ₹"+d.data().a+" <b>"+d.data().st+"</b></div>").join(''));
-    db.collection("withdrawals").where("u","==",me).onSnapshot(q=>wList.innerHTML=q.docs.map(d=>"<div>₹"+d.data().a+" <b>"+d.data().st+"</b></div>").join(''));
-    db.collection("bets").where("u","==",me).onSnapshot(q=>bList.innerHTML=q.docs.map(d=>"<div>"+d.data().sel+" ₹"+d.data().s+" -> "+d.data().w+" <b>"+d.data().st+"</b></div>").join(''));
+    db.ref("users/"+u+"/bal").on("value",d=>{bal=d.val()||0;uBal.innerText=bal;});
+    db.ref("deposits").on("value",q=>{var h="";q.forEach(c=>{if(c.val().u===me)h+="<div>"+c.val().utr+" ₹"+c.val().a+" <b>"+c.val().st+"</b></div>";});dList.innerHTML=h;});
+    db.ref("withdrawals").on("value",q=>{var h="";q.forEach(c=>{if(c.val().u===me)h+="<div>₹"+c.val().a+" <b>"+c.val().st+"</b></div>";});wList.innerHTML=h;});
+    db.ref("bets").on("value",q=>{var h="";q.forEach(c=>{if(c.val().u===me)h+="<div>"+c.val().sel+" ₹"+c.val().s+" -> "+c.val().w+" <b>"+c.val().st+"</b></div>";});bList.innerHTML=h;});
   });
 }
-function bet(s,o){var a=Number(prompt("Bet "+s+" (@"+o+"):"));if(a>=100&&a<=bal){db.collection("users").doc(me).update({bal:bal-a});db.collection("bets").add({u:me,sel:s,s:a,w:Math.round(a*o),st:"UNSETTLED"});alert("Placed!");}}
-function subDep(){if(dUtr.value&&dAmt.value)db.collection("deposits").add({u:me,utr:dUtr.value,a:Number(dAmt.value),st:"PENDING"}).then(()=>alert("Sent!"));}
-function subWith(){var a=Number(wAmt.value);if(wUpi.value&&a>=500&&a<=bal){db.collection("users").doc(me).update({bal:bal-a});db.collection("withdrawals").add({u:me,upi:wUpi.value,a:a,st:"PENDING"}).then(()=>alert("Sent!"));}}
+function bet(s,o){var a=Number(prompt("Bet "+s+" (@"+o+"):"));if(a>=100&&a<=bal){db.ref("users/"+me+"/bal").set(bal-a);db.ref("bets").push({u:me,sel:s,s:a,w:Math.round(a*o),st:"UNSETTLED"});alert("Placed!");}}
+function subDep(){if(dUtr.value&&dAmt.value)db.ref("deposits").push({u:me,utr:dUtr.value,a:Number(dAmt.value),st:"PENDING"}).then(()=>alert("Sent!"));}
+function subWith(){var a=Number(wAmt.value);if(wUpi.value&&a>=500&&a<=bal){db.ref("users/"+me+"/bal").set(bal-a);db.ref("withdrawals").push({u:me,upi:wUpi.value,a:a,st:"PENDING"}).then(()=>alert("Sent!"));}}
 function loadAdm(){
-  aU.innerHTML="Loading...";
-  db.collection("users").get().then(function(q){
-    var h="";
-    q.forEach(function(d){
-      if(!d.data().ok) h+="<div class='card'>User: <b>"+d.id+"</b> <button onclick=\"appU('"+d.id+"')\" class='g' style='border:none;color:#fff;padding:5px 10px;float:right'>Approve</button></div>";
-    });
-    aU.innerHTML=h||"No pending users";
-  }).catch(function(e){aU.innerHTML="Error: "+e.message;});
-
-  db.collection("deposits").where("st","==","PENDING").get().then(function(q){
-    aD.innerHTML=q.docs.map(function(d){return "<div class='card'>"+d.data().u+" ₹"+d.data().a+" ("+d.data().utr+") <button onclick=\"appD('"+d.id+"','"+d.data().u+"',"+d.data().a+")\" class='g' style='border:none;color:#fff;padding:4px'>Approve</button></div>";}).join('')||"None";
-  });
-  db.collection("withdrawals").where("st","==","PENDING").get().then(function(q){
-    aW.innerHTML=q.docs.map(function(d){return "<div class='card'>"+d.data().u+" ₹"+d.data().a+" "+d.data().upi+" <button onclick=\"db.collection('withdrawals').doc('"+d.id+"').update({st:'PAID'}).then(loadAdm)\" class='b' style='border:none;color:#fff;padding:4px'>Paid</button></div>";}).join('')||"None";
-  });
-  db.collection("bets").where("st","==","UNSETTLED").get().then(function(q){
-    aB.innerHTML=q.docs.map(function(d){return "<div class='card'>"+d.data().u+": "+d.data().sel+" <button onclick=\"setB('"+d.id+"','"+d.data().u+"',"+d.data().w+",'WON')\" class='g' style='border:none;color:#fff;padding:3px'>WON</button> <button onclick=\"db.collection('bets').doc('"+d.id+"').update({st:'LOST'}).then(loadAdm)\" class='r' style='border:none;color:#fff;padding:3px'>LOST</button></div>";}).join('')||"None";
-  });
+  db.ref("users").on("value",q=>{var h="";q.forEach(c=>{if(!c.val().ok)h+="<div class='card'>"+c.key+" <button onclick=\"db.ref('users/"+c.key+"').update({ok:true,bal:500})\" class='g' style='border:none;color:#fff;padding:4px'>Approve</button></div>";});aU.innerHTML=h||"None";});
+  db.ref("deposits").on("value",q=>{var h="";q.forEach(c=>{var x=c.val();if(x.st==="PENDING")h+="<div class='card'>"+x.u+" ₹"+x.a+" ("+x.utr+") <button onclick=\"appD('"+c.key+"','"+x.u+"',"+x.a+")\" class='g' style='border:none;color:#fff;padding:4px'>Approve</button></div>";});aD.innerHTML=h||"None";});
+  db.ref("withdrawals").on("value",q=>{var h="";q.forEach(c=>{var x=c.val();if(x.st==="PENDING")h+="<div class='card'>"+x.u+" ₹"+x.a+" "+x.upi+" <button onclick=\"db.ref('withdrawals/"+c.key+"').update({st:'PAID'})\" class='b' style='border:none;color:#fff;padding:4px'>Paid</button></div>";});aW.innerHTML=h||"None";});
+  db.ref("bets").on("value",q=>{var h="";q.forEach(c=>{var x=c.val();if(x.st==="UNSETTLED")h+="<div class='card'>"+x.u+": "+x.sel+" <button onclick=\"setB('"+c.key+"','"+x.u+"',"+x.w+",'WON')\" class='g' style='border:none;color:#fff;padding:3px'>WON</button> <button onclick=\"db.ref('bets/"+c.key+"').update({st:'LOST'})\" class='r' style='border:none;color:#fff;padding:3px'>LOST</button></div>";});aB.innerHTML=h||"None";});
 }
-function appU(u){db.collection("users").doc(u).update({ok:true,bal:500}).then(function(){alert(u+" Approved!");loadAdm();});}
-function appD(id,u,a){db.collection("users").doc(u).get().then(function(s){db.collection("users").doc(u).update({bal:(s.data().bal||0)+a});db.collection("deposits").doc(id).update({st:"APPROVED"}).then(loadAdm);});}
-function setB(id,u,w,r){db.collection("users").doc(u).get().then(function(s){db.collection("users").doc(u).update({bal:(s.data().bal||0)+w});});db.collection("bets").doc(id).update({st:r}).then(loadAdm);}
+function appD(k,u,a){db.ref("users/"+u+"/bal").once("value",s=>{db.ref("users/"+u+"/bal").set((s.val()||0)+a);db.ref("deposits/"+k).update({st:"APPROVED"});});}
+function setB(k,u,w,r){db.ref("users/"+u+"/bal").once("value",s=>{db.ref("users/"+u+"/bal").set((s.val()||0)+w);});db.ref("bets/"+k).update({st:r});}
 </script>
 </body>
 </html>
