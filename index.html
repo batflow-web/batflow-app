@@ -3,6 +3,8 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Batflow - Live Exchange</title>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
 body{background:#f1f5f9;color:#111;padding-bottom:65px}
@@ -22,7 +24,7 @@ input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:6
   <p style="font-size:11px;margin-bottom:20px;color:#94a3b8">CRICKET EXCHANGE & GAMING</p>
   <div style="background:#1e293b;padding:20px;border-radius:12px;border:1px solid #facc15;max-width:360px;margin:auto">
     <input id="lUser" placeholder="Username (Admin: admin)">
-    <input id="lPass" type="password" placeholder="Password (Admin: admin123)">
+    <input id="lPass" type="password" placeholder="Password">
     <button class="btn g" onclick="login()">LOGIN</button>
     <button class="btn" style="background:#d97706" onclick="reg()">NEW USER SIGN UP</button>
     <p id="msg" style="color:#fde047;font-size:12px;margin-top:10px"></p>
@@ -58,11 +60,11 @@ input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:6
   </div>
   <div id="bets" class="hide card"><b>My Bets</b><div id="bList" style="font-size:12px;margin-top:8px"></div></div>
   <a href="https://wa.me" target="_blank" style="position:fixed;right:12px;bottom:60px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-size:11px;font-weight:bold">💬 Support</a>
-  <div class="nav"><div onclick="go('home')">🏠 Home</div><div onclick="go('bets')">📌 My Bets</div><div onclick="go('dep')">➕ Deposit</div><div onclick="logout()">🚪 Exit</div></div>
+  <div class="nav"><div onclick="go('home')">🏠 Home</div><div onclick="go('bets')">📌 My Bets</div><div onclick="go('dep')">➕ Deposit</div><div onclick="location.reload()">🚪 Exit</div></div>
 </div>
 
 <div id="adm" class="hide" style="padding:10px">
-  <div class="hdr"><b style="color:#facc15">MASTER ADMIN</b><button onclick="logout()" class="r" style="border:none;padding:6px 12px;color:#fff;border-radius:4px">Logout</button></div>
+  <div class="hdr"><b style="color:#facc15">MASTER ADMIN</b><button onclick="location.reload()" class="r" style="border:none;padding:6px 12px;color:#fff;border-radius:4px">Logout</button></div>
   <h4 style="margin:10px 0">👤 Pending User Approvals</h4><div id="aUsers"></div>
   <h4 style="margin:10px 0">📥 Pending Deposits</h4><div id="aDeps"></div>
   <h4 style="margin:10px 0">📤 Pending Withdrawals</h4><div id="aWiths"></div>
@@ -70,78 +72,82 @@ input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:6
 </div>
 
 <script>
-var db = JSON.parse(localStorage.getItem('batflow_db')) || { users:{}, deps:[], withs:[], bets:[] };
-var me = "";
-function save(){ localStorage.setItem('batflow_db', JSON.stringify(db)); }
-function go(s){ ['home','dep','with','bets'].forEach(function(x){ document.getElementById(x).classList.toggle('hide', x!==s); }); }
-function logout(){ me=""; auth.classList.remove('hide'); app.classList.add('hide'); adm.classList.add('hide'); }
+firebase.initializeApp({apiKey:"AIzaSyB0Y1pHxUrnjZdYLiZtrhlak8qMXsQ2wu4",authDomain:"://firebaseapp.com",projectId:"batflow-e63b7",storageBucket:"batflow-e63b7.firebasestorage.app",messagingSenderId:"30081453878",appId:"1:30081453878:web:fb803ec722c6073fd0ed97"});
+var db=firebase.firestore(), me="", bal=0;
+function go(s){['home','dep','with','bets'].forEach(function(x){document.getElementById(x).classList.toggle('hide',x!==s);});}
 
 function reg(){
   var u=lUser.value.trim().toLowerCase(), p=lPass.value.trim();
   if(!u||!p||u==="admin") return alert("Enter valid Username & Password!");
-  if(db.users[u]) return alert("Username already exists!");
-  db.users[u] = { pass:p, bal:0, ok:false }; save();
-  msg.innerText = "✅ Request Sent! Login as 'admin' (pass: admin123) to approve this ID.";
+  db.collection("users").doc(u).get().then(function(s){
+    if(s.exists) return alert("Username already exists!");
+    db.collection("users").doc(u).set({pass:p,bal:0,ok:false}).then(function(){
+      msg.innerText="✅ Sign-Up Sent! Contact Admin (7042902778) to approve your ID.";
+    });
+  }).catch(function(e){alert("Error: "+e.message);});
 }
 
 function login(){
   var u=lUser.value.trim().toLowerCase(), p=lPass.value.trim();
   if(u==="admin"){
     if(p!=="admin123") return alert("Wrong Admin Password!");
-    auth.classList.add('hide'); adm.classList.remove('hide'); renderAdm(); return;
+    auth.classList.add('hide'); adm.classList.remove('hide'); loadAdm(); return;
   }
-  var user = db.users[u];
-  if(!user || user.pass!==p) return alert("User not found or wrong password! Sign up first.");
-  if(!user.ok){ msg.innerText = "⏳ Waiting for Admin Approval!"; return; }
-  me = u; uName.innerText = u.toUpperCase();
-  auth.classList.add('hide'); app.classList.remove('hide'); renderUser();
+  db.collection("users").doc(u).get().then(function(s){
+    if(!s.exists || s.data().pass!==p) return alert("User not found or wrong password!");
+    if(!s.data().ok){ msg.innerText="⏳ Waiting for Admin Approval!"; return; }
+    me=u; uName.innerText=u.toUpperCase(); auth.classList.add('hide'); app.classList.remove('hide');
+    db.collection("users").doc(u).onSnapshot(function(d){bal=d.data().bal; uBal.innerText=bal;});
+    db.collection("deposits").where("u","==",me).onSnapshot(function(q){dList.innerHTML=q.docs.map(d=>"<div>UTR:"+d.data().utr+" | ₹"+d.data().a+" - <b>"+d.data().st+"</b></div>").join('');});
+    db.collection("withdrawals").where("u","==",me).onSnapshot(function(q){wList.innerHTML=q.docs.map(d=>"<div>₹"+d.data().a+" ("+d.data().upi+") - <b>"+d.data().st+"</b></div>").join('');});
+    db.collection("bets").where("u","==",me).onSnapshot(function(q){
+      var exp=0; bList.innerHTML=q.docs.map(d=>{var b=d.data(); if(b.st==="UNSETTLED")exp+=b.s; return "<div>"+b.sel+" | "+b.s+" -> "+b.w+" <b>"+b.st+"</b></div>";}).join('');
+      uExp.innerText=exp;
+    });
+  }).catch(function(e){alert("Login Error: "+e.message);});
 }
 
-function renderUser(){
-  uBal.innerText = db.users[me].bal;
-  dList.innerHTML = db.deps.filter(x=>x.u===me).map(x=>"<div>UTR:"+x.utr+" | ₹"+x.a+" - <b>"+x.st+"</b></div>").join('');
-  wList.innerHTML = db.withs.filter(x=>x.u===me).map(x=>"<div>₹"+x.a+" ("+x.upi+") - <b>"+x.st+"</b></div>").join('');
-  var exp=0;
-  bList.innerHTML = db.bets.filter(x=>x.u===me).map(x=>{ if(x.st==="UNSETTLED") exp+=x.s; return "<div>"+x.sel+" | "+x.s+" -> "+x.w+" <b>"+x.st+"</b></div>"; }).join('');
-  uExp.innerText = exp;
-}
-
-function bet(sel, o){
-  var a = Number(prompt("Bet "+sel+" (@"+o+") Pts:"));
-  if(a>=100 && a<=db.users[me].bal){
-    db.users[me].bal -= a;
-    db.bets.push({ id:Date.now(), u:me, sel:sel, s:a, w:Math.round(a*o), st:"UNSETTLED" });
-    save(); renderUser(); alert("Bet Placed!");
-  } else alert("Invalid Amount or Low Balance!");
+function bet(sel,o){
+  var a=Number(prompt("Bet "+sel+" (@"+o+") Pts:"));
+  if(a>=100 && a<=bal){
+    db.collection("users").doc(me).update({bal:bal-a});
+    db.collection("bets").add({u:me,sel:sel,s:a,w:Math.round(a*o),st:"UNSETTLED"});
+    alert("Bet Placed!");
+  } else alert("Invalid Amount!");
 }
 
 function subDep(){
   var utr=dUtr.value.trim(), a=Number(dAmt.value);
   if(!utr||!a) return alert("Enter UTR & Amount!");
-  db.deps.push({ id:Date.now(), u:me, utr:utr, a:a, st:"PENDING" });
-  save(); renderUser(); alert("Deposit Request Sent!");
+  db.collection("deposits").add({u:me,utr:utr,a:a,st:"PENDING"}).then(()=>alert("Deposit Request Sent!"));
 }
 
 function subWith(){
   var upi=wUpi.value.trim(), a=Number(wAmt.value);
-  if(!upi||a<500||a>db.users[me].bal) return alert("Min 500 Pts & Valid UPI!");
-  db.users[me].bal -= a;
-  db.withs.push({ id:Date.now(), u:me, upi:upi, a:a, st:"PENDING" });
-  save(); renderUser(); alert("Withdraw Requested!");
+  if(!upi||a<500||a>bal) return alert("Min 500 Pts & Valid UPI!");
+  db.collection("users").doc(me).update({bal:bal-a});
+  db.collection("withdrawals").add({u:me,upi:upi,a:a,st:"PENDING"}).then(()=>alert("Withdraw Requested!"));
 }
 
-function renderAdm(){
-  var pendU = Object.keys(db.users).filter(k=>!db.users[k].ok);
-  aUsers.innerHTML = pendU.map(u=>"<div class='card'>User: <b>"+u+"</b> <button onclick=\"appU('"+u+"')\" class='g' style='color:#fff;border:none;padding:5px 10px;float:right'>Approve</button></div>").join('') || "None";
-  aDeps.innerHTML = db.deps.filter(x=>x.st==="PENDING").map(x=>"<div class='card'>"+x.u+" | ₹"+x.a+" | UTR:"+x.utr+" <button onclick=\"appD("+x.id+")\" class='g' style='color:#fff;border:none;padding:5px 10px;float:right'>Approve</button></div>").join('') || "None";
-  aWiths.innerHTML = db.withs.filter(x=>x.st==="PENDING").map(x=>"<div class='card'>"+x.u+" | ₹"+x.a+" | "+x.upi+" <button onclick=\"payW("+x.id+")\" class='b' style='color:#fff;border:none;padding:5px 10px;float:right'>Paid</button></div>").join('') || "None";
-  aBets.innerHTML = db.bets.filter(x=>x.st==="UNSETTLED").map(x=>"<div class='card'>"+x.u+": "+x.sel+" <button onclick=\"setB("+x.id+",'WON')\" class='g' style='color:#fff;border:none;padding:4px 8px'>WON</button> <button onclick=\"setB("+x.id+",'LOST')\" class='r' style='color:#fff;border:none;padding:4px 8px'>LOST</button></div>").join('') || "None";
+function loadAdm(){
+  db.collection("users").where("ok","==",false).onSnapshot(q=>{
+    aUsers.innerHTML=q.docs.map(d=>"<div class='card'>User: <b>"+d.id+"</b> <button onclick=\"appU('"+d.id+"')\" class='g' style='color:#fff;border:none;padding:5px 10px;float:right'>Approve</button></div>").join('')||"None";
+  });
+  db.collection("deposits").where("st","==","PENDING").onSnapshot(q=>{
+    aDeps.innerHTML=q.docs.map(d=>{var x=d.data(); return "<div class='card'>"+x.u+" | ₹"+x.a+" | UTR:"+x.utr+" <button onclick=\"appD('"+d.id+"','"+x.u+"',"+x.a+")\" class='g' style='color:#fff;border:none;padding:5px 10px;float:right'>Approve</button></div>";}).join('')||"None";
+  });
+  db.collection("withdrawals").where("st","==","PENDING").onSnapshot(q=>{
+    aWiths.innerHTML=q.docs.map(d=>{var x=d.data(); return "<div class='card'>"+x.u+" | ₹"+x.a+" | "+x.upi+" <button onclick=\"payW('"+d.id+"')\" class='b' style='color:#fff;border:none;padding:5px 10px;float:right'>Paid</button></div>";}).join('')||"None";
+  });
+  db.collection("bets").where("st","==","UNSETTLED").onSnapshot(q=>{
+    aBets.innerHTML=q.docs.map(d=>{var x=d.data(); return "<div class='card'>"+x.u+": "+x.sel+" <button onclick=\"setB('"+d.id+"','"+x.u+"',"+x.w+",'WON')\" class='g' style='color:#fff;border:none;padding:4px 8px'>WON</button> <button onclick=\"setB('"+d.id+"','"+x.u+"',0,'LOST')\" class='r' style='color:#fff;border:none;padding:4px 8px'>LOST</button></div>";}).join('')||"None";
+  });
 }
 
-function appU(u){ db.users[u].ok=true; db.users[u].bal=500; save(); renderAdm(); alert(u+" Approved with 500 Bonus!"); }
-function appD(id){ var d=db.deps.find(x=>x.id===id); d.st="APPROVED"; db.users[d.u].bal+=d.a; save(); renderAdm(); }
-function payW(id){ db.withs.find(x=>x.id===id).st="PAID"; save(); renderAdm(); }
-function setB(id,res){ var b=db.bets.find(x=>x.id===id); b.st=res; if(res==="WON") db.users[b.u].bal+=b.w; save(); renderAdm(); }
+function appU(u){db.collection("users").doc(u).update({ok:true,bal:500}); alert(u+" Approved!");}
+function appD(id,u,a){db.collection("users").doc(u).get().then(s=>{db.collection("users").doc(u).update({bal:(s.data().bal||0)+a}); db.collection("deposits").doc(id).update({st:"APPROVED"});});}
+function payW(id){db.collection("withdrawals").doc(id).update({st:"PAID"});}
+function setB(id,u,w,res){if(res==="WON")db.collection("users").doc(u).get().then(s=>{db.collection("users").doc(u).update({bal:(s.data().bal||0)+w});}); db.collection("bets").doc(id).update({st:res});}
 </script>
 </body>
 </html>
