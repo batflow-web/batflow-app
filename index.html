@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batflow - Live Exchange</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+body{background:#f1f5f9;color:#111;padding-bottom:65px}
+.hdr{background:#08152b;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.btn{padding:11px;border:none;border-radius:20px;color:#fff;font-weight:bold;cursor:pointer;width:100%;margin:5px 0}
+.g{background:#15803d}.r{background:#b91c1c}.b{background:#1d4ed8}.y{background:#facc15;color:#000}
+.card{background:#fff;margin:10px;padding:14px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:6px}
+.hide{display:none}
+.nav{position:fixed;bottom:0;width:100%;background:#0f172a;color:#fff;display:flex;justify-content:space-around;padding:12px 0;font-size:12px}
+</style>
+</head>
+<body>
+
+<div id="auth" style="background:#08152b;min-height:100vh;padding:40px 15px;color:#fff;text-align:center">
+  <h1 style="color:#facc15;font-style:italic;font-size:36px">batflow</h1>
+  <p style="font-size:11px;margin-bottom:20px;color:#94a3b8">CRICKET EXCHANGE & GAMING</p>
+  <div style="background:#1e293b;padding:20px;border-radius:12px;border:1px solid #facc15;max-width:360px;margin:auto">
+    <input id="lUser" placeholder="Username (Admin: admin)">
+    <input id="lPass" type="password" placeholder="Password (Admin: admin123)">
+    <button class="btn g" onclick="login()">LOGIN</button>
+    <button class="btn" style="background:#d97706" onclick="reg()">NEW USER SIGN UP</button>
+    <p id="msg" style="color:#fde047;font-size:12px;margin-top:10px"></p>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <div class="hdr">
+    <b style="color:#facc15;font-size:20px">batflow</b>
+    <span>👤 <b id="uName"></b></span>
+    <span>Bal <b id="uBal" style="color:#4ade80">0</b> | Exp (<b id="uExp" style="color:#f87171">0</b>)</span>
+  </div>
+  <div style="display:flex;gap:8px;padding:8px;background:#fff">
+    <button class="btn g" onclick="go('dep')">DEPOSIT</button>
+    <button class="btn r" onclick="go('with')">WITHDRAWAL</button>
+  </div>
+  <div id="home">
+    <div style="background:#1e3a8a;color:#facc15;padding:14px;margin:8px;text-align:center;font-weight:bold;border-radius:6px">🏏 LIVE CRICKET & FANCY MARKET</div>
+    <div class="card">
+      <b>India vs Australia (IN-PLAY)</b><hr style="margin:8px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><span>India Match Winner</span><div><button class="r" style="border:none;padding:8px 14px;color:#fff;border-radius:4px" onclick="bet('India Lay',1.85)">1.85</button> <button class="b" style="border:none;padding:8px 14px;color:#fff;border-radius:4px" onclick="bet('India Back',1.87)">1.87</button></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><span>20 Over Runs IND</span><div><button class="r" style="border:none;padding:8px 14px;color:#fff;border-radius:4px" onclick="bet('20 Over NO',2.0)">180 No</button> <button class="b" style="border:none;padding:8px 14px;color:#fff;border-radius:4px" onclick="bet('20 Over YES',2.0)">182 Yes</button></div></div>
+    </div>
+  </div>
+  <div id="dep" class="hide card">
+    <b>UPI: <span style="color:green">veeryadav51856@ybl</span></b> <button onclick="navigator.clipboard.writeText('veeryadav51856@ybl');alert('Copied!')" class="y" style="border:none;padding:4px 8px;border-radius:4px">Copy</button><br><br>
+    <input id="dUtr" placeholder="12-Digit UTR Number"><input id="dAmt" type="number" placeholder="Amount (Min 300)">
+    <button class="btn g" onclick="subDep()">SUBMIT DEPOSIT</button><div id="dList" style="font-size:12px;margin-top:8px"></div>
+  </div>
+  <div id="with" class="hide card">
+    <b>Withdraw Points</b><input id="wUpi" placeholder="Your UPI ID"><input id="wAmt" type="number" placeholder="Amount (Min 500)">
+    <button class="btn r" onclick="subWith()">SUBMIT WITHDRAW</button><div id="wList" style="font-size:12px;margin-top:8px"></div>
+  </div>
+  <div id="bets" class="hide card"><b>My Bets</b><div id="bList" style="font-size:12px;margin-top:8px"></div></div>
+  <a href="https://wa.me" target="_blank" style="position:fixed;right:12px;bottom:60px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-size:11px;font-weight:bold">💬 Support</a>
+  <div class="nav"><div onclick="go('home')">🏠 Home</div><div onclick="go('bets')">📌 My Bets</div><div onclick="go('dep')">➕ Deposit</div><div onclick="logout()">🚪 Exit</div></div>
+</div>
+
+<div id="adm" class="hide" style="padding:10px">
+  <div class="hdr"><b style="color:#facc15">MASTER ADMIN</b><button onclick="logout()" class="r" style="border:none;padding:6px 12px;color:#fff;border-radius:4px">Logout</button></div>
+  <h4 style="margin:10px 0">👤 Pending User Approvals</h4><div id="aUsers"></div>
+  <h4 style="margin:10px 0">📥 Pending Deposits</h4><div id="aDeps"></div>
+  <h4 style="margin:10px 0">📤 Pending Withdrawals</h4><div id="aWiths"></div>
+  <h4 style="margin:10px 0">🏆 Settle Bets</h4><div id="aBets"></div>
+</div>
+
+<script>
+var db = JSON.parse(localStorage.getItem('batflow_db')) || { users:{}, deps:[], withs:[], bets:[] };
+var me = "";
+function save(){ localStorage.setItem('batflow_db', JSON.stringify(db)); }
+function go(s){ ['home','dep','with','bets'].forEach(function(x){ document.getElementById(x).classList.toggle('hide', x!==s); }); }
+function logout(){ me=""; auth.classList.remove('hide'); app.classList.add('hide'); adm.classList.add('hide'); }
+
+function reg(){
+  var u=lUser.value.trim().toLowerCase(), p=lPass.value.trim();
+  if(!u||!p||u==="admin") return alert("Enter valid Username & Password!");
+  if(db.users[u]) return alert("Username already exists!");
+  db.users[u] = { pass:p, bal:0, ok:false }; save();
+  msg.innerText = "✅ Request Sent! Login as 'admin' (pass: admin123) to approve this ID.";
+}
+
+function login(){
+  var u=lUser.value.trim().toLowerCase(), p=lPass.value.trim();
+  if(u==="admin"){
+    if(p!=="admin123") return alert("Wrong Admin Password!");
+    auth.classList.add('hide'); adm.classList.remove('hide'); renderAdm(); return;
+  }
+  var user = db.users[u];
+  if(!user || user.pass!==p) return alert("User not found or wrong password! Sign up first.");
+  if(!user.ok){ msg.innerText = "⏳ Waiting for Admin Approval!"; return; }
+  me = u; uName.innerText = u.toUpperCase();
+  auth.classList.add('hide'); app.classList.remove('hide'); renderUser();
+}
+
+function renderUser(){
+  uBal.innerText = db.users[me].bal;
+  dList.innerHTML = db.deps.filter(x=>x.u===me).map(x=>"<div>UTR:"+x.utr+" | ₹"+x.a+" - <b>"+x.st+"</b></div>").join('');
+  wList.innerHTML = db.withs.filter(x=>x.u===me).map(x=>"<div>₹"+x.a+" ("+x.upi+") - <b>"+x.st+"</b></div>").join('');
+  var exp=0;
+  bList.innerHTML = db.bets.filter(x=>x.u===me).map(x=>{ if(x.st==="UNSETTLED") exp+=x.s; return "<div>"+x.sel+" | "+x.s+" -> "+x.w+" <b>"+x.st+"</b></div>"; }).join('');
+  uExp.innerText = exp;
+}
+
+function bet(sel, o){
+  var a = Number(prompt("Bet "+sel+" (@"+o+") Pts:"));
+  if(a>=100 && a<=db.users[me].bal){
+    db.users[me].bal -= a;
+    db.bets.push({ id:Date.now(), u:me, sel:sel, s:a, w:Math.round(a*o), st:"UNSETTLED" });
+    save(); renderUser(); alert("Bet Placed!");
+  } else alert("Invalid Amount or Low Balance!");
+}
+
+function subDep(){
+  var utr=dUtr.value.trim(), a=Number(dAmt.value);
+  if(!utr||!a) return alert("Enter UTR & Amount!");
+  db.deps.push({ id:Date.now(), u:me, utr:utr, a:a, st:"PENDING" });
+  save(); renderUser(); alert("Deposit Request Sent!");
+}
+
+function subWith(){
+  var upi=wUpi.value.trim(), a=Number(wAmt.value);
+  if(!upi||a<500||a>db.users[me].bal) return alert("Min 500 Pts & Valid UPI!");
+  db.users[me].bal -= a;
+  db.withs.push({ id:Date.now(), u:me, upi:upi, a:a, st:"PENDING" });
+  save(); renderUser(); alert("Withdraw Requested!");
+}
+
+function renderAdm(){
+  var pendU = Object.keys(db.users).filter(k=>!db.users[k].ok);
+  aUsers.innerHTML = pendU.map(u=>"<div class='card'>User: <b>"+u+"</b> <button onclick=\"appU('"+u+"')\" class='g' style='color:#fff;border:none;padding:5px 10px;float:right'>Approve</button></div>").join('') || "None";
+  aDeps.innerHTML = db.deps.filter(x=>x.st==="PENDING").map(x=>"<div class='card'>"+x.u+" | ₹"+x.a+" | UTR:"+x.utr+" <button onclick=\"appD("+x.id+")\" class='g' style='color:#fff;border:none;padding:5px 10px;float:right'>Approve</button></div>").join('') || "None";
+  aWiths.innerHTML = db.withs.filter(x=>x.st==="PENDING").map(x=>"<div class='card'>"+x.u+" | ₹"+x.a+" | "+x.upi+" <button onclick=\"payW("+x.id+")\" class='b' style='color:#fff;border:none;padding:5px 10px;float:right'>Paid</button></div>").join('') || "None";
+  aBets.innerHTML = db.bets.filter(x=>x.st==="UNSETTLED").map(x=>"<div class='card'>"+x.u+": "+x.sel+" <button onclick=\"setB("+x.id+",'WON')\" class='g' style='color:#fff;border:none;padding:4px 8px'>WON</button> <button onclick=\"setB("+x.id+",'LOST')\" class='r' style='color:#fff;border:none;padding:4px 8px'>LOST</button></div>").join('') || "None";
+}
+
+function appU(u){ db.users[u].ok=true; db.users[u].bal=500; save(); renderAdm(); alert(u+" Approved with 500 Bonus!"); }
+function appD(id){ var d=db.deps.find(x=>x.id===id); d.st="APPROVED"; db.users[d.u].bal+=d.a; save(); renderAdm(); }
+function payW(id){ db.withs.find(x=>x.id===id).st="PAID"; save(); renderAdm(); }
+function setB(id,res){ var b=db.bets.find(x=>x.id===id); b.st=res; if(res==="WON") db.users[b.u].bal+=b.w; save(); renderAdm(); }
+</script>
+</body>
+</html>
