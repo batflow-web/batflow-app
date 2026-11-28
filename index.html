@@ -7,9 +7,10 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial}body{background:#f1f5f9;padding-bottom:60px}
 .hdr{background:#08152b;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
 .btn{padding:11px;border:none;border-radius:20px;color:#fff;font-weight:bold;width:100%;margin:4px 0}
-.g{background:#15803d}.r{background:#b91c1c}.b{background:#1d4ed8}.card{background:#fff;margin:8px;padding:12px;border-radius:8px}
+.g{background:#15803d}.r{background:#b91c1c}.b{background:#1d4ed8}.card{background:#fff;margin:8px;padding:12px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
 input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6px}.hide{display:none}
 .nav{position:fixed;bottom:0;width:100%;background:#0f172a;color:#fff;display:flex;justify-content:space-around;padding:12px 0;font-size:12px}
+.badge{background:#dc2626;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -23,7 +24,13 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6
 <div id="app" class="hide">
   <div class="hdr"><b style="color:#facc15">batflow</b><span><b id="uName"></b> | Bal: <b id="uBal" style="color:#4ade80">0</b></span></div>
   <div style="display:flex;gap:8px;padding:8px"><button class="btn g" onclick="go('dep')">DEPOSIT</button><button class="btn r" onclick="go('with')">WITHDRAW</button></div>
-  <div id="home"><div style="background:#1e3a8a;color:#facc15;padding:10px;margin:8px;text-align:center;font-weight:bold;border-radius:6px">🏏 LIVE CRICKET MATCHES</div><div id="liveBox"><div class="card">Loading matches...</div></div></div>
+  <div id="home">
+    <div style="background:#1e3a8a;color:#facc15;padding:10px;margin:8px;font-weight:bold;border-radius:6px;display:flex;justify-content:space-between;align-items:center">
+      <span>🏏 LIVE CRICKET EXCHANGE</span><button onclick="loadMatches()" style="background:#facc15;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;font-size:11px">↻ Refresh</button>
+    </div>
+    <div id="customBox"></div>
+    <div id="liveBox"></div>
+  </div>
   <div id="dep" class="hide card"><b>UPI: veeryadav51856@ybl</b><input id="dUtr" placeholder="12-Digit UTR"><input id="dAmt" type="number" placeholder="Amount"><button class="btn g" onclick="subDep()">SUBMIT UTR</button><div id="dList" style="font-size:12px"></div></div>
   <div id="with" class="hide card"><b>Withdraw</b><input id="wUpi" placeholder="Your UPI ID"><input id="wAmt" type="number" placeholder="Amount (Min 500)"><button class="btn r" onclick="subWith()">SUBMIT WITHDRAW</button><div id="wList" style="font-size:12px"></div></div>
   <div id="bets" class="hide card"><b>My Bets</b><div id="bList" style="font-size:12px"></div></div>
@@ -32,17 +39,18 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6
 </div>
 <div id="adm" class="hide" style="padding:10px">
   <div class="hdr"><b style="color:#facc15">ADMIN PANEL</b><button onclick="sync(1)" style="background:#facc15;border:none;padding:5px">↻</button><button onclick="location.reload()" class="r" style="border:none;padding:5px;color:#fff">Logout</button></div>
+  <div class="card"><b>➕ Add Custom Live Match</b><input id="mT1" placeholder="Team 1 (e.g. India)"><input id="mT2" placeholder="Team 2 (e.g. New Zealand)"><button class="btn b" onclick="addMatch()">PUBLISH MATCH</button></div>
   <h4>📥 Deposits</h4><div id="aD"></div><h4>📤 Withdraws</h4><div id="aW"></div><h4>🏆 Settle Bets</h4><div id="aB"></div>
 </div>
 <script>
 const CLOUD="https://kvdb.io";
-var db=JSON.parse(localStorage.getItem('bf_db'))||{u:{},d:[],w:[],b:[]},me="";
+var db=JSON.parse(localStorage.getItem('bf_db'))||{u:{},d:[],w:[],b:[],m:[]},me="";
 function go(s){['home','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));}
 async function sync(push){
   localStorage.setItem('bf_db',JSON.stringify(db));
   try{
     if(push)await fetch(CLOUD,{method:"POST",body:JSON.stringify(db)});
-    else{let r=await fetch(CLOUD);if(r.ok){let j=await r.json();if(j&&j.u)db=j;localStorage.setItem('bf_db',JSON.stringify(db));}}
+    else{let r=await fetch(CLOUD);if(r.ok){let j=await r.json();if(j&&j.u){db=j;if(!db.m)db.m=[];localStorage.setItem('bf_db',JSON.stringify(db));}}}
   }catch(e){}
   if(me)renderU();else renderA();
 }
@@ -53,17 +61,28 @@ function enterApp(){
   if(!db.u[u])db.u[u]={p:p,bal:500};
   else if(db.u[u].p!==p)return alert("Wrong Password!");
   me=u;uName.innerText=u.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');
-  renderU();sync(1);
+  renderU();loadMatches();sync(0);
+}
+function mCard(t1,t2,st,sr){
+  return "<div class='card'><div style='display:flex;justify-content:space-between;font-size:11px;color:#64748b'><span>"+sr+"</span><span class='badge'>LIVE</span></div><div style='margin:6px 0;font-weight:bold;font-size:14px'>"+t1+" vs "+t2+"</div><div style='font-size:11px;color:#dc2626;margin-bottom:8px'>"+st+"</div><div style='display:flex;gap:8px'><button class='r' style='flex:1;border:none;padding:8px;color:#fff;border-radius:4px;font-weight:bold' onclick=\"bet('"+t1+"',1.88)\">"+t1+" 1.88</button><button class='b' style='flex:1;border:none;padding:8px;color:#fff;border-radius:4px;font-weight:bold' onclick=\"bet('"+t2+"',1.92)\">"+t2+" 1.92</button></div></div>";
+}
+function loadMatches(){
+  liveBox.innerHTML=mCard("India [IND]","New Zealand [NZ]","IND 116/6 | NZ 356/10 - In Play","Test Series 2026")+mCard("Desert Vipers","Gulf Giants","Match Starts Today 14:30 GMT","ILT20 League 2026")+mCard("Australia [AUS]","England [ENG]","T20 International Series","AUS vs ENG 2026");
   fetch("https://cricapi.com").then(r=>r.json()).then(res=>{
-    liveBox.innerHTML=res.data.filter(m=>m.ms==="live"||m.ms==="fixture").slice(0,8).map(m=>"<div class='card'><b>"+m.t1+" vs "+m.t2+"</b><br><small>"+m.status+"</small><br><button class='r' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('"+m.t1+"',1.88)\">"+m.t1+" 1.88</button> <button class='b' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('"+m.t2+"',1.92)\">"+m.t2+" 1.92</button></div>").join('');
-  }).catch(()=>{liveBox.innerHTML="<div class='card'><b>India vs Australia (LIVE)</b><br><button class='r' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('India',1.88)\">India 1.88</button> <button class='b' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('Australia',1.92)\">Australia 1.92</button></div>";});
+    if(res.data&&res.data.length){
+      var list=res.data.filter(m=>m.ms==="live"||m.ms==="fixture").slice(0,8);
+      if(list.length)liveBox.innerHTML=list.map(m=>mCard(m.t1+(m.t1s?" ("+m.t1s+")":""),m.t2+(m.t2s?" ("+m.t2s+")":""),m.status,m.series)).join('');
+    }
+  }).catch(()=>{});
 }
 function renderU(){
   uBal.innerText=db.u[me].bal;
+  customBox.innerHTML=(db.m||[]).map(x=>mCard(x.t1,x.t2,"Featured Admin Market","BATFLOW SPECIAL")).join('');
   dList.innerHTML=db.d.filter(x=>x.u===me).map(x=>"<div>"+x.utr+" ₹"+x.a+" <b>"+x.st+"</b></div>").join('');
   wList.innerHTML=db.w.filter(x=>x.u===me).map(x=>"<div>₹"+x.a+" <b>"+x.st+"</b></div>").join('');
   bList.innerHTML=db.b.filter(x=>x.u===me).map(x=>"<div>"+x.sel+" ₹"+x.s+" -> "+x.w+" <b>"+x.st+"</b></div>").join('');
 }
+function addMatch(){if(mT1.value&&mT2.value){if(!db.m)db.m=[];db.m.unshift({t1:mT1.value,t2:mT2.value});mT1.value="";mT2.value="";sync(1);alert("Match Published Live!");}}
 function bet(s,o){var a=Number(prompt("Bet "+s+" (@"+o+"):"));if(a>=100&&a<=db.u[me].bal){db.u[me].bal-=a;db.b.push({id:Date.now(),u:me,sel:s,s:a,w:Math.round(a*o),st:"UNSETTLED"});renderU();sync(1);alert("Placed!");}else alert("Invalid!");}
 function subDep(){if(dUtr.value&&dAmt.value){db.d.push({id:Date.now(),u:me,utr:dUtr.value,a:Number(dAmt.value),st:"PENDING"});renderU();sync(1);alert("Sent!");}}
 function subWith(){var a=Number(wAmt.value);if(wUpi.value&&a>=500&&a<=db.u[me].bal){db.u[me].bal-=a;db.w.push({id:Date.now(),u:me,upi:wUpi.value,a:a,st:"PENDING"});renderU();sync(1);alert("Sent!");}}
