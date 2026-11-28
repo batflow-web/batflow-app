@@ -42,8 +42,12 @@ firebase.initializeApp({apiKey:"AIzaSyB0Y1pHxUrnjZdYLiZtrhlak8qMXsQ2wu4",authDom
 var db=firebase.firestore(),me="",bal=0;
 function go(s){['home','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));}
 function reg(){
-  var u=lUser.value.trim().toLowerCase(),p=lPass.value.trim();if(!u||!p||u==="admin")return alert("Invalid!");
-  db.collection("users").doc(u).get().then(s=>{if(s.exists)return alert("Exists!");db.collection("users").doc(u).set({pass:p,bal:0,ok:false}).then(()=>msg.innerText="✅ Sent! Ask Admin to approve.");});
+  var u=document.getElementById('lUser').value.trim().toLowerCase(),p=document.getElementById('lPass').value.trim();
+  if(!u||!p||u==="admin")return alert("Enter valid Username & Password!");
+  document.getElementById('msg').innerText="⏳ Sending request...";
+  db.collection("users").doc(u).set({pass:p,bal:0,ok:false}).then(function(){
+    document.getElementById('msg').innerText="✅ Request Sent! Admin can approve now.";
+  }).catch(function(e){alert("Firebase Error: "+e.message);});
 }
 function login(){
   var u=lUser.value.trim().toLowerCase(),p=lPass.value.trim();
