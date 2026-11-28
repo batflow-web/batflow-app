@@ -18,7 +18,6 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6
   <div style="background:#1e293b;padding:20px;border-radius:12px;border:1px solid #facc15;max-width:350px;margin:auto">
     <input id="lUser" placeholder="Enter Username (Admin: admin)"><input id="lPass" type="password" placeholder="Enter Password">
     <button class="btn g" onclick="enterApp()">ENTER BATFLOW</button>
-    <p id="msg" style="color:#fde047;font-size:12px;margin-top:10px"></p>
   </div>
 </div>
 <div id="app" class="hide">
@@ -32,48 +31,49 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6
   <div class="nav"><span onclick="go('home')">🏠 Live</span><span onclick="go('bets')">📌 Bets</span><span onclick="go('dep')">➕ Dep</span><span onclick="location.reload()">🚪 Exit</span></div>
 </div>
 <div id="adm" class="hide" style="padding:10px">
-  <div class="hdr"><b style="color:#facc15">ADMIN PANEL</b><button onclick="loadAdm()" style="background:#facc15;border:none;padding:5px">↻</button><button onclick="location.reload()" class="r" style="border:none;padding:5px;color:#fff">Logout</button></div>
+  <div class="hdr"><b style="color:#facc15">ADMIN PANEL</b><button onclick="sync(1)" style="background:#facc15;border:none;padding:5px">↻</button><button onclick="location.reload()" class="r" style="border:none;padding:5px;color:#fff">Logout</button></div>
   <h4>📥 Deposits</h4><div id="aD"></div><h4>📤 Withdraws</h4><div id="aW"></div><h4>🏆 Settle Bets</h4><div id="aB"></div>
 </div>
 <script>
-const DB="https://firebaseio.com";
-var me="",bal=0;
+const CLOUD="https://kvdb.io";
+var db=JSON.parse(localStorage.getItem('bf_db'))||{u:{},d:[],w:[],b:[]},me="";
 function go(s){['home','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));}
-async function api(p,m="GET",b=null){let r=await fetch(DB+"/"+p+".json",{method:m,body:b?JSON.stringify(b):null});return r.json();}
-
-async function enterApp(){
+async function sync(push){
+  localStorage.setItem('bf_db',JSON.stringify(db));
+  try{
+    if(push)await fetch(CLOUD,{method:"POST",body:JSON.stringify(db)});
+    else{let r=await fetch(CLOUD);if(r.ok){let j=await r.json();if(j&&j.u)db=j;localStorage.setItem('bf_db',JSON.stringify(db));}}
+  }catch(e){}
+  if(me)renderU();else renderA();
+}
+function enterApp(){
   var u=lUser.value.trim().toLowerCase(),p=lPass.value.trim();
   if(!u||!p)return alert("Enter Username & Password!");
-  if(u==="admin"){if(p!=="admin123")return alert("Wrong Pass!");auth.classList.add('hide');adm.classList.remove('hide');loadAdm();return;}
-  msg.innerText="⏳ Opening Batflow...";
-  let d=await api("users/"+u);
-  if(!d){await api("users/"+u,"PUT",{pass:p,bal:500});}
-  else if(d.pass!==p){msg.innerText="";return alert("Wrong Password for this Username!");}
+  if(u==="admin"){if(p!=="admin123")return alert("Wrong Pass!");auth.classList.add('hide');adm.classList.remove('hide');renderA();sync(0);return;}
+  if(!db.u[u])db.u[u]={p:p,bal:500};
+  else if(db.u[u].p!==p)return alert("Wrong Password!");
   me=u;uName.innerText=u.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');
-  refreshUser();
+  renderU();sync(1);
   fetch("https://cricapi.com").then(r=>r.json()).then(res=>{
     liveBox.innerHTML=res.data.filter(m=>m.ms==="live"||m.ms==="fixture").slice(0,8).map(m=>"<div class='card'><b>"+m.t1+" vs "+m.t2+"</b><br><small>"+m.status+"</small><br><button class='r' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('"+m.t1+"',1.88)\">"+m.t1+" 1.88</button> <button class='b' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('"+m.t2+"',1.92)\">"+m.t2+" 1.92</button></div>").join('');
-  });
+  }).catch(()=>{liveBox.innerHTML="<div class='card'><b>India vs Australia (LIVE)</b><br><button class='r' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('India',1.88)\">India 1.88</button> <button class='b' style='width:48%;border:none;padding:6px;color:#fff' onclick=\"bet('Australia',1.92)\">Australia 1.92</button></div>";});
 }
-
-async function refreshUser(){
-  let d=await api("users/"+me);bal=d.bal||0;uBal.innerText=bal;
-  let deps=await api("deposits")||{};dList.innerHTML=Object.values(deps).filter(x=>x.u===me).map(x=>"<div>"+x.utr+" ₹"+x.a+" <b>"+x.st+"</b></div>").join('');
-  let withs=await api("withdrawals")||{};wList.innerHTML=Object.values(withs).filter(x=>x.u===me).map(x=>"<div>₹"+x.a+" <b>"+x.st+"</b></div>").join('');
-  let bets=await api("bets")||{};bList.innerHTML=Object.values(bets).filter(x=>x.u===me).map(x=>"<div>"+x.sel+" ₹"+x.s+" -> "+x.w+" <b>"+x.st+"</b></div>").join('');
+function renderU(){
+  uBal.innerText=db.u[me].bal;
+  dList.innerHTML=db.d.filter(x=>x.u===me).map(x=>"<div>"+x.utr+" ₹"+x.a+" <b>"+x.st+"</b></div>").join('');
+  wList.innerHTML=db.w.filter(x=>x.u===me).map(x=>"<div>₹"+x.a+" <b>"+x.st+"</b></div>").join('');
+  bList.innerHTML=db.b.filter(x=>x.u===me).map(x=>"<div>"+x.sel+" ₹"+x.s+" -> "+x.w+" <b>"+x.st+"</b></div>").join('');
 }
-
-async function bet(s,o){var a=Number(prompt("Bet "+s+" (@"+o+"):"));if(a>=100&&a<=bal){await api("users/"+me+"/bal","PUT",bal-a);await api("bets","POST",{u:me,sel:s,s:a,w:Math.round(a*o),st:"UNSETTLED"});refreshUser();alert("Placed!");}}
-async function subDep(){if(dUtr.value&&dAmt.value){await api("deposits","POST",{u:me,utr:dUtr.value,a:Number(dAmt.value),st:"PENDING"});refreshUser();alert("Sent!");}}
-async function subWith(){var a=Number(wAmt.value);if(wUpi.value&&a>=500&&a<=bal){await api("users/"+me+"/bal","PUT",bal-a);await api("withdrawals","POST",{u:me,upi:wUpi.value,a:a,st:"PENDING"});refreshUser();alert("Sent!");}}
-
-async function loadAdm(){
-  let ds=await api("deposits")||{};aD.innerHTML=Object.keys(ds).filter(k=>ds[k].st==="PENDING").map(k=>"<div class='card'>"+ds[k].u+" ₹"+ds[k].a+" ("+ds[k].utr+") <button onclick=\"appD('"+k+"','"+ds[k].u+"',"+ds[k].a+")\" class='g' style='border:none;color:#fff;padding:4px'>Approve</button></div>").join('')||"None";
-  let ws=await api("withdrawals")||{};aW.innerHTML=Object.keys(ws).filter(k=>ws[k].st==="PENDING").map(k=>"<div class='card'>"+ws[k].u+" ₹"+ws[k].a+" "+ws[k].upi+" <button onclick=\"api('withdrawals/"+k+"/st','PUT','PAID').then(loadAdm)\" class='b' style='border:none;color:#fff;padding:4px'>Paid</button></div>").join('')||"None";
-  let bs=await api("bets")||{};aB.innerHTML=Object.keys(bs).filter(k=>bs[k].st==="UNSETTLED").map(k=>"<div class='card'>"+bs[k].u+": "+bs[k].sel+" <button onclick=\"setB('"+k+"','"+bs[k].u+"',"+bs[k].w+",'WON')\" class='g' style='border:none;color:#fff;padding:3px'>WON</button> <button onclick=\"api('bets/"+k+"/st','PUT','LOST').then(loadAdm)\" class='r' style='border:none;color:#fff;padding:3px'>LOST</button></div>").join('')||"None";
+function bet(s,o){var a=Number(prompt("Bet "+s+" (@"+o+"):"));if(a>=100&&a<=db.u[me].bal){db.u[me].bal-=a;db.b.push({id:Date.now(),u:me,sel:s,s:a,w:Math.round(a*o),st:"UNSETTLED"});renderU();sync(1);alert("Placed!");}else alert("Invalid!");}
+function subDep(){if(dUtr.value&&dAmt.value){db.d.push({id:Date.now(),u:me,utr:dUtr.value,a:Number(dAmt.value),st:"PENDING"});renderU();sync(1);alert("Sent!");}}
+function subWith(){var a=Number(wAmt.value);if(wUpi.value&&a>=500&&a<=db.u[me].bal){db.u[me].bal-=a;db.w.push({id:Date.now(),u:me,upi:wUpi.value,a:a,st:"PENDING"});renderU();sync(1);alert("Sent!");}}
+function renderA(){
+  aD.innerHTML=db.d.filter(x=>x.st==="PENDING").map(x=>"<div class='card'>"+x.u+" ₹"+x.a+" ("+x.utr+") <button onclick=\"appD("+x.id+")\" class='g' style='border:none;color:#fff;padding:4px'>Approve</button></div>").join('')||"None";
+  aW.innerHTML=db.w.filter(x=>x.st==="PENDING").map(x=>"<div class='card'>"+x.u+" ₹"+x.a+" "+x.upi+" <button onclick=\"db.w.find(y=>y.id=="+x.id+").st='PAID';renderA();sync(1)\" class='b' style='border:none;color:#fff;padding:4px'>Paid</button></div>").join('')||"None";
+  aB.innerHTML=db.b.filter(x=>x.st==="UNSETTLED").map(x=>"<div class='card'>"+x.u+": "+x.sel+" <button onclick=\"setB("+x.id+",'WON')\" class='g' style='border:none;color:#fff;padding:3px'>WON</button> <button onclick=\"setB("+x.id+",'LOST')\" class='r' style='border:none;color:#fff;padding:3px'>LOST</button></div>").join('')||"None";
 }
-async function appD(k,u,a){let b=await api("users/"+u+"/bal")||0;await api("users/"+u+"/bal","PUT",b+a);await api("deposits/"+k+"/st","PUT","APPROVED");loadAdm();}
-async function setB(k,u,w,r){let b=await api("users/"+u+"/bal")||0;await api("users/"+u+"/bal","PUT",b+w);await api("bets/"+k+"/st","PUT",r);loadAdm();}
+function appD(id){var x=db.d.find(y=>y.id===id);x.st="APPROVED";db.u[x.u].bal+=x.a;renderA();sync(1);}
+function setB(id,r){var x=db.b.find(y=>y.id===id);x.st=r;if(r==="WON")db.u[x.u].bal+=x.w;renderA();sync(1);}
 </script>
 </body>
 </html>
