@@ -39,7 +39,9 @@ input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6
 </div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyB0Y1pHxUrnjZdYLiZtrhlak8qMXsQ2wu4",authDomain:"://firebaseapp.com",projectId:"batflow-e63b7",storageBucket:"batflow-e63b7.firebasestorage.app",messagingSenderId:"30081453878",appId:"1:30081453878:web:fb803ec722c6073fd0ed97"});
-var db=firebase.firestore(),me="",bal=0;
+var db=firebase.firestore();
+db.settings({experimentalForceLongPolling:true});
+var me="",bal=0;
 function go(s){['home','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));}
 function reg(){
   var u=document.getElementById('lUser').value.trim().toLowerCase(),p=document.getElementById('lPass').value.trim();
