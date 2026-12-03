@@ -181,6 +181,7 @@ function openMatch(t1,t2,s1,s2,st,tvUrl=""){
 }
 
 function loadMatches(){
+function loadMatches(){
   var custom = (db.m || []).map(m => ({t1:m.t1, t2:m.t2, s1:"Live", s2:"In-Play", st:"Admin Live Match", tv:m.tv||""}));
   
   function renderList(list){
@@ -191,14 +192,20 @@ function loadMatches(){
     liveBox.innerHTML = list.map(m=>`<div class='card' onclick="openMatch('${m.t1.replace(/'/g,"")}','${m.t2.replace(/'/g,"")}','${m.s1}','${m.s2}','${m.st.replace(/'/g,"")}','${m.tv||''}')" style='cursor:pointer'><div style='display:flex;justify-content:space-between'><b>🏏 ${m.t1} V ${m.t2}</b><span style='background:#15803d;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px'>OPEN ></span></div><small style='color:#dc2626'>${m.st}</small></div>`).join('');
   }
 
-  renderList(custom); // पहले सिर्फ एडमिन के मैच या Loading दिखेगा
+  renderList(custom);
 
-  let apiUrl = `https://cricapi.com{CRIC_API_KEY}&offset=0`;
-  fetch(`https://allorigins.win{encodeURIComponent(apiUrl)}`)
+  // 5 मिनट का कैश चेक (ताकि 100 hits/day लिमिट सुरक्षित रहे)
+  let cache = JSON.parse(localStorage.getItem('bf_api_cache') || "null");
+  if(cache && (Date.now() - cache.t < 300000) && cache.data.length){
+    renderList([...custom, ...cache.data]);
+    return;
+  }
+
+  fetch(`https://cricapi.com{CRIC_API_KEY}&offset=0`)
     .then(r => r.json())
     .then(res => {
       if(res.status !== "success"){
-        liveBox.innerHTML = `<div class='card' style='color:#dc2626'><b>API Error:</b> ${res.reason || "Limit Reached"}</div>` + liveBox.innerHTML;
+        liveBox.innerHTML = `<div class='card' style='color:#dc2626'><b>API Error:</b> ${res.reason || "Hits Limit Exceeded"}</div>` + liveBox.innerHTML;
         return;
       }
       if(res.data && res.data.length){
@@ -209,10 +216,11 @@ function loadMatches(){
           let s2 = (m.score && m.score[1]) ? `${m.score[1].r}/${m.score[1].w} (${m.score[1].o})` : "Yet to Bat";
           return { t1: t1, t2: t2, s1: s1, s2: s2, st: m.status || "Live / Upcoming", tv: "" };
         });
+        localStorage.setItem('bf_api_cache', JSON.stringify({t: Date.now(), data: apiMatches}));
         renderList([...custom, ...apiMatches]);
       }
-    }).catch(() => {
-      liveBox.innerHTML = `<div class='card' style='color:#dc2626'>Network/API Block Error</div>` + liveBox.innerHTML;
+    }).catch(err => {
+      liveBox.innerHTML = `<div class='card' style='color:#dc2626'><b>Direct Error:</b> ${err.message}</div>` + liveBox.innerHTML;
     });
 }
 
