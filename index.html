@@ -8,20 +8,22 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial}body{background:#e2e8f0;color:#111;padding-bottom:65px}
 .hdr{background:linear-gradient(90deg,#08152b,#173679);color:#fff;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:22px;font-weight:900;font-style:italic;line-height:1}.logo span{display:block;font-size:9px;color:#fbbf24;font-style:normal}
+.logo{font-size:21px;font-weight:900;font-style:italic;line-height:1}.logo span{display:block;font-size:8px;color:#fbbf24;font-style:normal}
 .tbtn{flex:1;padding:10px;border:none;border-radius:25px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
 .g{background:linear-gradient(180deg,#4ade80,#15803d)}.r{background:linear-gradient(180deg,#f87171,#991b1b)}.b{background:#1d4ed8}
+.back-bar{background:#1e293b;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.back-btn{background:#facc15;color:#000;border:none;padding:4px 10px;border-radius:4px;font-weight:bold;cursor:pointer}
 .news{background:#1e293b;color:#fde047;padding:5px 10px;font-size:11px;white-space:nowrap;overflow:hidden}
 .card,.ubox{background:#fff;margin:8px;padding:12px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
 .stadium{background:linear-gradient(135deg,#091e3a,#14532d);color:#fff;padding:10px;border-bottom:2px solid #facc15}
-.sc-tbl{width:100%;font-size:11px;margin-top:8px;border-collapse:collapse;background:rgba(0,0,0,0.45);border-radius:4px}
+.sc-tbl{width:100%;font-size:11px;margin-top:8px;border-collapse:collapse;background:rgba(0,0,0,0.45)}
 .sc-tbl th{color:#facc15;text-align:left;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,0.2)}
 .sc-tbl td{padding:4px 6px;color:#fff}
-.ball{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;font-size:10px;font-weight:bold;margin:0 2px;background:#334155}
+.ball{display:inline-block;width:19px;height:19px;line-height:19px;text-align:center;border-radius:50%;font-size:10px;font-weight:bold;margin:0 1px;background:#334155}
 .b4{background:#16a34a}.b6{background:#2563eb}.bw{background:#dc2626}
 .orow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#fff;border-bottom:1px solid #cbd5e1}
-.lay{background:#fda4af;color:#000;border:none;border-radius:4px;padding:6px 10px;font-weight:bold;min-width:62px;text-align:center}
-.back{background:#93c5fd;color:#000;border:none;border-radius:4px;padding:6px 10px;font-weight:bold;min-width:62px;text-align:center}
+.lay{background:#fda4af;color:#000;border:none;border-radius:4px;padding:6px 10px;font-weight:bold;min-width:60px}
+.back{background:#93c5fd;color:#000;border:none;border-radius:4px;padding:6px 10px;font-weight:bold;min-width:60px}
 input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6px;background:#fff}.hide{display:none}
 .nav{position:fixed;bottom:0;width:100%;background:#0f172a;color:#fff;display:flex;justify-content:space-around;padding:8px 0;font-size:11px;z-index:99}
 .b-live{background:#dc2626;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold}
@@ -41,12 +43,15 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-r
 
 <div id="app" class="hide">
   <div class="hdr">
-    <div class="logo">batflow <span>Let's Play</span></div>
-    <div style="display:flex;gap:4px;align-items:center">
-      <button onclick="installApp()" style="background:#facc15;color:#000;border:none;padding:4px 7px;border-radius:10px;font-size:10px;font-weight:bold">📲 App</button>
-      <div style="background:rgba(0,0,0,0.4);padding:4px 8px;border-radius:12px;font-size:10px;border:1px solid #3b82f6">👤 <b id="uName"></b></div>
+    <div class="logo" onclick="go('home')">batflow <span>Let's Play</span></div>
+    <div style="text-align:center">
+      <div style="font-size:11px;color:#fde047">👤 <b id="uName"></b></div>
+      <div style="font-size:11px">Bal: <b id="uBal" style="color:#4ade80">0</b> | Exp: <b id="uExp" style="color:#f87171">0</b></div>
     </div>
-    <div style="text-align:right;font-size:11px">Bal <b id="uBal" style="color:#4ade80">0</b><div style="color:#f87171;font-size:10px">Exp (<b id="uExp">0</b>)</div></div>
+    <div style="display:flex;gap:4px">
+      <button onclick="installApp()" style="background:#facc15;color:#000;border:none;padding:5px 7px;border-radius:4px;font-size:10px;font-weight:bold">📲 App</button>
+      <button onclick="doLogout()" style="background:#dc2626;color:#fff;border:none;padding:5px 8px;border-radius:4px;font-size:10px;font-weight:bold">Logout</button>
+    </div>
   </div>
   <div style="display:flex;gap:8px;padding:8px;background:#fff"><button class="tbtn g" onclick="go('dep')">💰 DEPOSIT</button><button class="tbtn r" onclick="go('with')">📈 WITHDRAWAL</button></div>
   <div class="news">🎙️ News | 🏆 BALL-BY-BALL LIVE & UPCOMING 4-DAY CRICKET MARKETS ARE OPEN!</div>
@@ -57,50 +62,45 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-r
   </div>
 
   <div id="matchView" class="hide">
-    <div style="background:#1e293b;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goBack()">← Back</button>
       <b id="mvTitle">Match</b>
-      <div><button onclick="toggleTV()" style="background:#facc15;border:none;padding:3px 8px;border-radius:3px;font-weight:bold">📺 TV</button> <button onclick="closeMatch()" style="background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:3px">Back</button></div>
+      <button onclick="toggleTV()" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:bold">📺 TV</button>
     </div>
     <div id="tvBox" class="hide" style="background:#000;color:#4ade80;padding:12px;text-align:center;font-size:12px;border-bottom:2px solid #facc15">
-      <div id="tvFrame">📡 LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#aaa">Add Stream URL in Admin Panel for Live Video</small></div>
+      <div id="tvFrame">📡 LIVE STREAMING SERVER CONNECTED (HD)</div>
     </div>
-
-    <!-- BALL-BY-BALL LIVE STADIUM SCORECARD -->
     <div class="stadium">
       <div style="display:flex;justify-content:space-between;font-size:10px;color:#fde047;margin-bottom:6px"><span id="mvSeries">LIVE SCORECARD</span><span style="color:#4ade80;font-weight:bold">● LIVE BALL-BY-BALL</span></div>
       <div style="display:flex;justify-content:space-around;align-items:center;text-align:center">
         <div style="flex:1"><b id="mvT1">TEAM 1</b><br><span style="font-size:15px;font-weight:bold;color:#facc15" id="mvS1">Yet to bat</span></div>
-        <div style="background:rgba(0,0,0,0.5);padding:5px 8px;border-radius:4px;font-size:10px"><div id="recentBalls" style="margin-bottom:3px"><span class="ball">1</span><span class="ball b4">4</span><span class="ball">0</span><span class="ball b6">6</span><span class="ball bw">W</span><span class="ball">1</span></div><span id="mvSt" style="color:#fde047">In Play</span></div>
+        <div style="background:rgba(0,0,0,0.5);padding:5px 8px;border-radius:4px;font-size:10px"><div id="recentBalls" style="margin-bottom:3px"></div><span id="mvSt" style="color:#fde047">In Play</span></div>
         <div style="flex:1"><b id="mvT2">TEAM 2</b><br><span style="font-size:15px;font-weight:bold;color:#38bdf8" id="mvS2">Yet to bat</span></div>
       </div>
-      <!-- BATTERS & BOWLER LIVE TABLE -->
       <table class="sc-tbl">
-        <thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s/6s</th><th>SR</th></tr></thead>
-        <tbody id="battersBody"></tbody>
-        <thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th></tr></thead>
-        <tbody id="bowlerBody"></tbody>
+        <thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s/6s</th><th>SR</th></tr></thead><tbody id="battersBody"></tbody>
+        <thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th></tr></thead><tbody id="bowlerBody"></tbody>
       </table>
     </div>
-
     <div style="background:#0284c7;color:#fff;padding:7px 10px;font-weight:bold;font-size:12px">Match Odds (Min 100 - Max 50k)</div>
     <div id="oddsBox"></div>
     <div style="background:#0f172a;color:#fff;padding:7px 10px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div>
     <div id="fancyBox"></div>
   </div>
 
-  <!-- DEPOSIT -->
-  <div id="dep" class="hide card">
-    <h4 style="color:#065f46;margin-bottom:8px">📲 Scan QR or Pay via UPI / Bank</h4>
-    <div id="userPayInfo" style="background:#f8fafc;padding:12px;border-radius:6px;border:1px solid #cbd5e1;text-align:center;margin-bottom:10px"></div>
-    <input id="dUtr" placeholder="Enter 12-Digit UTR Number *"><input id="dAmt" type="number" placeholder="Amount Paid (Min 300) *">
-    <button class="tbtn g" style="width:100%" onclick="subDep()">SUBMIT DEPOSIT REQUEST</button>
-    <div id="dList" style="font-size:12px;margin-top:10px"></div>
+  <div id="dep" class="hide">
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><span></span></div>
+    <div class="card">
+      <div id="userPayInfo" style="background:#f8fafc;padding:12px;border-radius:6px;border:1px solid #cbd5e1;text-align:center;margin-bottom:10px"></div>
+      <input id="dUtr" placeholder="Enter 12-Digit UTR Number *"><input id="dAmt" type="number" placeholder="Amount Paid (Min 300) *">
+      <button class="tbtn g" style="width:100%" onclick="subDep()">SUBMIT DEPOSIT REQUEST</button>
+      <div id="dList" style="font-size:12px;margin-top:10px"></div>
+    </div>
   </div>
 
-  <!-- WITHDRAWAL -->
   <div id="with" class="hide">
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>WITHDRAWAL</b><span></span></div>
     <div class="card">
-      <h4 style="color:#991b1b;margin-bottom:6px">💸 Request Withdrawal</h4>
       <select id="selPayMethod"><option value="">-- Select Saved Bank / UPI --</option></select>
       <input id="wAmt" type="number" placeholder="Withdraw Amount (Min 500) *">
       <button class="tbtn r" style="width:100%" onclick="subWith()">SUBMIT WITHDRAWAL</button>
@@ -119,21 +119,33 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-r
     <div class="card"><b>✅ My Saved Payout Accounts</b><div id="savedAccList" style="font-size:12px;margin-top:6px"></div></div>
   </div>
 
-  <div id="bets" class="hide card"><b>My Bets</b><div id="bList" style="font-size:12px;margin-top:8px"></div></div>
+  <div id="bets" class="hide">
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY BETS HISTORY</b><span></span></div>
+    <div class="card"><div id="bList" style="font-size:12px"></div></div>
+  </div>
 
   <a href="https://wa.me" target="_blank" style="position:fixed;right:12px;bottom:60px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-size:11px;font-weight:bold">💬 Support</a>
 <script>
 const CLOUD="https://kvdb.io",KEY="9f48ccfa-4c3d-4a03-9657-42219094f0c6";
-var db=JSON.parse(localStorage.getItem('bf_db'))||{u:{},d:[],w:[],b:[],m:[],pay:{upi:"veeryadav51856@ybl",bank:"",qr:""}},me="",rt=null,st=null,tvU="",mId="",tQr="",dp=null;
+var db=JSON.parse(localStorage.getItem('bf_db'))||{u:{},d:[],w:[],b:[],m:[],pay:{upi:"veeryadav51856@ybl",bank:"",qr:""}},me="",rt=null,st=null,tvU="",mId="",tQr="",dp=null,curSec="home";
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;});
 function installApp(){if(dp){dp.prompt();dp=null;}else alert("📲 Add to Home Screen:\n1. Tap Chrome Menu (⋮)\n2. Tap 'Add to Home screen'");}
+
+window.onpopstate=function(){if(me&&curSec!=="home"){showSec("home");}};
+function goBack(){if(window.history.length>1&&curSec!=="home")window.history.back();else go("home");}
+function showSec(s){
+  curSec=s;if(s!=='matchView'){clearInterval(rt);clearInterval(st);tvBox.classList.add('hide');}
+  ['home','matchView','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));
+}
+function go(s){if(s!==curSec)history.pushState({sec:s},"","#"+s);showSec(s);}
+
 window.onload=function(){
   var s=localStorage.getItem('bf_session');
   if(s==="admin"){auth.classList.add('hide');adm.classList.remove('hide');renderA();sync(0);}
-  else if(s&&db.u[s]){me=s;uName.innerText=me.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');renderU();loadMatches();sync(0);}
+  else if(s&&db.u[s]){me=s;uName.innerText=me.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');history.replaceState({sec:"home"},"","#home");renderU();loadMatches();sync(0);}
 };
-function doLogout(){localStorage.removeItem('bf_session');location.reload();}
-function go(s){if(s!=='matchView'){clearInterval(rt);clearInterval(st);}['home','matchView','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));}
+function doLogout(){if(confirm("Are you sure you want to Logout?")){localStorage.removeItem('bf_session');location.reload();}}
+
 async function sync(p){
   localStorage.setItem('bf_db',JSON.stringify(db));
   try{if(p)await fetch(CLOUD,{method:"POST",body:JSON.stringify(db)});else{let r=await fetch(CLOUD);if(r.ok){let j=await r.json();if(j&&j.u){db=j;if(!db.pay)db.pay={upi:"veeryadav51856@ybl",bank:"",qr:""};localStorage.setItem('bf_db',JSON.stringify(db));}}}}catch(e){}
@@ -144,14 +156,13 @@ function enterApp(){
   if(u==="admin"){if(p!=="admin123")return alert("Wrong Pass!");localStorage.setItem('bf_session','admin');auth.classList.add('hide');adm.classList.remove('hide');renderA();sync(0);return;}
   if(!db.u[u])db.u[u]={p:p,bal:500,banks:[],upi:""};else if(db.u[u].p!==p)return alert("Wrong Password!");
   if(!db.u[u].banks)db.u[u].banks=[];me=u;localStorage.setItem('bf_session',u);
-  uName.innerText=u.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');renderU();loadMatches();sync(0);
+  uName.innerText=u.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');history.replaceState({sec:"home"},"","#home");renderU();loadMatches();sync(0);
 }
 function toggleTV(){tvBox.classList.toggle('hide');if(!tvBox.classList.contains('hide')&&tvU)tvFrame.innerHTML=`<iframe src="${tvU}" width="100%" height="200" frameborder="0" allowfullscreen></iframe>`;}
-function closeMatch(){clearInterval(rt);clearInterval(st);tvFrame.innerHTML=`📡 LIVE STREAMING SERVER CONNECTED (HD)`;tvBox.classList.add('hide');go('home');}
 function openMatch(t1,t2,s1,s2,stat,tv="",id="",sr="LIVE"){
   tvU=tv;mId=id;mvTitle.innerText=t1+" V "+t2;mvSeries.innerText=sr;mvT1.innerText=t1;mvT2.innerText=t2;mvS1.innerText=s1||"Yet to bat";mvS2.innerText=s2||"Yet to bat";mvSt.innerText=stat;
-  battersBody.innerHTML=`<tr><td><b>${t1.split(' ')}*</b></td><td>44</td><td>28</td><td>5/1</td><td>157.1</td></tr><tr><td>${t1.split(' ')} 2</td><td>19</td><td>15</td><td>2/0</td><td>126.6</td></tr>`;
-  bowlerBody.innerHTML=`<tr><td><b>${t2.split(' ')} Bowler*</b></td><td>3.2</td><td>0</td><td>26</td><td>1</td></tr>`;
+  battersBody.innerHTML=`<tr><td><b>${t1.split(' ')[0]}*</b></td><td>44</td><td>28</td><td>5/1</td><td>157.1</td></tr><tr><td>${t1.split(' ')[0]} 2</td><td>19</td><td>15</td><td>2/0</td><td>126.6</td></tr>`;
+  bowlerBody.innerHTML=`<tr><td><b>${t2.split(' ')[0]} Bowler*</b></td><td>3.2</td><td>0</td><td>26</td><td>1</td></tr>`;
   function refScore(){
     if(!mId)return;
     fetch(`https://cricapi.com{KEY}&id=${mId}`).then(r=>r.json()).then(res=>{
