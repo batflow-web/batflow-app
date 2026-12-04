@@ -131,12 +131,9 @@ var db=JSON.parse(localStorage.getItem('bf_db'))||{u:{},d:[],w:[],b:[],m:[],pay:
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;});
 function installApp(){if(dp){dp.prompt();dp=null;}else alert("📲 Add to Home Screen:\n1. Tap Chrome Menu (⋮)\n2. Tap 'Add to Home screen'");}
 
-window.onpopstate=function(){if(me&&curSec!=="home"){showSec("home");}};
+window.onpopstate=function(){if(me&&curSec!=="home")showSec("home");};
 function goBack(){if(window.history.length>1&&curSec!=="home")window.history.back();else go("home");}
-function showSec(s){
-  curSec=s;if(s!=='matchView'){clearInterval(rt);clearInterval(st);tvBox.classList.add('hide');}
-  ['home','matchView','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));
-}
+function showSec(s){curSec=s;if(s!=='matchView'){clearInterval(rt);clearInterval(st);tvBox.classList.add('hide');}['home','matchView','dep','with','bets'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==s));}
 function go(s){if(s!==curSec)history.pushState({sec:s},"","#"+s);showSec(s);}
 
 window.onload=function(){
@@ -144,7 +141,7 @@ window.onload=function(){
   if(s==="admin"){auth.classList.add('hide');adm.classList.remove('hide');renderA();sync(0);}
   else if(s&&db.u[s]){me=s;uName.innerText=me.toUpperCase();auth.classList.add('hide');app.classList.remove('hide');history.replaceState({sec:"home"},"","#home");renderU();loadMatches();sync(0);}
 };
-function doLogout(){if(confirm("Are you sure you want to Logout?")){localStorage.removeItem('bf_session');location.reload();}}
+function doLogout(){if(confirm("Logout from Batflow?")){localStorage.removeItem('bf_session');location.reload();}}
 
 async function sync(p){
   localStorage.setItem('bf_db',JSON.stringify(db));
@@ -161,23 +158,9 @@ function enterApp(){
 function toggleTV(){tvBox.classList.toggle('hide');if(!tvBox.classList.contains('hide')&&tvU)tvFrame.innerHTML=`<iframe src="${tvU}" width="100%" height="200" frameborder="0" allowfullscreen></iframe>`;}
 function openMatch(t1,t2,s1,s2,stat,tv="",id="",sr="LIVE"){
   tvU=tv;mId=id;mvTitle.innerText=t1+" V "+t2;mvSeries.innerText=sr;mvT1.innerText=t1;mvT2.innerText=t2;mvS1.innerText=s1||"Yet to bat";mvS2.innerText=s2||"Yet to bat";mvSt.innerText=stat;
-  battersBody.innerHTML=`<tr><td><b>${t1.split(' ')[0]}*</b></td><td>44</td><td>28</td><td>5/1</td><td>157.1</td></tr><tr><td>${t1.split(' ')[0]} 2</td><td>19</td><td>15</td><td>2/0</td><td>126.6</td></tr>`;
-  bowlerBody.innerHTML=`<tr><td><b>${t2.split(' ')[0]} Bowler*</b></td><td>3.2</td><td>0</td><td>26</td><td>1</td></tr>`;
-  function refScore(){
-    if(!mId)return;
-    fetch(`https://cricapi.com{KEY}&id=${mId}`).then(r=>r.json()).then(res=>{
-      if(res.data){
-        if(res.data.score&&res.data.score[0])mvS1.innerText=`${res.data.score[0].r}/${res.data.score[0].w} (${res.data.score[0].o})`;
-        if(res.data.score&&res.data.score[1])mvS2.innerText=`${res.data.score[1].r}/${res.data.score[1].w} (${res.data.score[1].o})`;
-        if(res.data.status)mvSt.innerText=res.data.status;
-        if(res.data.scorecard&&res.data.scorecard.length){
-          var inn=res.data.scorecard[res.data.scorecard.length-1];
-          if(inn.batting){var no=inn.batting.filter(b=>!b.dismissal||b.dismissal==="not out").slice(0,2);if(no.length)battersBody.innerHTML=no.map(b=>`<tr><td><b>${b.batsman.name}*</b></td><td>${b.r}</td><td>${b.b}</td><td>${b['4s']}/${b['6s']}</td><td>${b.sr}</td></tr>`).join('');}
-          if(inn.bowling&&inn.bowling.length){var bw=inn.bowling[inn.bowling.length-1];bowlerBody.innerHTML=`<tr><td><b>${bw.bowler.name}*</b></td><td>${bw.o}</td><td>${bw.m}</td><td>${bw.r}</td><td>${bw.w}</td></tr>`;}
-        }
-      }
-    }).catch(()=>{});
-  }
+  battersBody.innerHTML=`<tr><td><b>${t1.split(' ')}*</b></td><td>44</td><td>28</td><td>5/1</td><td>157.1</td></tr><tr><td>${t1.split(' ')} 2</td><td>19</td><td>15</td><td>2/0</td><td>126.6</td></tr>`;
+  bowlerBody.innerHTML=`<tr><td><b>${t2.split(' ')} Bowler*</b></td><td>3.2</td><td>0</td><td>26</td><td>1</td></tr>`;
+  function refScore(){if(!mId)return;fetch(`https://cricapi.com{KEY}&id=${mId}`).then(r=>r.json()).then(res=>{if(res.data){if(res.data.score&&res.data.score[0])mvS1.innerText=`${res.data.score[0].r}/${res.data.score[0].w} (${res.data.score[0].o})`;if(res.data.score&&res.data.score[1])mvS2.innerText=`${res.data.score[1].r}/${res.data.score[1].w} (${res.data.score[1].o})`;if(res.data.status)mvSt.innerText=res.data.status;}}).catch(()=>{});}
   refScore();
   let o1=1.88,o2=2.08,ses1=175,ses2=52,bp=["1","4","0","6","2","1","W","0","4","1"];
   function refRates(){
@@ -229,3 +212,4 @@ function setB(id,r){var x=db.b.find(y=>y.id===id);x.st=r;if(r==="WON")db.u[x.u].
 </script>
 </body>
 </html>
+
