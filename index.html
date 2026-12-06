@@ -48,10 +48,11 @@
     <input id="lPass" type="password" placeholder="Password (e.g. Veer@1684)">
     <input id="lRef" placeholder="Referral Code (Optional for New User)">
     <p style="font-size:10px;color:#cbd5e1;text-align:left;margin:4px 0 8px">* Password format: 1 Capital, 1 Small, 1 Number & 1 Symbol (e.g. Veer@1684)</p>
-    <button class="tbtn g" style="width:100%;font-size:14px" onclick="enterApp()">ENTER BATFLOW</button>
+    <button id="loginBtn" class="tbtn g" style="width:100%;font-size:14px" onclick="enterApp()">ENTER BATFLOW</button>
     <button class="tbtn" style="width:100%;margin-top:10px;background:#0284c7;font-size:12px" onclick="installApp()">📲 ADD TO HOME SCREEN</button>
   </div>
 </div>
+
 <div id="app" class="hide">
   <div class="hdr">
     <div class="logo" onclick="go('home')">batflow <span>Let's Play</span></div>
@@ -60,6 +61,7 @@
       <div style="font-size:11px">Bal: <b id="uBal" style="color:#4ade80">0</b> | Exp: <b id="uExp" style="color:#f87171">0</b></div>
     </div>
     <div style="display:flex;gap:4px">
+      <button onclick="sync(0)" style="background:#38bdf8;color:#000;border:none;padding:6px 7px;border-radius:5px;font-size:10px;font-weight:bold">↻ Sync</button>
       <button onclick="go('prof')" style="background:#facc15;color:#000;border:none;padding:6px 7px;border-radius:5px;font-size:10px;font-weight:bold">👤 Profile</button>
       <button onclick="doLogout()" style="background:#dc2626;color:#fff;border:none;padding:6px 7px;border-radius:5px;font-size:10px;font-weight:bold">Logout</button>
     </div>
@@ -68,10 +70,10 @@
     <button class="tbtn g" onclick="go('dep')">💰 DEPOSIT</button>
     <button class="tbtn r" onclick="go('with')">📈 WITHDRAWAL</button>
   </div>
-  <div class="news">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • AUTO BET SETTLEMENT LIVE!</div>
+  <div class="news">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • AUTO CLOUD SYNC LIVE!</div>
 
   <div id="home">
-    <div class="sec-hdr"><span>🏏 LIVE & UPCOMING (NEXT 4 DAYS)</span><span onclick="loadMatches()" style="cursor:pointer;background:rgba(0,0,0,0.2);padding:3px 8px;border-radius:4px">↻ Refresh</span></div>
+    <div class="sec-hdr"><span>🏏 LIVE & UPCOMING (NEXT 4 DAYS)</span><span onclick="sync(0);loadMatches()" style="cursor:pointer;background:rgba(0,0,0,0.2);padding:3px 8px;border-radius:4px">↻ Refresh</span></div>
     <div id="liveBox"></div>
   </div>
 
@@ -97,7 +99,6 @@
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
     <div class="sec-hdr" style="background:#0f172a"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div><div id="fancyBox"></div>
   </div>
-
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
     <div class="card" style="border:2px solid #eab308;background:#fefce8">
@@ -120,8 +121,9 @@
     </div>
     <div class="card"><button class="tbtn" style="width:100%;background:#0284c7" onclick="installApp()">📲 ADD BATFLOW TO HOME SCREEN</button></div>
   </div>
+
   <div id="dep" class="hide">
-    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><span></span></div>
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh QR</button></div>
     <div class="card">
       <div id="userPayInfo" style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #cbd5e1;text-align:center;margin-bottom:12px"></div>
       <input id="dUtr" placeholder="Enter 12-Digit UTR Number *">
@@ -174,7 +176,7 @@
     <b style="color:#facc15;font-size:16px">MASTER ADMIN</b>
     <div style="display:flex;gap:5px">
       <button onclick="installApp()" style="background:#0284c7;color:#fff;border:none;padding:6px 8px;border-radius:5px;font-size:11px">📲 App</button>
-      <button onclick="sync(1)" style="background:#facc15;color:#000;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">↻ Sync</button>
+      <button onclick="sync(0)" style="background:#facc15;color:#000;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">↻ Refresh</button>
       <button onclick="doLogout()" class="r" style="border:none;padding:6px 10px;color:#fff;border-radius:5px;font-size:11px;font-weight:bold">Logout</button>
     </div>
   </div>
@@ -207,7 +209,7 @@ const CRIC_KEY = "9f48ccfa-4c3d-4a03-9657-42219094f0c6";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || { u:{}, d:[], w:[], b:[], m:[], adminPass:"Admin@1234", pay:{upi:"veeryadav51856@ybl",bank:"",qr:""} };
 if (!db.adminPass) db.adminPass = "Admin@1234";
-var me = "", rateTimer = null, scoreTimer = null, tvUrl = "", matchId = "", tempQr = "", deferredPrompt = null, curSec = "home";
+var me = "", rateTimer = null, scoreTimer = null, cloudTimer = null, tvUrl = "", matchId = "", tempQr = "", deferredPrompt = null, curSec = "home", isPushing = false;
 
 function isStrongPass(p) {
   return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{6,}$/.test(p);
@@ -226,67 +228,105 @@ function showSec(s) {
   if (s !== 'matchView') { clearInterval(rateTimer); clearInterval(scoreTimer); document.getElementById('tvBox').classList.add('hide'); }
   ['home', 'matchView', 'prof', 'dep', 'with', 'bets'].forEach(x => document.getElementById(x).classList.toggle('hide', x !== s));
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (['dep', 'with', 'bets', 'prof'].includes(s)) sync(0);
 }
 function go(s) { if (s !== curSec) history.pushState({ sec: s }, "", "#" + s); showSec(s); }
 
-window.onload = function() {
+async function fetchCloud() {
+  if (isPushing) return false;
+  try {
+    let r = await fetch(CLOUD + "?t=" + Date.now(), { cache: "no-store" });
+    if (r.ok) {
+      let j = await r.json();
+      if (j && j.u) {
+        db = j;
+        if (!db.adminPass) db.adminPass = "Admin@1234";
+        if (!db.pay) db.pay = { upi: "veeryadav51856@ybl", bank: "", qr: "" };
+        localStorage.setItem('bf_db', JSON.stringify(db));
+        return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function sync(push) {
+  localStorage.setItem('bf_db', JSON.stringify(db));
+  try {
+    if (push) {
+      isPushing = true;
+      let res = await fetch(CLOUD, { method: "POST", body: JSON.stringify(db) });
+      isPushing = false;
+      if (!res.ok && db.pay && db.pay.qr) {
+        alert("⚠️ QR image size zyada badi hai! Kripya chhoti QR photo upload karein.");
+      }
+    } else {
+      await fetchCloud();
+    }
+  } catch (e) { isPushing = false; }
+  if (me) renderU();
+  else if (!document.getElementById('adm').classList.contains('hide')) renderA();
+}
+
+function startCloudLoop() {
+  clearInterval(cloudTimer);
+  cloudTimer = setInterval(() => {
+    if (!document.hidden) sync(0);
+  }, 15000);
+}
+
+window.onload = async function() {
+  await fetchCloud();
   var saved = localStorage.getItem('bf_session');
   if (saved === "admin") {
     document.getElementById('auth').classList.add('hide');
     document.getElementById('adm').classList.remove('hide');
-    renderA(); sync(0);
+    renderA(); startCloudLoop();
   } else if (saved && db.u[saved]) {
     me = saved;
     document.getElementById('uName').innerText = me.toUpperCase();
     document.getElementById('auth').classList.add('hide');
     document.getElementById('app').classList.remove('hide');
     history.replaceState({ sec: "home" }, "", "#home");
-    renderU(); loadMatches(); sync(0);
+    renderU(); loadMatches(); startCloudLoop();
   }
 };
 
 function doLogout() {
-  if (confirm("Are you sure you want to Logout?")) { localStorage.removeItem('bf_session'); location.reload(); }
+  if (confirm("Are you sure you want to Logout?")) {
+    clearInterval(cloudTimer);
+    localStorage.removeItem('bf_session');
+    location.reload();
+  }
 }
 
-async function sync(push) {
-  localStorage.setItem('bf_db', JSON.stringify(db));
-  try {
-    if (push) await fetch(CLOUD, { method: "POST", body: JSON.stringify(db) });
-    else {
-      let r = await fetch(CLOUD);
-      if (r.ok) {
-        let j = await r.json();
-        if (j && j.u) {
-          db = j;
-          if (!db.adminPass) db.adminPass = "Admin@1234";
-          if (!db.pay) db.pay = { upi: "veeryadav51856@ybl", bank: "", qr: "" };
-          localStorage.setItem('bf_db', JSON.stringify(db));
-        }
-      }
-    }
-  } catch (e) {}
-  if (me) renderU(); else renderA();
-}
-
-function enterApp() {
+async function enterApp() {
   var u = document.getElementById('lUser').value.trim().toLowerCase();
   var p = document.getElementById('lPass').value.trim();
   var ref = document.getElementById('lRef').value.trim().toLowerCase();
   if (!u || !p) return alert("Enter Username & Password!");
 
+  var btn = document.getElementById('loginBtn');
+  btn.innerText = "CONNECTING CLOUD...";
+  btn.disabled = true;
+  await fetchCloud();
+  btn.innerText = "ENTER BATFLOW";
+  btn.disabled = false;
+
   if (u === "admin") {
-    if (p !== db.adminPass) return alert("Wrong Admin Password! (Default: Admin@1234)");
+    if (p !== db.adminPass) return alert("Wrong Admin Password!");
     localStorage.setItem('bf_session', 'admin');
     document.getElementById('auth').classList.add('hide');
     document.getElementById('adm').classList.remove('hide');
-    renderA(); sync(0); return;
+    renderA(); startCloudLoop(); return;
   }
 
+  var isNew = false;
   if (!db.u[u]) {
     if (!isStrongPass(p)) return alert("❌ Password must be like Veer@1684\n(1 Capital, 1 Small, 1 Number & 1 Symbol)");
     var validRef = (ref && ref !== u && db.u[ref]) ? ref : "";
     db.u[u] = { p: p, bal: 500, banks: [], upi: "", refBy: validRef, refEarn: 0 };
+    isNew = true;
   } else if (db.u[u].p !== p) {
     return alert("Wrong Password!");
   }
@@ -297,7 +337,8 @@ function enterApp() {
   document.getElementById('auth').classList.add('hide');
   document.getElementById('app').classList.remove('hide');
   history.replaceState({ sec: "home" }, "", "#home");
-  renderU(); loadMatches(); sync(0);
+  renderU(); loadMatches(); startCloudLoop();
+  if (isNew) sync(1);
 }
 
 function changeUserPass() {
@@ -473,7 +514,6 @@ function loadMatches() {
     }
   }).catch(() => {});
 }
-
 function saveUserBank() {
   var u = db.u[me]; if (!u.banks) u.banks = [];
   if (u.banks.length >= 2) return alert("Maximum 2 Bank Accounts allowed!");
@@ -499,10 +539,10 @@ function uploadQrFile(inp) {
   r.onload = e => {
     var img = new Image();
     img.onload = () => {
-      var c = document.createElement('canvas'), s = 220 / Math.max(img.width, img.height);
+      var c = document.createElement('canvas'), s = 150 / Math.max(img.width, img.height);
       c.width = img.width * s; c.height = img.height * s;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      tempQr = c.toDataURL('image/jpeg', 0.7);
+      tempQr = c.toDataURL('image/jpeg', 0.5);
       qrPreview.innerHTML = `<img src="${tempQr}" style="width:130px;border:2px solid #15803d;border-radius:6px"><br><small style="color:green">QR Ready! Click SAVE below.</small>`;
     };
     img.src = e.target.result;
@@ -558,8 +598,9 @@ function subWith() { var a = Number(wAmt.value); if (!selPayMethod.value || a < 
 
 function renderA() {
   if (db.pay) {
-    pUpi.value = db.pay.upi || ""; pBank.value = db.pay.bank || "";
-    if (db.pay.qr) qrPreview.innerHTML = `<img src="${db.pay.qr}" style="width:120px;border:1px solid #ccc;border-radius:6px">`;
+    if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
+    if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
+    if (db.pay.qr && !tempQr) qrPreview.innerHTML = `<img src="${db.pay.qr}" style="width:120px;border:1px solid #ccc;border-radius:6px">`;
   }
   aD.innerHTML = db.d.filter(x => x.st === "PENDING").map(x => `<div class='card'><b>${x.u.toUpperCase()}</b> | ₹${x.a} (UTR: ${x.utr}) <button onclick="appD(${x.id})" class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px;float:right'>Approve</button></div>`).join('') || "<div class='card'>No Pending Deposits</div>";
   aW.innerHTML = db.w.filter(x => x.st === "PENDING").map(x => `<div class='card'><b>👤 ${x.u.toUpperCase()}</b> | <b style='color:#dc2626'>₹${x.a}</b><div style='background:#f1f5f9;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> ${x.upi}</div><button onclick="navigator.clipboard.writeText('${x.upi}');alert('Copied!')" style='background:#facc15;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick="db.w.find(y=>y.id==${x.id}).st='PAID';renderA();sync(1)" class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button></div>`).join('') || "<div class='card'>No Pending Withdraws</div>";
