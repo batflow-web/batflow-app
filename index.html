@@ -40,6 +40,7 @@
 </style>
 </head>
 <body>
+
 <div id="auth" style="background:linear-gradient(180deg,#08152b,#0f172a);min-height:100vh;padding:40px 16px;color:#fff;text-align:center">
   <div class="logo" style="font-size:38px">batflow <span>Let's Play</span></div>
   <p style="font-size:11px;margin:8px 0 20px;color:#94a3b8;letter-spacing:1px">CRICKET EXCHANGE & SPORTSBOOK</p>
@@ -52,7 +53,6 @@
     <button class="tbtn" style="width:100%;margin-top:10px;background:#0284c7;font-size:12px" onclick="installApp()">📲 ADD TO HOME SCREEN</button>
   </div>
 </div>
-
 <div id="app" class="hide">
   <div class="hdr">
     <div class="logo" onclick="go('home')">batflow <span>Let's Play</span></div>
@@ -99,6 +99,7 @@
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
     <div class="sec-hdr" style="background:#0f172a"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div><div id="fancyBox"></div>
   </div>
+
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
     <div class="card" style="border:2px solid #eab308;background:#fefce8">
@@ -189,51 +190,79 @@
     <b>💳 Upload QR Code & Payment Details</b>
     <input type="file" id="qrFile" accept="image/*" onchange="uploadQrFile(this)" style="background:#f8fafc">
     <div id="qrPreview" style="text-align:center;margin:8px 0"></div>
-    <input id="pUpi" placeholder="UPI ID (e.g. veeryadav51856@ybl)">
+    <input id="pUpi" placeholder="Enter Your UPI ID (e.g. yourname@ybl)">
     <input id="pBank" placeholder="Bank Details (Name, A/C No, IFSC)">
-    <button class="tbtn g" style="width:100%" onclick="savePayInfo()">SAVE PAYMENT & QR</button>
-  </div>
-  <div class="card">
-    <b>➕ Add Custom Live Match & TV Link</b>
-    <input id="mT1" placeholder="Team 1 Name"><input id="mT2" placeholder="Team 2 Name"><input id="mTv" placeholder="Live TV Stream URL">
-    <button class="tbtn b" style="width:100%" onclick="addMatch()">PUBLISH MATCH</button>
-  </div>
-  <h4 style="margin:12px 10px 4px">📥 Pending Deposits (Auto 2% Referral Bonus)</h4><div id="aD"></div>
-  <h4 style="margin:12px 10px 4px">📤 Pending Withdraws</h4><div id="aW"></div>
-  <h4 style="margin:12px 10px 4px">🏆 Unsettled Bets (Manual Override)</h4><div id="aB"></div>
-  <h4 style="margin:12px 10px 4px">👥 All Users & Referral Data</h4><div id="aUsers"></div>
-</div>
 <script>
+// IMPORTANT: Replace YOUR_BUCKET_ID with your actual KVdb.io bucket ID
 const CLOUD = "https://kvdb.io";
 const CRIC_KEY = "9f48ccfa-4c3d-4a03-9657-42219094f0c6";
 
-var db = JSON.parse(localStorage.getItem('bf_db')) || { u:{}, d:[], w:[], b:[], m:[], adminPass:"Admin@1234", pay:{upi:"veeryadav51856@ybl",bank:"",qr:""} };
+var db = JSON.parse(localStorage.getItem('bf_db')) || {
+  u: {}, d: [], w: [], b: [], m: [],
+  adminPass: "Admin@1234",
+  pay: { upi: "", bank: "", qr: "" }
+};
 if (!db.adminPass) db.adminPass = "Admin@1234";
-var me = "", rateTimer = null, scoreTimer = null, cloudTimer = null, tvUrl = "", matchId = "", tempQr = "", deferredPrompt = null, curSec = "home", isPushing = false;
+if (!db.pay) db.pay = { upi: "", bank: "", qr: "" };
+
+var me = "", rateTimer = null, scoreTimer = null, cloudTimer = null;
+var tvUrl = "", matchId = "", tempQr = "", deferredPrompt = null;
+var curSec = "home", isPushing = false, matchCache = [];
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
 
 function isStrongPass(p) {
-  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{6,}$/.test(p);
+  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{6,}$/.test(p);
 }
 
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
 function installApp() {
-  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-  else alert("📲 Add to Home Screen:\n1. Tap Chrome Menu (⋮) at top right\n2. Tap 'Add to Home screen' or 'Install App'");
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+  } else {
+    alert("📲 Add to Home Screen:\n1. Tap Chrome Menu (⋮) at top right\n2. Tap 'Add to Home screen' or 'Install App'");
+  }
 }
 
-window.onpopstate = function() { if (me && curSec !== "home") showSec("home"); };
-function goBack() { if (window.history.length > 1 && curSec !== "home") window.history.back(); else go("home"); }
+window.onpopstate = function() {
+  if (me && curSec !== "home") showSec("home");
+};
+
+function goBack() {
+  if (window.history.length > 1 && curSec !== "home") window.history.back();
+  else go("home");
+}
+
 function showSec(s) {
   curSec = s;
-  if (s !== 'matchView') { clearInterval(rateTimer); clearInterval(scoreTimer); document.getElementById('tvBox').classList.add('hide'); }
-  ['home', 'matchView', 'prof', 'dep', 'with', 'bets'].forEach(x => document.getElementById(x).classList.toggle('hide', x !== s));
+  if (s !== 'matchView') {
+    clearInterval(rateTimer);
+    clearInterval(scoreTimer);
+    document.getElementById('tvBox').classList.add('hide');
+  }
+  ['home', 'matchView', 'prof', 'dep', 'with', 'bets'].forEach(x => {
+    document.getElementById(x).classList.toggle('hide', x !== s);
+  });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (['dep', 'with', 'bets', 'prof'].includes(s)) sync(0);
 }
-function go(s) { if (s !== curSec) history.pushState({ sec: s }, "", "#" + s); showSec(s); }
+
+function go(s) {
+  if (s !== curSec) history.pushState({ sec: s }, "", "#" + s);
+  showSec(s);
+}
 
 async function fetchCloud() {
-  if (isPushing) return false;
+  if (isPushing || CLOUD.includes("YOUR_BUCKET_ID")) return false;
   try {
     let r = await fetch(CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -241,7 +270,7 @@ async function fetchCloud() {
       if (j && j.u) {
         db = j;
         if (!db.adminPass) db.adminPass = "Admin@1234";
-        if (!db.pay) db.pay = { upi: "veeryadav51856@ybl", bank: "", qr: "" };
+        if (!db.pay) db.pay = { upi: "", bank: "", qr: "" };
         localStorage.setItem('bf_db', JSON.stringify(db));
         return true;
       }
@@ -252,18 +281,22 @@ async function fetchCloud() {
 
 async function sync(push) {
   localStorage.setItem('bf_db', JSON.stringify(db));
-  try {
-    if (push) {
-      isPushing = true;
-      let res = await fetch(CLOUD, { method: "POST", body: JSON.stringify(db) });
-      isPushing = false;
-      if (!res.ok && db.pay && db.pay.qr) {
-        alert("⚠️ QR image size zyada badi hai! Kripya chhoti QR photo upload karein.");
+  if (!CLOUD.includes("YOUR_BUCKET_ID")) {
+    try {
+      if (push) {
+        isPushing = true;
+        let res = await fetch(CLOUD, { method: "POST", body: JSON.stringify(db) });
+        isPushing = false;
+        if (!res.ok && db.pay && db.pay.qr) {
+          alert("⚠️ QR image size is too large! Please upload a smaller QR photo.");
+        }
+      } else {
+        await fetchCloud();
       }
-    } else {
-      await fetchCloud();
+    } catch (e) {
+      isPushing = false;
     }
-  } catch (e) { isPushing = false; }
+  }
   if (me) renderU();
   else if (!document.getElementById('adm').classList.contains('hide')) renderA();
 }
@@ -281,14 +314,17 @@ window.onload = async function() {
   if (saved === "admin") {
     document.getElementById('auth').classList.add('hide');
     document.getElementById('adm').classList.remove('hide');
-    renderA(); startCloudLoop();
+    renderA();
+    startCloudLoop();
   } else if (saved && db.u[saved]) {
     me = saved;
     document.getElementById('uName').innerText = me.toUpperCase();
     document.getElementById('auth').classList.add('hide');
     document.getElementById('app').classList.remove('hide');
     history.replaceState({ sec: "home" }, "", "#home");
-    renderU(); loadMatches(); startCloudLoop();
+    renderU();
+    loadMatches();
+    startCloudLoop();
   }
 };
 
@@ -318,134 +354,149 @@ async function enterApp() {
     localStorage.setItem('bf_session', 'admin');
     document.getElementById('auth').classList.add('hide');
     document.getElementById('adm').classList.remove('hide');
-    renderA(); startCloudLoop(); return;
+    renderA();
+    startCloudLoop();
+    return;
   }
 
-  var isNew = false;
-  if (!db.u[u]) {
-    if (!isStrongPass(p)) return alert("❌ Password must be like Veer@1684\n(1 Capital, 1 Small, 1 Number & 1 Symbol)");
+  if (!/^[a-z0-9_]{3,15}$/.test(u)) return alert("Username must be 3-15 letters/numbers only!");
+
+  if (db.u[u]) {
+    if (db.u[u].pass !== p) return alert("Incorrect Password!");
+  } else {
+    if (!isStrongPass(p)) return alert("Password must have 1 Capital, 1 Small, 1 Number & 1 Symbol (min 6 chars)!");
     var validRef = (ref && ref !== u && db.u[ref]) ? ref : "";
-    db.u[u] = { p: p, bal: 500, banks: [], upi: "", refBy: validRef, refEarn: 0 };
-    isNew = true;
-  } else if (db.u[u].p !== p) {
-    return alert("Wrong Password!");
+    db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: [], upi: "" };
+    await sync(1);
   }
 
-  if (!db.u[u].banks) db.u[u].banks = [];
-  me = u; localStorage.setItem('bf_session', u);
-  document.getElementById('uName').innerText = u.toUpperCase();
+  me = u;
+  localStorage.setItem('bf_session', me);
+  document.getElementById('uName').innerText = me.toUpperCase();
   document.getElementById('auth').classList.add('hide');
   document.getElementById('app').classList.remove('hide');
   history.replaceState({ sec: "home" }, "", "#home");
-  renderU(); loadMatches(); startCloudLoop();
-  if (isNew) sync(1);
-}
-
-function changeUserPass() {
-  var op = document.getElementById('uOldPass').value.trim();
-  var np = document.getElementById('uNewPass').value.trim();
-  if (op !== db.u[me].p) return alert("Current Password is wrong!");
-  if (!isStrongPass(np)) return alert("❌ New Password must be like Veer@1684\n(1 Capital, 1 Small, 1 Number & 1 Symbol)");
-  db.u[me].p = np;
-  document.getElementById('uOldPass').value = ""; document.getElementById('uNewPass').value = "";
-  sync(1); alert("✅ Password Updated Successfully!");
-}
-
-function changeAdminPass() {
-  var np = document.getElementById('aNewPass').value.trim();
-  if (!isStrongPass(np)) return alert("❌ Password must be like Veer@1684\n(1 Capital, 1 Small, 1 Number & 1 Symbol)");
-  db.adminPass = np;
-  document.getElementById('aNewPass').value = "";
-  sync(1); alert("✅ Admin Password Updated!");
+  renderU();
+  loadMatches();
+  startCloudLoop();
 }
 
 function copyRef() {
   navigator.clipboard.writeText(me.toUpperCase());
-  alert("Referral Code (" + me.toUpperCase() + ") Copied! Share with friends to earn 2% on their deposits.");
+  alert("Referral Code Copied: " + me.toUpperCase());
+}
+
+function changeUserPass() {
+  var oldP = uOldPass.value.trim(), newP = uNewPass.value.trim();
+  if (db.u[me].pass !== oldP) return alert("Current password is incorrect!");
+  if (!isStrongPass(newP)) return alert("New password must have 1 Capital, 1 Small, 1 Number & 1 Symbol!");
+  db.u[me].pass = newP;
+  uOldPass.value = uNewPass.value = "";
+  sync(1);
+  alert("Password Updated Successfully!");
+}
+
+function changeAdminPass() {
+  var newP = aNewPass.value.trim();
+  if (!isStrongPass(newP)) return alert("Password must have 1 Capital, 1 Small, 1 Number & 1 Symbol!");
+  db.adminPass = newP;
+  aNewPass.value = "";
+  sync(1);
+  alert("Admin Password Updated!");
 }
 function toggleTV() {
   var box = document.getElementById('tvBox');
   box.classList.toggle('hide');
-  if (!box.classList.contains('hide') && tvUrl) {
-    document.getElementById('tvFrame').innerHTML = `<iframe src="${tvUrl}" width="100%" height="200" frameborder="0" allowfullscreen allow="autoplay"></iframe>`;
+  if (!box.classList.contains('hide')) {
+    document.getElementById('tvFrame').innerHTML = tvUrl
+      ? `<iframe src="${esc(tvUrl)}" style="width:100%;height:200px;border:none;border-radius:6px" allowfullscreen></iframe>`
+      : `📡 LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>`;
   }
 }
 
-function autoSettleAPI(matchesList) {
-  var changed = false;
-  (matchesList || []).forEach(m => {
+function autoSettleAPI(matches) {
+  var settledAny = false;
+  matches.forEach(m => {
     if (m.ms === "result" && m.status) {
-      var stLower = m.status.toLowerCase();
+      var stLow = m.status.toLowerCase();
       db.b.forEach(b => {
-        if (b.st === "UNSETTLED" && b.mid === m.id) {
-          var t1Low = (m.t1 || "").toLowerCase(), t2Low = (m.t2 || "").toLowerCase();
-          var t1Won = stLower.includes(t1Low.split('[')[0].trim() + " won");
-          var t2Won = stLower.includes(t2Low.split('[')[0].trim() + " won");
-          if (t1Won || t2Won) {
-            var selLow = b.sel.toLowerCase();
-            var win = false;
-            if (t1Won && (selLow.includes(t1Low + " back") || selLow.includes(t2Low + " lay"))) win = true;
-            if (t2Won && (selLow.includes(t2Low + " back") || selLow.includes(t1Low + " lay"))) win = true;
-            b.st = win ? "WON" : "LOST";
-            if (win && db.u[b.u]) db.u[b.u].bal += b.w;
-            changed = true;
-          }
+        if (b.st === "UNSETTLED" && b.mid === m.id && (b.sel.includes("Back") || b.sel.includes("Lay"))) {
+          var team = b.sel.replace(/ (Back|Lay)$/, "").split("[")[0].trim().toLowerCase();
+          var isBack = b.sel.endsWith("Back");
+          var teamWon = stLow.includes(team) && stLow.includes("won");
+          var won = isBack ? teamWon : !teamWon;
+          b.st = won ? "WON" : "LOST";
+          if (won && db.u[b.u]) db.u[b.u].bal += b.w;
+          settledAny = true;
         }
       });
     }
   });
-  if (changed) sync(1);
+  if (settledAny) sync(1);
 }
 
-function openMatch(t1, t2, s1, s2, stat, tv = "", id = "", sr = "LIVE MATCH") {
-  tvUrl = tv; matchId = id;
-  document.getElementById('mvTitle').innerText = t1 + " V " + t2;
-  document.getElementById('mvSeries').innerText = sr;
-  document.getElementById('mvT1').innerText = t1;
-  document.getElementById('mvT2').innerText = t2;
-  document.getElementById('mvS1').innerText = s1 || "Yet to bat";
-  document.getElementById('mvS2').innerText = s2 || "Yet to bat";
-  document.getElementById('mvSt').innerText = stat;
-
-  document.getElementById('battersBody').innerHTML = `<tr><td><b>${t1.split(' ')[0]}*</b></td><td>44</td><td>28</td><td>5/1</td><td>157.1</td></tr><tr><td>${t1.split(' ')[0]} 2</td><td>19</td><td>15</td><td>2/0</td><td>126.6</td></tr>`;
-  document.getElementById('bowlerBody').innerHTML = `<tr><td><b>${t2.split(' ')[0]} Bowler*</b></td><td>3.2</td><td>0</td><td>26</td><td>1</td></tr>`;
+function openMatchByIdx(idx) {
+  var m = matchCache[idx];
+  if (!m) return;
+  matchId = m.id || "";
+  tvUrl = m.tv || "";
+  document.getElementById('mvTitle').innerText = `${m.t1} vs ${m.t2}`;
+  document.getElementById('mvSeries').innerText = m.sr || "LIVE SCORECARD";
+  document.getElementById('mvT1').innerText = m.t1;
+  document.getElementById('mvT2').innerText = m.t2;
+  document.getElementById('mvS1').innerText = m.s1;
+  document.getElementById('mvS2').innerText = m.s2;
+  document.getElementById('mvSt').innerText = m.st;
+  document.getElementById('battersBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live scorecard...</td></tr>`;
+  document.getElementById('bowlerBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live bowler data...</td></tr>`;
 
   function refScore() {
     if (!matchId) return;
-    fetch(`https://cricapi.com{CRIC_KEY}&id=${matchId}`).then(r => r.json()).then(res => {
-      if (res.data) {
-        if (res.data.score && res.data.score[0]) document.getElementById('mvS1').innerText = `${res.data.score[0].r}/${res.data.score[0].w} (${res.data.score[0].o})`;
-        if (res.data.score && res.data.score[1]) document.getElementById('mvS2').innerText = `${res.data.score[1].r}/${res.data.score[1].w} (${res.data.score[1].o})`;
-        if (res.data.status) document.getElementById('mvSt').innerText = res.data.status;
-        if (res.data.scorecard && res.data.scorecard.length) {
-          var inn = res.data.scorecard[res.data.scorecard.length - 1];
-          if (inn.batting) {
-            var notOut = inn.batting.filter(b => !b.dismissal || b.dismissal === "not out").slice(0, 2);
-            if (notOut.length) document.getElementById('battersBody').innerHTML = notOut.map(b => `<tr><td><b>${b.batsman.name}*</b></td><td>${b.r}</td><td>${b.b}</td><td>${b['4s']}/${b['6s']}</td><td>${b.sr}</td></tr>`).join('');
+    fetch(`https://cricapi.com{CRIC_KEY}&id=${matchId}`)
+      .then(r => r.json())
+      .then(res => {
+        if (res.data) {
+          if (res.data.score && res.data.score.length) {
+            if (res.data.score[0]) document.getElementById('mvS1').innerText = `${res.data.score[0].r}/${res.data.score[0].w} (${res.data.score[0].o})`;
+            if (res.data.score[1]) document.getElementById('mvS2').innerText = `${res.data.score[1].r}/${res.data.score[1].w} (${res.data.score[1].o})`;
           }
-          if (inn.bowling && inn.bowling.length) {
-            var bw = inn.bowling[inn.bowling.length - 1];
-            document.getElementById('bowlerBody').innerHTML = `<tr><td><b>${bw.bowler.name}*</b></td><td>${bw.o}</td><td>${bw.m}</td><td>${bw.r}</td><td>${bw.w}</td></tr>`;
-          }
-          var curOvr = res.data.score[res.data.score.length - 1]?.o || 0;
-          var curRuns = res.data.score[res.data.score.length - 1]?.r || 0;
-          if (curOvr >= 6) {
-            var settledAny = false;
-            db.b.forEach(b => {
-              if (b.st === "UNSETTLED" && b.mid === matchId && b.sel.includes("6 Over Powerplay")) {
-                var target = Number(b.sel.match(/\((\d+)\)/)?.[1] || 52);
-                var isYes = b.sel.includes("YES");
-                var won = isYes ? (curRuns >= target) : (curRuns < target);
-                b.st = won ? "WON" : "LOST";
-                if (won && db.u[b.u]) db.u[b.u].bal += b.w;
-                settledAny = true;
+          if (res.data.status) document.getElementById('mvSt').innerText = res.data.status;
+          if (res.data.scorecard && res.data.scorecard.length) {
+            var inn = res.data.scorecard[res.data.scorecard.length - 1];
+            if (inn.batting) {
+              var notOut = inn.batting.filter(b => !b.dismissal || b.dismissal === "not out").slice(0, 2);
+              if (notOut.length) {
+                document.getElementById('battersBody').innerHTML = notOut.map(b =>
+                  `<tr><td><b>${esc(b.batsman.name)}*</b></td><td>${b.r}</td><td>${b.b}</td><td>${b['4s']}/${b['6s']}</td><td>${b.sr}</td></tr>`
+                ).join('');
               }
-            });
-            if (settledAny) sync(1);
+            }
+            if (inn.bowling && inn.bowling.length) {
+              var bw = inn.bowling[inn.bowling.length - 1];
+              document.getElementById('bowlerBody').innerHTML =
+                `<tr><td><b>${esc(bw.bowler.name)}*</b></td><td>${bw.o}</td><td>${bw.m}</td><td>${bw.r}</td><td>${bw.w}</td></tr>`;
+            }
+            var lastSc = res.data.score ? res.data.score[res.data.score.length - 1] : null;
+            var curOvr = lastSc ? Number(lastSc.o) : 0;
+            var curRuns = lastSc ? Number(lastSc.r) : 0;
+            if (curOvr >= 6.0 && curOvr <= 6.2) {
+              var settledAny = false;
+              db.b.forEach(b => {
+                if (b.st === "UNSETTLED" && b.mid === matchId && b.sel.includes("6 Over Powerplay")) {
+                  var target = Number(b.sel.match(/\((\d+)\)/)?.[1] || 52);
+                  var isYes = b.sel.includes("YES");
+                  var won = isYes ? (curRuns >= target) : (curRuns < target);
+                  b.st = won ? "WON" : "LOST";
+                  if (won && db.u[b.u]) db.u[b.u].bal += b.w;
+                  settledAny = true;
+                }
+              });
+              if (settledAny) sync(1);
+            }
           }
         }
-      }
-    }).catch(() => {});
+      })
+      .catch(() => {});
   }
   refScore();
 
@@ -462,15 +513,17 @@ function openMatch(t1, t2, s1, s2, stat, tv = "", id = "", sr = "LIVE MATCH") {
       return `<span class="ball ${v === '4' ? 'b4' : v === '6' ? 'b6' : v === 'W' ? 'bw' : ''}">${v}</span>`;
     }).join('');
 
+    var t1Safe = esc(m.t1), t2Safe = esc(m.t2);
     document.getElementById('oddsBox').innerHTML = `
-      <div class='orow'><b>${t1}</b><div><button class='lay' onclick="bet('${t1} Lay',${(o1 + 0.02).toFixed(2)})">${(o1 + 0.02).toFixed(2)}<br><small>Lay</small></button> <button class='back' onclick="bet('${t1} Back',${o1})">${o1}<br><small>Back</small></button></div></div>
-      <div class='orow'><b>${t2}</b><div><button class='lay' onclick="bet('${t2} Lay',${(o2 + 0.03).toFixed(2)})">${(o2 + 0.03).toFixed(2)}<br><small>Lay</small></button> <button class='back' onclick="bet('${t2} Back',${o2})">${o2}<br><small>Back</small></button></div></div>`;
+      <div class='orow'><b>${t1Safe}</b><div><button class='lay' data-sel="${t1Safe} Lay" data-odd="${(o1 + 0.02).toFixed(2)}" onclick="bet(this.dataset.sel, Number(this.dataset.odd))">${(o1 + 0.02).toFixed(2)}<br><small>Lay</small></button> <button class='back' data-sel="${t1Safe} Back" data-odd="${o1}" onclick="bet(this.dataset.sel, Number(this.dataset.odd))">${o1}<br><small>Back</small></button></div></div>
+      <div class='orow'><b>${t2Safe}</b><div><button class='lay' data-sel="${t2Safe} Lay" data-odd="${(o2 + 0.03).toFixed(2)}" onclick="bet(this.dataset.sel, Number(this.dataset.odd))">${(o2 + 0.03).toFixed(2)}<br><small>Lay</small></button> <button class='back' data-sel="${t2Safe} Back" data-odd="${o2}" onclick="bet(this.dataset.sel, Number(this.dataset.odd))">${o2}<br><small>Back</small></button></div></div>`;
 
-    document.getElementById('fancyBox').innerHTML = [["20 Over Runs " + t1, ses1, ses1 + 2], ["Fall of Next Wkt", 93, 94], ["6 Over Powerplay", ses2, ses2 + 1]].map(x => `
-      <div class='orow'><div><b>${x[0]}</b><br><small style='color:#64748b'>Min 100 - Max 25k</small></div><div><button class='lay' onclick="bet('${x[0]} NO (${x[1]})',2.0)">${x[1]}<br><small>100</small></button> <button class='back' onclick="bet('${x[0]} YES (${x[2]})',2.0)">${x[2]}<br><small>100</small></button></div></div>`).join('');
+    document.getElementById('fancyBox').innerHTML = [["20 Over Runs " + t1Safe, ses1, ses1 + 2], ["Fall of Next Wkt", 93, 94], ["6 Over Powerplay", ses2, ses2 + 1]].map(x => `
+      <div class='orow'><div><b>${x[0]}</b><br><small style='color:#64748b'>Min 100 - Max 25k</small></div><div><button class='lay' data-sel="${x[0]} NO (${x[1]})" onclick="bet(this.dataset.sel, 2.0)">${x[1]}<br><small>100</small></button> <button class='back' data-sel="${x[0]} YES (${x[2]})" onclick="bet(this.dataset.sel, 2.0)">${x[2]}<br><small>100</small></button></div></div>`).join('');
   }
   refRates();
-  clearInterval(rateTimer); clearInterval(scoreTimer);
+  clearInterval(rateTimer);
+  clearInterval(scoreTimer);
   rateTimer = setInterval(refRates, 3000);
   scoreTimer = setInterval(refScore, 12000);
   go('matchView');
@@ -483,56 +536,150 @@ function loadMatches() {
     { id: "", t1: "Australia [AUS]", t2: "New Zealand [NZ]", s1: "Upcoming", s2: "Upcoming", st: "Starts Dec 09, 02:20 GMT", tv: "", ms: "fixture", sr: "Test Series 2026-27" }
   ];
   function rList(list) {
-    document.getElementById('liveBox').innerHTML = list.map(m => `
-      <div class='card' onclick="openMatch('${m.t1.replace(/'/g, "")}','${m.t2.replace(/'/g, "")}','${m.s1}','${m.s2}','${m.st.replace(/'/g, "")}','${m.tv || ''}','${m.id || ''}','${(m.sr || '').replace(/'/g, "")}')" style='cursor:pointer'>
-        <div style='display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-bottom:4px'><span>${m.sr || 'CRICKET'}</span><span class='${m.ms === "live" ? "b-live" : "b-up"}'>${m.ms === "live" ? "● LIVE" : "UPCOMING"}</span></div>
-        <div style='font-weight:bold;font-size:14px'>🏏 ${m.t1} <span style='color:#15803d'>${m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat" ? "(" + m.s1 + ")" : ""}</span> V ${m.t2} <span style='color:#1d4ed8'>${m.s2 && m.s2 !== "Upcoming" && m.s2 !== "Yet to bat" ? "(" + m.s2 + ")" : ""}</span></div>
-        <small style='color:#dc2626'>${m.st}</small>
+    matchCache = list;
+    document.getElementById('liveBox').innerHTML = list.map((m, i) => `
+      <div class='card' onclick="openMatchByIdx(${i})" style='cursor:pointer'>
+        <div style='display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-bottom:4px'><span>${esc(m.sr || 'CRICKET')}</span><span class='${m.ms === "live" ? "b-live" : "b-up"}'>${m.ms === "live" ? "● LIVE" : "UPCOMING"}</span></div>
+        <div style='font-weight:bold;font-size:14px'>🏏 ${esc(m.t1)} <span style='color:#15803d'>${m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat" ? "(" + esc(m.s1) + ")" : ""}</span> V ${esc(m.t2)} <span style='color:#1d4ed8'>${m.s2 && m.s2 !== "Upcoming" && m.s2 !== "Yet to bat" ? "(" + esc(m.s2) + ")" : ""}</span></div>
+        <small style='color:#dc2626'>${esc(m.st)}</small>
       </div>`).join('');
   }
   rList([...custom, ...fallback]);
 
-  fetch(`https://cricapi.com{CRIC_KEY}`).then(r => r.json()).then(res => {
-    if (res.data && res.data.length) {
-      autoSettleAPI(res.data);
-      var now = Date.now(), fourDays = 4 * 24 * 60 * 60 * 1000;
-      var filtered = res.data.filter(m => {
-        if (m.ms === "live") return true;
-        if (m.ms === "fixture" && m.dateTimeGMT) {
-          var t = new Date(m.dateTimeGMT + "Z").getTime();
-          return (t >= now - 86400000 && t <= now + fourDays);
-        }
-        return false;
-      });
-      var am = (filtered.length ? filtered : res.data.filter(m => m.ms !== "result")).slice(0, 25).map(m => ({
-        id: m.id, t1: m.t1 || "Team 1", t2: m.t2 || "Team 2",
-        s1: m.t1s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
-        s2: m.t2s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
-        st: m.status || "Scheduled", tv: "", ms: m.ms, sr: m.series || "Cricket"
-      }));
-      if (am.length) rList([...custom, ...am]);
-    }
-  }).catch(() => {});
+  fetch(`https://cricapi.com{CRIC_KEY}`)
+    .then(r => r.json())
+    .then(res => {
+      if (res.data && res.data.length) {
+        autoSettleAPI(res.data);
+        var now = Date.now(), fourDays = 4 * 24 * 60 * 60 * 1000;
+        var filtered = res.data.filter(m => {
+          if (m.ms === "live") return true;
+          if (m.ms === "fixture" && m.dateTimeGMT) {
+            var t = new Date(m.dateTimeGMT + "Z").getTime();
+            return (t >= now - 86400000 && t <= now + fourDays);
+          }
+          return false;
+        });
+        var am = (filtered.length ? filtered : res.data.filter(m => m.ms !== "result")).slice(0, 25).map(m => ({
+          id: m.id, t1: m.t1 || "Team 1", t2: m.t2 || "Team 2",
+          s1: m.t1s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
+          s2: m.t2s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
+          st: m.status || "Scheduled", tv: "", ms: m.ms, sr: m.series || "Cricket"
+        }));
+        if (am.length) rList([...custom, ...am]);
+      }
+    })
+    .catch(() => {});
 }
 function saveUserBank() {
-  var u = db.u[me]; if (!u.banks) u.banks = [];
+  var u = db.u[me];
+  if (!u.banks) u.banks = [];
   if (u.banks.length >= 2) return alert("Maximum 2 Bank Accounts allowed!");
   var h = bHolder.value.trim(), b = bName.value.trim(), a = bAcc.value.trim(), i = bIfsc.value.trim().toUpperCase();
   if (!h || !b || !a || !i) return alert("Fill all Bank Details!");
   u.banks.push({ h: h, b: b, a: a, i: i });
   bHolder.value = bName.value = bAcc.value = bIfsc.value = "";
-  renderU(); sync(1); alert("Bank Account Saved!");
+  renderU();
+  sync(1);
+  alert("Bank Account Saved!");
 }
 
 function saveUserUpi() {
   var u = db.u[me];
   if (u.upi) return alert("Maximum 1 UPI ID allowed!");
   var id = uUpiId.value.trim();
-  if (!id) return alert("Enter valid UPI ID!");
-  u.upi = id; uUpiId.value = "";
-  renderU(); sync(1); alert("UPI ID Saved!");
+  if (!id || !id.includes("@")) return alert("Enter valid UPI ID!");
+  u.upi = id;
+  uUpiId.value = "";
+  renderU();
+  sync(1);
+  alert("UPI ID Saved!");
 }
 
+function renderU() {
+  var u = db.u[me];
+  if (!u.banks) u.banks = [];
+  uBal.innerText = u.bal;
+  myRefCode.innerText = me.toUpperCase();
+  refCount.innerText = Object.values(db.u).filter(x => x.refBy === me).length;
+  refEarned.innerText = u.refEarn || 0;
+
+  var p = db.pay || { upi: "", bank: "", qr: "" };
+  var hasPayment = p.qr || p.upi || p.bank;
+  if (!hasPayment) {
+    userPayInfo.innerHTML = `<div style="color:#dc2626;font-weight:bold;padding:12px">⚠️ Payment QR / UPI is currently being updated by Admin.<br><small style="color:#64748b">Please check back shortly or contact WhatsApp Support.</small></div>`;
+  } else {
+    var qImg = p.qr || (p.upi ? `https://qrserver.com{encodeURIComponent("upi://pay?pa=" + p.upi + "&pn=Batflow&cu=INR")}` : "");
+    userPayInfo.innerHTML =
+      (qImg ? `<img src="${qImg}" style="width:165px;height:165px;border:2px solid #15803d;border-radius:8px;margin-bottom:6px"><br>` : '') +
+      (p.upi ? `<b>UPI ID:</b> <span style="color:#15803d;font-weight:bold">${esc(p.upi)}</span> <button data-upi="${esc(p.upi)}" onclick="navigator.clipboard.writeText(this.dataset.upi);alert('Copied!')" style="background:#facc15;border:none;padding:3px 8px;border-radius:4px;font-weight:bold">Copy</button>` : '') +
+      (p.bank ? `<div style="margin-top:6px;font-size:12px;background:#e2e8f0;padding:6px;border-radius:4px"><b>Bank Details:</b> ${esc(p.bank)}</div>` : '');
+  }
+
+  bankCnt.innerText = u.banks.length;
+  upiCnt.innerText = u.upi ? 1 : 0;
+  addBankBox.classList.toggle('hide', u.banks.length >= 2);
+  addUpiBox.classList.toggle('hide', !!u.upi);
+
+  var opts = '<option value="">-- Select Saved Bank / UPI --</option>', sh = "";
+  u.banks.forEach((b, i) => {
+    var l = `Bank ${i + 1}: ${b.b} | A/C:${b.a} | IFSC:${b.i} (${b.h})`;
+    opts += `<option value="${esc(l)}">${esc(l)}</option>`;
+    sh += `<div style="padding:4px 0;border-bottom:1px solid #eee">🏦 ${esc(l)}</div>`;
+  });
+  if (u.upi) {
+    var ul = `UPI: ${u.upi}`;
+    opts += `<option value="${esc(ul)}">${esc(ul)}</option>`;
+    sh += `<div style="padding:4px 0">📲 ${esc(ul)}</div>`;
+  }
+  selPayMethod.innerHTML = opts;
+  savedAccList.innerHTML = sh || "<small style='color:#dc2626'>No account added yet. Add below first.</small>";
+
+  var exp = 0;
+  dList.innerHTML = db.d.filter(x => x.u === me).map(x => `<div>${esc(x.utr)} | ₹${x.a} - <b>${x.st}</b></div>`).join('');
+  wList.innerHTML = db.w.filter(x => x.u === me).map(x => `<div>₹${x.a} (${esc(x.upi)}) - <b>${x.st}</b></div>`).join('');
+  bList.innerHTML = db.b.filter(x => x.u === me).map(x => {
+    if (x.st === "UNSETTLED") exp += x.s;
+    return `<div>${esc(x.sel)} | Stake:₹${x.s} -> Win:₹${x.w} - <b>${x.st}</b></div>`;
+  }).join('');
+  uExp.innerText = exp;
+}
+
+function bet(s, o) {
+  var a = Number(prompt("Bet " + s + " (@" + o + ") Pts (Min 100 - Max 50000):"));
+  if (Number.isFinite(a) && a >= 100 && a <= 50000 && a <= db.u[me].bal) {
+    db.u[me].bal -= a;
+    db.b.push({ id: Date.now(), mid: matchId, u: me, sel: s, s: a, w: Math.round(a * o), st: "UNSETTLED" });
+    renderU();
+    sync(1);
+    alert("Bet Placed!");
+  } else {
+    alert("Invalid Amount (Min 100) or Low Balance!");
+  }
+}
+
+function subDep() {
+  var utr = dUtr.value.trim(), amt = Number(dAmt.value);
+  if (!/^\d{12}$/.test(utr)) return alert("Enter a valid 12-digit UTR number!");
+  if (!Number.isFinite(amt) || amt < 300) return alert("Minimum deposit amount is ₹300!");
+  if (db.d.some(x => x.utr === utr)) return alert("This UTR number has already been submitted!");
+  db.d.push({ id: Date.now(), u: me, utr: utr, a: amt, st: "PENDING" });
+  dUtr.value = dAmt.value = "";
+  renderU();
+  sync(1);
+  alert("Deposit Request Sent!");
+}
+
+function subWith() {
+  var a = Number(wAmt.value);
+  if (!selPayMethod.value || !Number.isFinite(a) || a < 500 || a > db.u[me].bal) return alert("Select Saved Account & Min 500 Pts!");
+  db.u[me].bal -= a;
+  db.w.push({ id: Date.now(), u: me, upi: selPayMethod.value, a: a, st: "PENDING" });
+  wAmt.value = "";
+  renderU();
+  sync(1);
+  alert("Withdrawal Request Sent!");
+}
 function uploadQrFile(inp) {
   if (!inp.files || !inp.files[0]) return;
   var r = new FileReader();
@@ -540,7 +687,8 @@ function uploadQrFile(inp) {
     var img = new Image();
     img.onload = () => {
       var c = document.createElement('canvas'), s = 150 / Math.max(img.width, img.height);
-      c.width = img.width * s; c.height = img.height * s;
+      c.width = img.width * s;
+      c.height = img.height * s;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       tempQr = c.toDataURL('image/jpeg', 0.5);
       qrPreview.innerHTML = `<img src="${tempQr}" style="width:130px;border:2px solid #15803d;border-radius:6px"><br><small style="color:green">QR Ready! Click SAVE below.</small>`;
@@ -551,89 +699,118 @@ function uploadQrFile(inp) {
 }
 
 function savePayInfo() {
-  db.pay = { upi: pUpi.value.trim() || "veeryadav51856@ybl", bank: pBank.value.trim(), qr: tempQr || (db.pay ? db.pay.qr : "") };
-  sync(1); alert("Payment & QR Code Saved!");
+  db.pay = {
+    upi: pUpi.value.trim(),
+    bank: pBank.value.trim(),
+    qr: tempQr || (db.pay ? db.pay.qr : "")
+  };
+  tempQr = "";
+  renderA();
+  sync(1);
+  alert("Payment & QR Code Saved!");
 }
 
-function renderU() {
-  var u = db.u[me]; if (!u.banks) u.banks = [];
-  uBal.innerText = u.bal;
-  myRefCode.innerText = me.toUpperCase();
-  refCount.innerText = Object.values(db.u).filter(x => x.refBy === me).length;
-  refEarned.innerText = u.refEarn || 0;
+function clearQrCode() {
+  if (!confirm("Remove uploaded QR image?")) return;
+  tempQr = "";
+  if (db.pay) db.pay.qr = "";
+  qrPreview.innerHTML = "";
+  renderA();
+  sync(1);
+  alert("QR Code Removed!");
+}
 
-  var p = db.pay || { upi: "veeryadav51856@ybl", bank: "", qr: "" };
-  var qImg = p.qr || `https://qrserver.com{encodeURIComponent("upi://pay?pa=" + p.upi + "&pn=Batflow&cu=INR")}`;
-  userPayInfo.innerHTML = `<img src="${qImg}" style="width:165px;height:165px;border:2px solid #15803d;border-radius:8px;margin-bottom:6px"><br><b>UPI ID:</b> <span style="color:#15803d;font-weight:bold">${p.upi}</span> <button onclick="navigator.clipboard.writeText('${p.upi}');alert('Copied!')" style="background:#facc15;border:none;padding:3px 8px;border-radius:4px;font-weight:bold">Copy</button>${p.bank ? `<div style="margin-top:6px;font-size:12px;background:#e2e8f0;padding:6px;border-radius:4px"><b>Bank Details:</b> ${p.bank}</div>` : ''}`;
-
-  bankCnt.innerText = u.banks.length; upiCnt.innerText = u.upi ? 1 : 0;
-  addBankBox.classList.toggle('hide', u.banks.length >= 2);
-  addUpiBox.classList.toggle('hide', !!u.upi);
-
-  var opts = '<option value="">-- Select Saved Bank / UPI --</option>', sh = "";
-  u.banks.forEach((b, i) => {
-    var l = `Bank ${i + 1}: ${b.b} | A/C:${b.a} | IFSC:${b.i} (${b.h})`;
-    opts += `<option value="${l}">${l}</option>`;
-    sh += `<div style="padding:4px 0;border-bottom:1px solid #eee">🏦 ${l}</div>`;
-  });
-  if (u.upi) {
-    var ul = `UPI: ${u.upi}`;
-    opts += `<option value="${ul}">${ul}</option>`;
-    sh += `<div style="padding:4px 0">📲 ${ul}</div>`;
+function addMatch() {
+  if (mT1.value.trim() && mT2.value.trim()) {
+    if (!db.m) db.m = [];
+    db.m.unshift({ t1: mT1.value.trim(), t2: mT2.value.trim(), tv: mTv.value.trim() });
+    mT1.value = mT2.value = mTv.value = "";
+    sync(1);
+    alert("Match Published!");
+  } else {
+    alert("Enter both Team names!");
   }
-  selPayMethod.innerHTML = opts;
-  savedAccList.innerHTML = sh || "<small style='color:#dc2626'>No account added yet. Add below first.</small>";
-
-  var exp = 0;
-  dList.innerHTML = db.d.filter(x => x.u === me).map(x => `<div>${x.utr} | ₹${x.a} - <b>${x.st}</b></div>`).join('');
-  wList.innerHTML = db.w.filter(x => x.u === me).map(x => `<div>₹${x.a} (${x.upi}) - <b>${x.st}</b></div>`).join('');
-  bList.innerHTML = db.b.filter(x => x.u === me).map(x => { if (x.st === "UNSETTLED") exp += x.s; return `<div>${x.sel} | Stake:₹${x.s} -> Win:₹${x.w} - <b>${x.st}</b></div>`; }).join('');
-  uExp.innerText = exp;
 }
-
-function addMatch() { if (mT1.value && mT2.value) { if (!db.m) db.m = []; db.m.unshift({ t1: mT1.value, t2: mT2.value, tv: mTv.value.trim() }); mT1.value = mT2.value = mTv.value = ""; sync(1); alert("Match Published!"); } }
-function bet(s, o) { var a = Number(prompt("Bet " + s + " (@" + o + ") Pts:")); if (a >= 100 && a <= db.u[me].bal) { db.u[me].bal -= a; db.b.push({ id: Date.now(), mid: matchId, u: me, sel: s, s: a, w: Math.round(a * o), st: "UNSETTLED" }); renderU(); sync(1); alert("Bet Placed!"); } else alert("Invalid Amount or Low Balance!"); }
-function subDep() { if (dUtr.value && dAmt.value) { db.d.push({ id: Date.now(), u: me, utr: dUtr.value, a: Number(dAmt.value), st: "PENDING" }); dUtr.value = dAmt.value = ""; renderU(); sync(1); alert("Deposit Request Sent!"); } }
-function subWith() { var a = Number(wAmt.value); if (!selPayMethod.value || a < 500 || a > db.u[me].bal) return alert("Select Saved Account & Min 500 Pts!"); db.u[me].bal -= a; db.w.push({ id: Date.now(), u: me, upi: selPayMethod.value, a: a, st: "PENDING" }); wAmt.value = ""; renderU(); sync(1); alert("Withdrawal Request Sent!"); }
 
 function renderA() {
   if (db.pay) {
     if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
     if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
-    if (db.pay.qr && !tempQr) qrPreview.innerHTML = `<img src="${db.pay.qr}" style="width:120px;border:1px solid #ccc;border-radius:6px">`;
+    if (db.pay.qr && !tempQr) {
+      qrPreview.innerHTML = `<img src="${db.pay.qr}" style="width:120px;border:1px solid #ccc;border-radius:6px"><br><button onclick="clearQrCode()" style="margin-top:4px;background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px">Remove QR</button>`;
+    } else if (!db.pay.qr && !tempQr) {
+      qrPreview.innerHTML = "";
+    }
   }
-  aD.innerHTML = db.d.filter(x => x.st === "PENDING").map(x => `<div class='card'><b>${x.u.toUpperCase()}</b> | ₹${x.a} (UTR: ${x.utr}) <button onclick="appD(${x.id})" class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px;float:right'>Approve</button></div>`).join('') || "<div class='card'>No Pending Deposits</div>";
-  aW.innerHTML = db.w.filter(x => x.st === "PENDING").map(x => `<div class='card'><b>👤 ${x.u.toUpperCase()}</b> | <b style='color:#dc2626'>₹${x.a}</b><div style='background:#f1f5f9;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> ${x.upi}</div><button onclick="navigator.clipboard.writeText('${x.upi}');alert('Copied!')" style='background:#facc15;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick="db.w.find(y=>y.id==${x.id}).st='PAID';renderA();sync(1)" class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button></div>`).join('') || "<div class='card'>No Pending Withdraws</div>";
-  aB.innerHTML = db.b.filter(x => x.st === "UNSETTLED").map(x => `<div class='card'><b>${x.u.toUpperCase()}</b>: ${x.sel} (₹${x.s}) <div style='margin-top:5px'><button onclick="setB(${x.id},'WON')" class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>WON</button> <button onclick="setB(${x.id},'LOST')" class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>LOST</button></div></div>`).join('') || "<div class='card'>No Unsettled Bets</div>";
+
+  aD.innerHTML = db.d.filter(x => x.st === "PENDING").map(x =>
+    `<div class='card'><b>${esc(x.u.toUpperCase())}</b> | ₹${x.a} (UTR: ${esc(x.utr)}) <div style='float:right'><button onclick="appD(${x.id})" class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px'>Approve</button> <button onclick="rejD(${x.id})" class='r' style='border:none;color:#fff;padding:5px 8px;border-radius:4px'>Reject</button></div></div>`
+  ).join('') || "<div class='card'>No Pending Deposits</div>";
+
+  aW.innerHTML = db.w.filter(x => x.st === "PENDING").map(x =>
+    `<div class='card'><b>👤 ${esc(x.u.toUpperCase())}</b> | <b style='color:#dc2626'>₹${x.a}</b><div style='background:#f1f5f9;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> ${esc(x.upi)}</div><button data-pay="${esc(x.upi)}" onclick="navigator.clipboard.writeText(this.dataset.pay);alert('Copied!')" style='background:#facc15;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick="markPaid(${x.id})" class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button></div>`
+  ).join('') || "<div class='card'>No Pending Withdraws</div>";
+
+  aB.innerHTML = db.b.filter(x => x.st === "UNSETTLED").map(x =>
+    `<div class='card'><b>${esc(x.u.toUpperCase())}</b>: ${esc(x.sel)} (₹${x.s}) <div style='margin-top:5px'><button onclick="setB(${x.id},'WON')" class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>WON</button> <button onclick="setB(${x.id},'LOST')" class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>LOST</button></div></div>`
+  ).join('') || "<div class='card'>No Unsettled Bets</div>";
 
   aUsers.innerHTML = Object.keys(db.u).map(u => {
     var o = db.u[u];
     var td = db.d.filter(x => x.u === u && x.st === "APPROVED").reduce((s, x) => s + x.a, 0);
     var tw = db.w.filter(x => x.u === u && x.st === "PAID").reduce((s, x) => s + x.a, 0);
     var si = (o.banks || []).map((b, i) => `Bank ${i + 1}: ${b.b} (${b.a} / ${b.i})`).join(' | ') + (o.upi ? ` | UPI: ${o.upi}` : '');
-    return `<div class="ubox"><b>👤 ${u.toUpperCase()}</b> (Bal: <b style="color:#15803d">₹${o.bal}</b>)<br><small>Dep: ₹${td} | With: ₹${tw} | Ref Earn: ₹${o.refEarn || 0}</small>${si ? `<div style="font-size:11px;color:#0284c7;margin-top:3px"><b>Saved Payout:</b> ${si}</div>` : ''}</div>`;
+    return `<div class="ubox"><b>👤 ${esc(u.toUpperCase())}</b> (Bal: <b style="color:#15803d">₹${o.bal}</b>)<br><small>Dep: ₹${td} | With: ₹${tw} | Ref Earn: ₹${o.refEarn || 0}</small>${si ? `<div style="font-size:11px;color:#0284c7;margin-top:3px"><b>Saved Payout:</b> ${esc(si)}</div>` : ''}</div>`;
   }).join('') || "<div class='card'>No users yet</div>";
+}
+
+function markPaid(id) {
+  var w = db.w.find(y => y.id === id);
+  if (!w || w.st !== "PENDING") return;
+  w.st = "PAID";
+  renderA();
+  sync(1);
+}
+
+function rejD(id) {
+  var x = db.d.find(y => y.id === id);
+  if (!x || x.st !== "PENDING") return;
+  if (!confirm("Reject this deposit request?")) return;
+  x.st = "REJECTED";
+  renderA();
+  sync(1);
 }
 
 function appD(id) {
   var x = db.d.find(y => y.id === id);
+  if (!x || x.st !== "PENDING") return;
   x.st = "APPROVED";
-  db.u[x.u].bal += x.a;
-  var refUser = db.u[x.u].refBy;
-  if (refUser && db.u[refUser]) {
-    var curEarn = db.u[refUser].refEarn || 0;
-    if (curEarn < 5000) {
-      var comm = Math.min(Math.round(x.a * 0.02), 5000 - curEarn);
-      if (comm > 0) {
-        db.u[refUser].bal += comm;
-        db.u[refUser].refEarn = curEarn + comm;
+  if (db.u[x.u]) {
+    db.u[x.u].bal += x.a;
+    var refUser = db.u[x.u].refBy;
+    if (refUser && db.u[refUser]) {
+      var curEarn = db.u[refUser].refEarn || 0;
+      if (curEarn < 5000) {
+        var comm = Math.min(Math.round(x.a * 0.02), 5000 - curEarn);
+        if (comm > 0) {
+          db.u[refUser].bal += comm;
+          db.u[refUser].refEarn = curEarn + comm;
+        }
       }
     }
   }
-  renderA(); sync(1);
+  renderA();
+  sync(1);
 }
 
-function setB(id, r) { var x = db.b.find(y => y.id === id); x.st = r; if (r === "WON") db.u[x.u].bal += x.w; renderA(); sync(1); }
+function setB(id, r) {
+  var x = db.b.find(y => y.id === id);
+  if (!x || x.st !== "UNSETTLED") return;
+  x.st = r;
+  if (r === "WON" && db.u[x.u]) db.u[x.u].bal += x.w;
+  renderA();
+  sync(1);
+}
 </script>
 </body>
 </html>
