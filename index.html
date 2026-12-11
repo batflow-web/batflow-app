@@ -100,7 +100,6 @@
     </div>
     <div id="liveBox"></div>
   </div>
-
   <div id="matchView" class="hide">
     <div class="back-bar">
       <button class="back-btn" onclick="goBack()">← Back</button>
@@ -123,6 +122,7 @@
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
     <div class="sec-hdr" style="background:#0f172a"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div><div id="fancyBox"></div>
   </div>
+
   <div id="slipOverlay" class="hide" onclick="if(event.target===this)closeSlip()">
     <div id="betSlip">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -157,7 +157,6 @@
       <button class="tbtn g" style="width:100%;font-size:14px" onclick="confirmBet()">CONFIRM BET</button>
     </div>
   </div>
-
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
     <div class="card" style="border:2px solid #eab308;background:#1e293b">
@@ -361,7 +360,6 @@ function go(s) {
   if (s !== curSec) history.pushState({ sec: s }, "", "#" + s);
   showSec(s);
 }
-
 async function fetchCloud() {
   if (isPushing) return false;
   try {
@@ -407,6 +405,7 @@ async function sync(push) {
   if (me && db.u[me]) renderU();
   else if (!document.getElementById('adm').classList.contains('hide')) renderA();
 }
+
 function startCloudLoop() {
   clearInterval(cloudTimer);
   cloudTimer = setInterval(function() {
@@ -501,7 +500,6 @@ async function enterApp() {
   loadMatches();
   startCloudLoop();
 }
-
 function copyRef() {
   navigator.clipboard.writeText(me.toUpperCase());
   toast("Referral Code Copied: " + me.toUpperCase());
@@ -530,6 +528,7 @@ function changeAdminPass() {
   sync(1);
   toast("✅ Admin Password Updated!");
 }
+
 function toggleTV() {
   var box = document.getElementById('tvBox');
   box.classList.toggle('hide');
@@ -588,7 +587,6 @@ function checkAutoHedge(sessions) {
   });
   if (triggered) { renderU(); sync(1); }
 }
-
 function openMatchByIdx(idx) {
   var m = matchCache[idx];
   if (!m) return;
@@ -627,6 +625,7 @@ function openMatchByIdx(idx) {
 
     checkAutoHedge(sessions);
   }
+
   let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52, bp = ["1", "4", "0", "6", "2", "1", "W", "0", "4", "1"];
 
   function refFastLine() {
@@ -641,42 +640,13 @@ function openMatchByIdx(idx) {
         if (d.team_a_scores) document.getElementById('mvS1').innerText = d.team_a_scores + (d.team_a_over ? " (" + d.team_a_over + ")" : "");
         if (d.team_b_scores) document.getElementById('mvS2').innerText = d.team_b_scores + (d.team_b_over ? " (" + d.team_b_over + ")" : "");
         if (d.toss || d.result || d.ball_msg) document.getElementById('mvSt').innerText = d.ball_msg || d.result || d.toss;
-
-        if (d.batsman && Array.isArray(d.batsman)) {
-          document.getElementById('battersBody').innerHTML = d.batsman.slice(0, 2).map(function(b) {
-            return "<tr><td><b>" + esc(b.name) + "*</b></td><td>" + (b.run || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.fours || 0) + "/" + (b.sixes || 0) + "</td><td>" + (b.strike_rate || 0) + "</td></tr>";
-          }).join('');
-        }
-        if (d.bolwer || d.bowler) {
-          var bw = Array.isArray(d.bowler) ? d.bowler[0] : (d.bolwer || d.bowler);
-          if (bw && bw.name) {
-            document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bw.name) + "*</b></td><td>" + (bw.over || 0) + "</td><td>" + (bw.maiden || 0) + "</td><td>" + (bw.run || 0) + "</td><td>" + (bw.wicket || 0) + "</td></tr>";
-          }
-        }
-
         var rate1 = Number(d.min_rate || d.fav_rate || 1.88);
         var rate2 = Number(d.max_rate || (rate1 > 1.1 ? (1 / (1 - (1 / rate1))).toFixed(2) : 2.10));
-        var realSessions = [];
-        if (Array.isArray(d.session) && d.session.length) {
-          realSessions = d.session.map(function(s) {
-            return {
-              name: s.session_name || s.title || "Session Runs",
-              no: s.session_open || s.no_run || 50,
-              yes: s.session_close || s.yes_run || 51,
-              noRate: Number(s.no_rate || 2.0),
-              yesRate: Number(s.yes_rate || 2.0)
-            };
-          });
-        } else {
-          realSessions = [
-            { name: "6 Over Powerplay", no: d.s_min || 51, yes: d.s_max || 52 },
-            { name: "20 Over Lambi " + m.t1, no: d.lambi_min || 174, yes: d.lambi_max || 176 }
-          ];
-        }
-        var balls = d.last_6_balls || d.recent_balls || [d.first_circle || "1"];
-        renderMarkets(rate1.toFixed(2), Number(rate2).toFixed(2), realSessions, balls);
-      })
-      .catch(function() {});
+        var realSessions = Array.isArray(d.session) && d.session.length ? d.session.map(function(s) {
+          return { name: s.session_name || "Session", no: s.session_open || 50, yes: s.session_close || 51, noRate: Number(s.no_rate || 2.0), yesRate: Number(s.yes_rate || 2.0) };
+        }) : [{ name: "6 Over Powerplay", no: d.s_min || 51, yes: d.s_max || 52 }, { name: "20 Over Lambi " + m.t1, no: d.lambi_min || 174, yes: d.lambi_max || 176 }];
+        renderMarkets(rate1.toFixed(2), Number(rate2).toFixed(2), realSessions, d.last_6_balls || ["1"]);
+      }).catch(function() {});
       return;
     }
 
@@ -692,7 +662,6 @@ function openMatchByIdx(idx) {
       { name: "6 Over Powerplay", no: ses2, yes: ses2 + 1 }
     ], demoBalls);
   }
-
   function refScore() {
     if (!matchId || RAPID_KEY !== "YOUR_RAPIDAPI_KEY_HERE") return;
     fetch("https://cricapi.com" + CRIC_KEY + "&id=" + matchId)
@@ -766,7 +735,33 @@ function loadMatches() {
   fetch("https://cricapi.com" + CRIC_KEY)
     .then(function(r) { return r.json(); })
     .then(function(res) {
-      
+      if (res.data && res.data.length) {
+        autoSettleAPI(res.data);
+        var now = Date.now(), fourDays = 4 * 24 * 60 * 60 * 1000;
+        var filtered = res.data.filter(function(m) {
+          if (m.ms === "live") return true;
+          if (m.ms === "fixture" && m.dateTimeGMT) {
+            var t = new Date(m.dateTimeGMT + "Z").getTime();
+            return (t >= now - 86400000 && t <= now + fourDays);
+          }
+          return false;
+        });
+        var am = (filtered.length ? filtered : res.data.filter(function(m) { return m.ms !== "result"; })).slice(0, 25).map(function(m) {
+          return {
+            id: m.id, t1: m.t1 || "Team 1", t2: m.t2 || "Team 2",
+            s1: m.t1s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
+            s2: m.t2s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
+            st: m.status || "Scheduled", tv: "", ms: m.ms, sr: m.series || "Cricket"
+          };
+        });
+        if (am.length) {
+          matchCache = custom.concat(am);
+          renderMatchCards();
+        }
+      }
+    })
+    .catch(function() {});
+}
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
   document.getElementById('slipSel').innerText = sel;
