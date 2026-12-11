@@ -1037,3 +1037,92 @@ function resetUserPass(u) {
   db.u[u].pass = np.trim();
   renderA();
   sync(1);
+  toast("✅ Password updated for " + u.toUpperCase());
+}
+
+function renderA() {
+  if (db.pay) {
+    if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
+    if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
+    if (db.pay.qr && !tempQr) {
+      qrPreview.innerHTML = '<img src="' + db.pay.qr + '" style="width:130px;border:1px solid #475569;border-radius:6px"><br><button onclick="clearQrCode()" style="margin-top:4px;background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px">Remove QR</button>';
+    } else if (!db.pay.qr && !tempQr) {
+      qrPreview.innerHTML = "";
+    }
+  }
+
+  document.getElementById('aMatches').innerHTML = (db.m || []).map(function(m, idx) {
+    return "<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0f172a;border:1px solid #334155;border-radius:6px;margin-top:5px'><span>🏏 <b>" + esc(m.t1) + "</b> vs <b>" + esc(m.t2) + "</b></span><button onclick='delMatch(" + idx + ")' style='background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold'>🗑️ Delete</button></div>";
+  }).join('') || "<small style='color:#94a3b8'>No custom matches posted</small>";
+
+  aD.innerHTML = db.d.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
+    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | ₹" + x.a + " (UTR: " + esc(x.utr) + ") <div style='float:right'><button onclick='appD(" + x.id + ")' class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px'>Approve</button> <button onclick='rejD(" + x.id + ")' class='r' style='border:none;color:#fff;padding:5px 8px;border-radius:4px'>Reject</button></div></div>";
+  }).join('') || "<div class='card'>No Pending Deposits</div>";
+
+  aW.innerHTML = db.w.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
+    return "<div class='card'><b>👤 " + esc(x.u.toUpperCase()) + "</b> | <b style='color:#f87171'>₹" + x.a + "</b><div style='background:#0f172a;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> " + esc(x.upi) + "</div><button data-pay='" + esc(x.upi) + "' onclick='navigator.clipboard.writeText(this.dataset.pay);toast(\"Copied!\")' style='background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick='markPaid(" + x.id + ")' class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button></div>";
+  }).join('') || "<div class='card'>No Pending Withdraws</div>";
+
+  aB.innerHTML = db.b.filter(function(x) { return x.st === "UNSETTLED"; }).map(function(x) {
+    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b>: " + esc(x.sel) + " (₹" + x.s + ") <div style='margin-top:5px'><button onclick='setB(" + x.id + ",\"WON\")' class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>WON</button> <button onclick='setB(" + x.id + ",\"LOST\")' class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>LOST</button></div></div>";
+  }).join('') || "<div class='card'>No Unsettled Bets</div>";
+
+  aUsers.innerHTML = Object.keys(db.u).filter(function(u) { return u !== "_init"; }).map(function(u) {
+    var o = db.u[u];
+    var td = db.d.filter(function(x) { return x.u === u && x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
+    var tw = db.w.filter(function(x) { return x.u === u && x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
+    var si = (o.banks || []).map(function(b, i) { return "Bank " + (i + 1) + ": " + b.b + " (" + b.a + " / " + b.i + ")"; }).join(' | ') + (o.upi ? " | UPI: " + o.upi : "");
+    return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center"><b>👤 ' + esc(u.toUpperCase()) + '</b><button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold">🔑 Reset Pass</button></div><div style="font-size:11px;color:#cbd5e1;margin:2px 0">Pass: <b style="color:#facc15">' + esc(o.pass) + '</b> | Bal: <b style="color:#4ade80">₹' + o.bal + '</b></div><small>Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#38bdf8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
+  }).join('') || "<div class='card'>No users yet</div>";
+}
+
+function markPaid(id) {
+  var w = db.w.find(function(y) { return y.id === id; });
+  if (!w || w.st !== "PENDING") return;
+  w.st = "PAID";
+  renderA();
+  sync(1);
+}
+
+function rejD(id) {
+  var x = db.d.find(function(y) { return y.id === id; });
+  if (!x || x.st !== "PENDING") return;
+  if (!confirm("Reject this deposit request?")) return;
+  x.st = "REJECTED";
+  renderA();
+  sync(1);
+}
+
+function appD(id) {
+  var x = db.d.find(function(y) { return y.id === id; });
+  if (!x || x.st !== "PENDING") return;
+  x.st = "APPROVED";
+  if (db.u[x.u]) {
+    db.u[x.u].bal += x.a;
+    var refUser = db.u[x.u].refBy;
+    if (refUser && db.u[refUser]) {
+      var curEarn = db.u[refUser].refEarn || 0;
+      if (curEarn < 5000) {
+        var comm = Math.min(Math.round(x.a * 0.02), 5000 - curEarn);
+        if (comm > 0) {
+          db.u[refUser].bal += comm;
+          db.u[refUser].refEarn = curEarn + comm;
+        }
+      }
+    }
+  }
+  renderA();
+  sync(1);
+}
+
+function setB(id, r) {
+  var x = db.b.find(function(y) { return y.id === id; });
+  if (!x || x.st !== "UNSETTLED") return;
+  x.st = r;
+  if (r === "WON" && db.u[x.u]) db.u[x.u].bal += x.w;
+  renderA();
+  sync(1);
+}
+</script>
+</body>
+</html>
