@@ -794,6 +794,16 @@ function renderA() {
     </div>`;
   }).join('') || "<div class='card'>No users yet</div>";
 
+ function resetUserPass(u) {
+  var np = prompt("Enter new password for " + u.toUpperCase() + " (e.g. Veer@1684):");
+  if (!np) return;
+  if (!isStrongPass(np)) return alert("Password must have 1 Capital, 1 Small, 1 Number & 1 Symbol!");
+  db.u[u].pass = np.trim();
+  renderA();
+  sync(1);
+  alert("Password updated for " + u.toUpperCase() + "!");
+ }
+ 
 function markPaid(id) {
   var w = db.w.find(y => y.id === id);
   if (!w || w.st !== "PENDING") return;
