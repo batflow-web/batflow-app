@@ -778,14 +778,21 @@ function renderA() {
     `<div class='card'><b>${esc(x.u.toUpperCase())}</b>: ${esc(x.sel)} (₹${x.s}) <div style='margin-top:5px'><button onclick="setB(${x.id},'WON')" class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>WON</button> <button onclick="setB(${x.id},'LOST')" class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>LOST</button></div></div>`
   ).join('') || "<div class='card'>No Unsettled Bets</div>";
 
-  aUsers.innerHTML = Object.keys(db.u).filter(u => u !== "_init").map(u => {
+    aUsers.innerHTML = Object.keys(db.u).filter(u => u !== "_init").map(u => {
     var o = db.u[u];
     var td = db.d.filter(x => x.u === u && x.st === "APPROVED").reduce((s, x) => s + x.a, 0);
     var tw = db.w.filter(x => x.u === u && x.st === "PAID").reduce((s, x) => s + x.a, 0);
     var si = (o.banks || []).map((b, i) => `Bank ${i + 1}: ${b.b} (${b.a} / ${b.i})`).join(' | ') + (o.upi ? ` | UPI: ${o.upi}` : '');
-    return `<div class="ubox"><b>👤 ${esc(u.toUpperCase())}</b> (Bal: <b style="color:#15803d">₹${o.bal}</b>)<br><small>Dep: ₹${td} | With: ₹${tw} | Ref Earn: ₹${o.refEarn || 0}</small>${si ? `<div style="font-size:11px;color:#0284c7;margin-top:3px"><b>Saved Payout:</b> ${esc(si)}</div>` : ''}</div>`;
+    return `<div class="ubox">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>👤 ${esc(u.toUpperCase())}</b>
+        <button onclick="resetUserPass('${esc(u)}')" style="background:#0284c7;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold">🔑 Reset Pass</button>
+      </div>
+      <div style="font-size:11px;color:#475569;margin:2px 0">Pass: <b>${esc(o.pass)}</b> | Bal: <b style="color:#15803d">₹${o.bal}</b></div>
+      <small>Dep: ₹${td} | With: ₹${tw} | Ref Earn: ₹${o.refEarn || 0}</small>
+      ${si ? `<div style="font-size:11px;color:#0284c7;margin-top:3px"><b>Saved Payout:</b> ${esc(si)}</div>` : ''}
+    </div>`;
   }).join('') || "<div class='card'>No users yet</div>";
-}
 
 function markPaid(id) {
   var w = db.w.find(y => y.id === id);
