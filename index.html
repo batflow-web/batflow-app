@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#08152b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Batflow - Cricket Exchange</title>
+<title>Batflow - Pro Cricket Exchange</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #e2e8f0; color: #0f172a; padding-bottom: 70px; overflow-x: hidden; }
+  body { background: #0b1120; color: #f8fafc; padding-bottom: 75px; overflow-x: hidden; }
   .hide { display: none !important; }
-  .hdr { background: linear-gradient(90deg, #08152b, #1e3a8a); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-  .logo { font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: -0.5px; cursor: pointer; }
+  .hdr { background: linear-gradient(90deg, #060d1f, #172554); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #1e293b; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .logo { font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: -0.5px; cursor: pointer; color: #fff; }
   .logo span { display: block; font-size: 9px; color: #facc15; font-style: normal; font-weight: 700; }
   .tbtn { flex: 1; padding: 11px; border: none; border-radius: 25px; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; text-align: center; }
   .tbtn:active { transform: scale(0.97); }
@@ -20,33 +20,45 @@
   .b { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
   .back-bar { background: #1e293b; color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; position: sticky; top: 52px; z-index: 90; }
   .back-btn { background: #facc15; color: #000; border: none; padding: 5px 12px; border-radius: 5px; font-weight: 800; font-size: 12px; cursor: pointer; }
-  .news { background: #0f172a; color: #fde047; padding: 6px 12px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card, .ubox { background: #fff; margin: 10px; padding: 14px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+  .news { background: #172554; color: #fde047; padding: 6px 12px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #1e3a8a; }
+  .card, .ubox { background: #1e293b; color: #f8fafc; margin: 10px; padding: 14px; border-radius: 10px; border: 1px solid #334155; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
   .stadium { background: linear-gradient(135deg, #06182c, #064e3b); color: #fff; padding: 12px; border-bottom: 3px solid #facc15; }
-  .sc-tbl { width: 100%; font-size: 11px; margin-top: 10px; border-collapse: collapse; background: rgba(0,0,0,0.5); border-radius: 6px; overflow: hidden; }
+  .sc-tbl { width: 100%; font-size: 11px; margin-top: 10px; border-collapse: collapse; background: rgba(0,0,0,0.55); border-radius: 6px; overflow: hidden; }
   .sc-tbl th { color: #facc15; text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); }
   .sc-tbl td { padding: 6px 8px; color: #f8fafc; border-bottom: 1px solid rgba(255,255,255,0.05); }
   .ball { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; font-size: 10px; font-weight: 800; margin: 0 2px; background: #334155; color: #fff; }
   .b4 { background: #16a34a; } .b6 { background: #2563eb; } .bw { background: #dc2626; }
-  .sec-hdr { background: #0284c7; color: #fff; padding: 8px 12px; font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .orow { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #fff; border-bottom: 1px solid #cbd5e1; }
-  .lay { background: #fda4af; color: #000; border: none; border-radius: 5px; padding: 7px 10px; font-weight: 800; min-width: 66px; cursor: pointer; }
-  .back { background: #93c5fd; color: #000; border: none; border-radius: 5px; padding: 7px 10px; font-weight: 800; min-width: 66px; cursor: pointer; }
-  input, select { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font-size: 13px; }
-  .nav { position: fixed; bottom: 0; width: 100%; background: #0f172a; color: #cbd5e1; display: flex; justify-content: space-around; padding: 8px 0; font-size: 11px; z-index: 100; border-top: 1px solid #1e293b; }
+  .sec-hdr { background: linear-gradient(90deg, #0284c7, #0369a1); color: #fff; padding: 9px 12px; font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .orow { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #1e293b; border-bottom: 1px solid #334155; color: #fff; }
+  .lay { background: #fda4af; color: #000; border: none; border-radius: 6px; padding: 7px 10px; font-weight: 800; min-width: 68px; cursor: pointer; transition: 0.2s; }
+  .back { background: #7dd3fc; color: #000; border: none; border-radius: 6px; padding: 7px 10px; font-weight: 800; min-width: 68px; cursor: pointer; transition: 0.2s; }
+  @keyframes blinkOdds { 0% { transform: scale(1.06); filter: brightness(1.3); } 100% { transform: scale(1); filter: brightness(1); } }
+  .flash { animation: blinkOdds 0.45s ease; }
+  input, select { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #475569; border-radius: 8px; background: #0f172a; color: #fff; font-size: 13px; }
+  input::placeholder { color: #94a3b8; }
+  .nav { position: fixed; bottom: 0; width: 100%; background: #060d1f; color: #cbd5e1; display: flex; justify-content: space-around; padding: 8px 0; font-size: 11px; z-index: 100; border-top: 1px solid #1e293b; }
   .nav div { text-align: center; cursor: pointer; flex: 1; }
   .b-live { background: #dc2626; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; }
   .b-up { background: #0284c7; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; }
   .auth-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
   .atab { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #cbd5e1; font-weight: 800; font-size: 12px; cursor: pointer; }
   .atab.act { background: #facc15; color: #000; border-color: #facc15; }
+  .ftabs { display: flex; gap: 6px; padding: 8px 10px; background: #0f172a; overflow-x: auto; }
+  .ftab { padding: 5px 12px; border-radius: 15px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .ftab.act { background: #facc15; color: #000; border-color: #facc15; }
+  #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 25px; font-size: 12px; font-weight: 800; z-index: 9999; box-shadow: 0 6px 20px rgba(0,0,0,0.5); transition: 0.25s; max-width: 90%; text-align: center; }
+  #slipOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; display: flex; align-items: flex-end; }
+  #betSlip { width: 100%; background: #1e293b; border-top: 3px solid #facc15; border-radius: 18px 18px 0 0; padding: 16px; color: #fff; box-shadow: 0 -8px 25px rgba(0,0,0,0.6); }
+  .qchips { display: flex; gap: 6px; margin: 8px 0; }
+  .qchip { flex: 1; background: #0f172a; border: 1px solid #475569; color: #facc15; padding: 7px 4px; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; }
 </style>
 </head>
 <body>
-<div id="auth" style="background:linear-gradient(180deg,#08152b,#0f172a);min-height:100vh;padding:35px 16px;color:#fff;text-align:center">
+<div id="toast" class="hide"></div>
+<div id="auth" style="background:linear-gradient(180deg,#060d1f,#0f172a);min-height:100vh;padding:35px 16px;color:#fff;text-align:center">
   <div class="logo" style="font-size:38px">batflow <span>Let's Play</span></div>
   <p style="font-size:11px;margin:8px 0 18px;color:#94a3b8;letter-spacing:1px">CRICKET EXCHANGE & SPORTSBOOK</p>
-  <div style="background:#1e293b;padding:20px;border-radius:14px;border:1px solid #facc15;max-width:360px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,0.4)">
+  <div style="background:#1e293b;padding:20px;border-radius:14px;border:1px solid #facc15;max-width:360px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,0.5)">
     <div class="auth-tabs">
       <button id="tabLogin" class="atab act" onclick="setAuthMode('login')">🔑 LOGIN</button>
       <button id="tabReg" class="atab" onclick="setAuthMode('reg')">✨ CREATE ACCOUNT</button>
@@ -54,7 +66,7 @@
     <input id="lUser" placeholder="Username (e.g. rahul99 or admin)">
     <input id="lPass" type="password" placeholder="Password (e.g. Veer@1684)">
     <input id="lRef" class="hide" placeholder="Referral Code (Optional)">
-    <p id="passHint" class="hide" style="font-size:10px;color:#cbd5e1;text-align:left;margin:4px 0 8px">* New Password: 1 Capital, 1 Small, 1 Number & 1 Symbol (e.g. Veer@1684)</p>
+    <p id="passHint" class="hide" style="font-size:10px;color:#cbd5e1;text-align:left;margin:4px 0 8px">* Password: 1 Capital, 1 Small, 1 Number & 1 Symbol (e.g. Veer@1684)</p>
     <button id="loginBtn" class="tbtn g" style="width:100%;font-size:14px;margin-top:4px" onclick="enterApp()">LOGIN TO BATFLOW</button>
     <button class="tbtn" style="width:100%;margin-top:10px;background:#0284c7;font-size:12px" onclick="installApp()">📲 ADD TO HOME SCREEN</button>
   </div>
@@ -73,14 +85,19 @@
       <button onclick="doLogout()" style="background:#dc2626;color:#fff;border:none;padding:6px 7px;border-radius:5px;font-size:10px;font-weight:bold">Logout</button>
     </div>
   </div>
-  <div style="display:flex;gap:10px;padding:10px;background:#fff;border-bottom:1px solid #cbd5e1">
+  <div style="display:flex;gap:10px;padding:10px;background:#0f172a;border-bottom:1px solid #1e293b">
     <button class="tbtn g" onclick="go('dep')">💰 DEPOSIT</button>
     <button class="tbtn r" onclick="go('with')">📈 WITHDRAWAL</button>
   </div>
   <div class="news">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • AUTO CLOUD SYNC LIVE!</div>
 
   <div id="home">
-    <div class="sec-hdr"><span>🏏 LIVE & UPCOMING (NEXT 4 DAYS)</span><span onclick="sync(0);loadMatches()" style="cursor:pointer;background:rgba(0,0,0,0.2);padding:3px 8px;border-radius:4px">↻ Refresh</span></div>
+    <div class="sec-hdr"><span>🏏 LIVE & UPCOMING (NEXT 4 DAYS)</span><span onclick="sync(0);loadMatches()" style="cursor:pointer;background:rgba(0,0,0,0.25);padding:3px 8px;border-radius:4px">↻ Refresh</span></div>
+    <div class="ftabs">
+      <button class="ftab act" onclick="setFilter('all', this)">🔥 All Matches</button>
+      <button class="ftab" onclick="setFilter('live', this)">🔴 Live Now</button>
+      <button class="ftab" onclick="setFilter('fixture', this)">📅 Upcoming</button>
+    </div>
     <div id="liveBox"></div>
   </div>
 
@@ -106,22 +123,61 @@
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
     <div class="sec-hdr" style="background:#0f172a"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div><div id="fancyBox"></div>
   </div>
+
+  <!-- Slide-Up Bet Slip with Auto-Hedge -->
+  <div id="slipOverlay" class="hide" onclick="if(event.target===this)closeSlip()">
+    <div id="betSlip">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div><span style="font-size:10px;color:#facc15;font-weight:800">PLACE BET</span><br><b id="slipSel" style="font-size:15px">Team</b> @ <b id="slipOdd" style="color:#4ade80">1.90</b></div>
+        <button onclick="closeSlip()" style="background:#334155;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold">✕</button>
+      </div>
+      <input id="slipAmt" type="number" min="100" max="50000" placeholder="Enter Stake (Min 100)" oninput="updSlipWin()">
+      <div class="qchips">
+        <button class="qchip" onclick="addChip(100)">+100</button>
+        <button class="qchip" onclick="addChip(500)">+500</button>
+        <button class="qchip" onclick="addChip(1000)">+1K</button>
+        <button class="qchip" onclick="addChip(5000)">+5K</button>
+      </div>
+      <div id="autoHedgeBox" class="hide" style="background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #334155;margin:8px 0;font-size:12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#fde047;font-weight:700">
+          <input type="checkbox" id="hedgeChk" style="width:16px;height:16px;margin:0" onchange="document.getElementById('hedgeGapRow').classList.toggle('hide', !this.checked)">
+          <span>⚡ Auto Hedge (5-7 Runs par Opposite Bet)</span>
+        </label>
+        <div id="hedgeGapRow" class="hide" style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;color:#cbd5e1">
+          <span>Run Difference:</span>
+          <select id="hedgeGap" style="width:110px;padding:5px;margin:0">
+            <option value="5">5 Runs</option>
+            <option value="6" selected>6 Runs</option>
+            <option value="7">7 Runs</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin:8px 0;color:#cbd5e1">
+        <span>Total Return: <b id="slipRet" style="color:#4ade80">₹0</b></span>
+        <span>Profit: <b id="slipProf" style="color:#facc15">₹0</b></span>
+      </div>
+      <button class="tbtn g" style="width:100%;font-size:14px" onclick="confirmBet()">CONFIRM BET</button>
+    </div>
+  </div>
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
-    <div class="card" style="border:2px solid #eab308;background:#fefce8">
-      <h4 style="color:#854d0e;margin-bottom:6px">🎁 Refer & Earn (2% Deposit Commission)</h4>
-      <p style="font-size:12px;color:#334155;margin-bottom:8px">Share your code! Earn <b>2% instant commission</b> on every friend's deposit (up to <b>₹5,000</b> max).</p>
-      <div style="background:#fff;padding:10px;border-radius:6px;border:1px dashed #eab308;display:flex;justify-content:space-between;align-items:center">
-        <span>Your Code: <b id="myRefCode" style="font-size:16px;color:#15803d"></b></span>
-        <button onclick="copyRef()" style="background:#15803d;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold">Copy Code</button>
+    <div class="card" style="border:2px solid #eab308;background:#1e293b">
+      <h4 style="color:#facc15;margin-bottom:6px">🎁 Refer & Earn (2% Deposit Commission)</h4>
+      <p style="font-size:12px;color:#cbd5e1;margin-bottom:8px">Share your code! Earn <b>2% instant commission</b> on every friend's deposit (up to <b>₹5,000</b> max).</p>
+      <div style="background:#0f172a;padding:10px;border-radius:6px;border:1px dashed #eab308;display:flex;justify-content:space-between;align-items:center">
+        <span>Your Code: <b id="myRefCode" style="font-size:16px;color:#4ade80"></b></span>
+        <div style="display:flex;gap:5px">
+          <button onclick="copyRef()" style="background:#15803d;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">Copy</button>
+          <button onclick="shareWaRef()" style="background:#25d366;color:#000;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">WhatsApp</button>
+        </div>
       </div>
       <div style="margin-top:8px;font-size:12px;display:flex;justify-content:space-between">
         <span>Invited Friends: <b id="refCount">0</b></span>
-        <span>Commission Earned: <b style="color:#15803d">₹<span id="refEarned">0</span> / ₹5000</b></span>
+        <span>Commission Earned: <b style="color:#4ade80">₹<span id="refEarned">0</span> / ₹5000</b></span>
       </div>
     </div>
     <div class="card">
-      <h4 style="color:#0f172a;margin-bottom:6px">🔑 Change Password</h4>
+      <h4 style="color:#facc15;margin-bottom:6px">🔑 Change Password</h4>
       <input id="uOldPass" type="password" placeholder="Current Password *">
       <input id="uNewPass" type="password" placeholder="New Password (e.g. Veer@1684) *">
       <button class="tbtn b" style="width:100%" onclick="changeUserPass()">UPDATE PASSWORD</button>
@@ -132,7 +188,7 @@
   <div id="dep" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh QR</button></div>
     <div class="card">
-      <div id="userPayInfo" style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #cbd5e1;text-align:center;margin-bottom:12px"></div>
+      <div id="userPayInfo" style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #334155;text-align:center;margin-bottom:12px"></div>
       <input id="dUtr" maxlength="12" placeholder="Enter 12-Digit UTR Number *">
       <input id="dAmt" type="number" min="300" placeholder="Amount Paid (Min 300) *">
       <button class="tbtn g" style="width:100%" onclick="subDep()">SUBMIT DEPOSIT REQUEST</button>
@@ -149,13 +205,13 @@
       <div id="wList" style="font-size:12px;margin-top:10px"></div>
     </div>
     <div class="card" id="addBankBox">
-      <b style="color:#0284c7">🏦 Add Bank Account (<span id="bankCnt">0</span>/2 Added)</b>
+      <b style="color:#38bdf8">🏦 Add Bank Account (<span id="bankCnt">0</span>/2 Added)</b>
       <input id="bHolder" placeholder="Account Holder Name *"><input id="bName" placeholder="Bank Name *">
       <input id="bAcc" placeholder="Account Number *"><input id="bIfsc" placeholder="IFSC Code *">
       <button class="tbtn b" style="width:100%" onclick="saveUserBank()">+ SAVE BANK ACCOUNT</button>
     </div>
     <div class="card" id="addUpiBox">
-      <b style="color:#15803d">📲 Add UPI ID (<span id="upiCnt">0</span>/1 Added)</b>
+      <b style="color:#4ade80">📲 Add UPI ID (<span id="upiCnt">0</span>/1 Added)</b>
       <input id="uUpiId" placeholder="Enter Your UPI ID (e.g. name@ybl) *">
       <button class="tbtn g" style="width:100%" onclick="saveUserUpi()">+ SAVE UPI ID</button>
     </div>
@@ -167,7 +223,7 @@
     <div class="card"><div id="bList" style="font-size:12px"></div></div>
   </div>
 
-  <a href="https://wa.me" target="_blank" style="position:fixed;right:14px;bottom:65px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,0.3);z-index:95">💬 Support</a>
+  <a href="https://wa.me" target="_blank" style="position:fixed;right:14px;bottom:68px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95">💬 Support</a>
   <div class="nav">
     <div onclick="go('home')">🏆<br>Sports</div>
     <div onclick="go('dep')">➕<br>Deposit</div>
@@ -193,7 +249,7 @@
   </div>
   <div class="card">
     <b>💳 Upload QR Code & Payment Details</b>
-    <input type="file" id="qrFile" accept="image/*" onchange="uploadQrFile(this)" style="background:#f8fafc">
+    <input type="file" id="qrFile" accept="image/*" onchange="uploadQrFile(this)">
     <div id="qrPreview" style="text-align:center;margin:8px 0"></div>
     <input id="pUpi" placeholder="Enter Admin UPI ID">
     <input id="pBank" placeholder="Bank Details (Name, A/C No, IFSC)">
@@ -203,15 +259,18 @@
     <b>➕ Add Custom Live Match & TV Link</b>
     <input id="mT1" placeholder="Team 1 Name"><input id="mT2" placeholder="Team 2 Name"><input id="mTv" placeholder="Live TV Stream URL">
     <button class="tbtn b" style="width:100%" onclick="addMatch()">PUBLISH MATCH</button>
+    <div id="aMatches" style="margin-top:10px;font-size:12px"></div>
   </div>
-  <h4 style="margin:12px 10px 4px">📥 Pending Deposits (Auto 2% Referral Bonus)</h4><div id="aD"></div>
-  <h4 style="margin:12px 10px 4px">📤 Pending Withdraws</h4><div id="aW"></div>
-  <h4 style="margin:12px 10px 4px">🏆 Unsettled Bets (Manual Override)</h4><div id="aB"></div>
-  <h4 style="margin:12px 10px 4px">👥 All Users (Passwords & Reset)</h4><div id="aUsers"></div>
+  <h4 style="margin:12px 10px 4px;color:#facc15">📥 Pending Deposits (Auto 2% Referral Bonus)</h4><div id="aD"></div>
+  <h4 style="margin:12px 10px 4px;color:#facc15">📤 Pending Withdraws</h4><div id="aW"></div>
+  <h4 style="margin:12px 10px 4px;color:#facc15">🏆 Unsettled Bets (Manual Override)</h4><div id="aB"></div>
+  <h4 style="margin:12px 10px 4px;color:#facc15">👥 All Users (Passwords & Reset)</h4><div id="aUsers"></div>
 </div>
 <script>
 const CLOUD = "https://firebaseio.com";
 const CRIC_KEY = "9f48ccfa-4c3d-4a03-9657-42219094f0c6";
+const RAPID_KEY = "YOUR_RAPIDAPI_KEY_HERE";
+const RAPID_HOST = "https://rapidapi.com";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || {
   u: { _init: true }, d: [], w: [], b: [], m: [],
@@ -222,9 +281,19 @@ if (!db.u) db.u = { _init: true };
 if (!db.adminPass) db.adminPass = "Admin@1234";
 if (!db.pay) db.pay = { upi: "", bank: "", qr: "" };
 
-var me = "", authMode = "login", rateTimer = null, scoreTimer = null, cloudTimer = null;
+var me = "", authMode = "login", matchFilter = "all";
+var rateTimer = null, scoreTimer = null, cloudTimer = null;
 var tvUrl = "", matchId = "", tempQr = "", deferredPrompt = null;
-var curSec = "home", isPushing = false, matchCache = [];
+var curSec = "home", isPushing = false, matchCache = [], slipData = null;
+
+function toast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.background = isErr ? "#dc2626" : "#16a34a";
+  t.classList.remove('hide');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function() { t.classList.add('hide'); }, 3000);
+}
 
 function esc(s) {
   return String(s || "").replace(/[&<>"']/g, function(c) {
@@ -274,6 +343,7 @@ function showSec(s) {
     clearInterval(rateTimer);
     clearInterval(scoreTimer);
     document.getElementById('tvBox').classList.add('hide');
+    closeSlip();
   }
   ['home', 'matchView', 'prof', 'dep', 'with', 'bets'].forEach(function(x) {
     document.getElementById(x).classList.toggle('hide', x !== s);
@@ -322,7 +392,7 @@ async function sync(push) {
         body: JSON.stringify(db)
       });
       isPushing = false;
-      if (!res.ok) alert("⚠️ Firebase Sync Error! Check Firebase Rules (.read/.write = true)");
+      if (!res.ok) toast("⚠️ Firebase Sync Error!", true);
     } else {
       await fetchCloud();
     }
@@ -373,18 +443,18 @@ async function enterApp() {
   var u = document.getElementById('lUser').value.trim().toLowerCase();
   var p = document.getElementById('lPass').value.trim();
   var ref = document.getElementById('lRef').value.trim().toLowerCase();
-  if (!u || !p) return alert("Enter Username & Password!");
+  if (!u || !p) return toast("Enter Username & Password!", true);
 
   var btn = document.getElementById('loginBtn');
   var oldTxt = btn.innerText;
-  btn.innerText = "CONNECTING CLOUD...";
+  btn.innerText = "CHECKING CLOUD...";
   btn.disabled = true;
   await fetchCloud();
   btn.innerText = oldTxt;
   btn.disabled = false;
 
   if (u === "admin") {
-    if (p !== db.adminPass) return alert("Wrong Admin Password!");
+    if (p !== db.adminPass) return toast("Wrong Admin Password!", true);
     localStorage.setItem('bf_session', 'admin');
     document.getElementById('auth').classList.add('hide');
     document.getElementById('adm').classList.remove('hide');
@@ -394,21 +464,26 @@ async function enterApp() {
   }
 
   if (u === "_init" || !/^[a-z0-9_]{3,15}$/.test(u)) {
-    return alert("Username must be 3-15 letters/numbers only!");
+    return toast("Username must be 3-15 letters/numbers only!", true);
   }
 
   if (!db.u) db.u = { _init: true };
 
   if (authMode === "reg") {
-    if (db.u[u]) return alert("Username already exists! Please switch to LOGIN tab.");
-    if (!isStrongPass(p)) return alert("Password must have 1 Capital, 1 Small, 1 Number & 1 Symbol (min 6 chars)!");
+    var existingUsers = Object.keys(db.u).map(function(k) { return k.toLowerCase(); });
+    if (existingUsers.includes(u)) {
+      return toast("⚠️ Username already exists! Choose another name.", true);
+    }
+    if (!isStrongPass(p)) {
+      return toast("Password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
+    }
     var validRef = (ref && ref !== u && ref !== "_init" && db.u[ref]) ? ref : "";
     db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: [], upi: "" };
     await sync(1);
-    alert("🎉 Account Created Successfully! Welcome to Batflow.");
+    toast("✅ Account created successfully!");
   } else {
-    if (!db.u[u]) return alert("Account not found! Click 'CREATE ACCOUNT' tab to register.");
-    if (db.u[u].pass !== p) return alert("Incorrect Password!");
+    if (!db.u[u]) return toast("Account not found! Click CREATE ACCOUNT.", true);
+    if (db.u[u].pass !== p) return toast("Incorrect Password!", true);
   }
 
   me = u;
@@ -424,34 +499,39 @@ async function enterApp() {
 
 function copyRef() {
   navigator.clipboard.writeText(me.toUpperCase());
-  alert("Referral Code Copied: " + me.toUpperCase());
+  toast("Referral Code Copied: " + me.toUpperCase());
+}
+
+function shareWaRef() {
+  var msg = "🏏 Join Batflow Cricket Exchange! Use my Referral Code: *" + me.toUpperCase() + "* while creating your account! 🔥";
+  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
 }
 
 function changeUserPass() {
   var oldP = uOldPass.value.trim(), newP = uNewPass.value.trim();
-  if (db.u[me].pass !== oldP) return alert("Current password is incorrect!");
-  if (!isStrongPass(newP)) return alert("New password must have 1 Capital, 1 Small, 1 Number & 1 Symbol!");
+  if (db.u[me].pass !== oldP) return toast("Current password is incorrect!", true);
+  if (!isStrongPass(newP)) return toast("New password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
   db.u[me].pass = newP;
   uOldPass.value = uNewPass.value = "";
   sync(1);
-  alert("Password Updated Successfully!");
+  toast("✅ Password Updated!");
 }
 
 function changeAdminPass() {
   var newP = aNewPass.value.trim();
-  if (!isStrongPass(newP)) return alert("Password must have 1 Capital, 1 Small, 1 Number & 1 Symbol!");
+  if (!isStrongPass(newP)) return toast("Password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
   db.adminPass = newP;
   aNewPass.value = "";
   sync(1);
-  alert("Admin Password Updated!");
+  toast("✅ Admin Password Updated!");
 }
 function toggleTV() {
   var box = document.getElementById('tvBox');
   box.classList.toggle('hide');
   if (!box.classList.contains('hide')) {
     document.getElementById('tvFrame').innerHTML = tvUrl
-      ? `<iframe src="${esc(tvUrl)}" style="width:100%;height:200px;border:none;border-radius:6px" allowfullscreen></iframe>`
-      : `📡 LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>`;
+      ? '<iframe src="' + esc(tvUrl) + '" style="width:100%;height:200px;border:none;border-radius:6px" allowfullscreen></iframe>'
+      : '📡 LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
   }
 }
 
@@ -476,6 +556,34 @@ function autoSettleAPI(matches) {
   if (settledAny) sync(1);
 }
 
+function checkAutoHedge(sessions) {
+  var triggered = false;
+  db.b.forEach(function(b) {
+    if (b.st === "UNSETTLED" && b.u === me && b.mid === matchId && b.hedge && !b.hedge.done) {
+      var liveS = sessions.find(function(s) { return s.name === b.hedge.market; });
+      if (!liveS) return;
+      var curVal = b.hedge.oppSide === "NO" ? Number(liveS.no) : Number(liveS.yes);
+      var hit = (b.hedge.oppSide === "NO" && curVal >= b.hedge.targetRun) ||
+                (b.hedge.oppSide === "YES" && curVal <= b.hedge.targetRun);
+
+      if (hit && db.u[me].bal >= b.s) {
+        b.hedge.done = true;
+        db.u[me].bal -= b.s;
+        var oppOdd = b.hedge.oppSide === "NO" ? (liveS.noRate || 2.0) : (liveS.yesRate || 2.0);
+        db.b.push({
+          id: Date.now() + Math.floor(Math.random() * 99),
+          mid: matchId, u: me,
+          sel: b.hedge.market + " " + b.hedge.oppSide + " (" + curVal + ") [AUTO]",
+          s: b.s, w: Math.round(b.s * oppOdd), st: "UNSETTLED"
+        });
+        triggered = true;
+        toast("⚡ Auto-Hedge Triggered: " + b.hedge.oppSide + " @ " + curVal);
+      }
+    }
+  });
+  if (triggered) { renderU(); sync(1); }
+}
+
 function openMatchByIdx(idx) {
   var m = matchCache[idx];
   if (!m) return;
@@ -488,11 +596,100 @@ function openMatchByIdx(idx) {
   document.getElementById('mvS1').innerText = m.s1;
   document.getElementById('mvS2').innerText = m.s2;
   document.getElementById('mvSt').innerText = m.st;
-  document.getElementById('battersBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live scorecard...</td></tr>`;
-  document.getElementById('bowlerBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live bowler data...</td></tr>`;
+  document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live scorecard...</td></tr>';
+  document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live bowler data...</td></tr>';
+
+  var t1Safe = esc(m.t1), t2Safe = esc(m.t2), prevO1 = "";
+
+  function renderMarkets(o1, o2, sessions, ballsArr) {
+    document.getElementById('recentBalls').innerHTML = (ballsArr || ["1", "4", "0", "6", "2", "1"]).slice(-6).map(function(v) {
+      var s = String(v).toUpperCase();
+      return '<span class="ball ' + (s.includes('4') ? 'b4' : s.includes('6') ? 'b6' : s.includes('W') ? 'bw' : '') + '">' + esc(s) + '</span>';
+    }).join('');
+
+    var fl = (prevO1 && prevO1 !== o1) ? " flash" : "";
+    prevO1 = o1;
+    var lay1 = (Number(o1) + 0.02).toFixed(2);
+    var lay2 = (Number(o2) + 0.03).toFixed(2);
+
+    document.getElementById('oddsBox').innerHTML =
+      "<div class='orow'><b>" + t1Safe + "</b><div><button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<br><small>Lay</small></button> <button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>Back</small></button></div></div>" +
+      "<div class='orow'><b>" + t2Safe + "</b><div><button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<br><small>Lay</small></button> <button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>Back</small></button></div></div>";
+
+    document.getElementById('fancyBox').innerHTML = sessions.map(function(x) {
+      return "<div class='orow'><div><b>" + esc(x.name) + "</b><br><small style='color:#94a3b8'>Min 100 - Max 25k</small></div><div><button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button> <button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button></div></div>";
+    }).join('');
+
+    checkAutoHedge(sessions);
+  }
+  let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52, bp = ["1", "4", "0", "6", "2", "1", "W", "0", "4", "1"];
+
+  function refFastLine() {
+    if (RAPID_KEY !== "YOUR_RAPIDAPI_KEY_HERE" && matchId) {
+      fetch("https://" + RAPID_HOST + "/live-match?match_id=" + matchId, {
+        headers: { "X-RapidAPI-Key": RAPID_KEY, "X-RapidAPI-Host": RAPID_HOST }
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        var d = res.data || res;
+        if (!d) return;
+        if (d.team_a_scores) document.getElementById('mvS1').innerText = d.team_a_scores + (d.team_a_over ? " (" + d.team_a_over + ")" : "");
+        if (d.team_b_scores) document.getElementById('mvS2').innerText = d.team_b_scores + (d.team_b_over ? " (" + d.team_b_over + ")" : "");
+        if (d.toss || d.result || d.ball_msg) document.getElementById('mvSt').innerText = d.ball_msg || d.result || d.toss;
+
+        if (d.batsman && Array.isArray(d.batsman)) {
+          document.getElementById('battersBody').innerHTML = d.batsman.slice(0, 2).map(function(b) {
+            return "<tr><td><b>" + esc(b.name) + "*</b></td><td>" + (b.run || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.fours || 0) + "/" + (b.sixes || 0) + "</td><td>" + (b.strike_rate || 0) + "</td></tr>";
+          }).join('');
+        }
+        if (d.bolwer || d.bowler) {
+          var bw = Array.isArray(d.bowler) ? d.bowler[0] : (d.bolwer || d.bowler);
+          if (bw && bw.name) {
+            document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bw.name) + "*</b></td><td>" + (bw.over || 0) + "</td><td>" + (bw.maiden || 0) + "</td><td>" + (bw.run || 0) + "</td><td>" + (bw.wicket || 0) + "</td></tr>";
+          }
+        }
+
+        var rate1 = Number(d.min_rate || d.fav_rate || 1.88);
+        var rate2 = Number(d.max_rate || (rate1 > 1.1 ? (1 / (1 - (1 / rate1))).toFixed(2) : 2.10));
+        var realSessions = [];
+        if (Array.isArray(d.session) && d.session.length) {
+          realSessions = d.session.map(function(s) {
+            return {
+              name: s.session_name || s.title || "Session Runs",
+              no: s.session_open || s.no_run || 50,
+              yes: s.session_close || s.yes_run || 51,
+              noRate: Number(s.no_rate || 2.0),
+              yesRate: Number(s.yes_rate || 2.0)
+            };
+          });
+        } else {
+          realSessions = [
+            { name: "6 Over Powerplay", no: d.s_min || 51, yes: d.s_max || 52 },
+            { name: "20 Over Lambi " + m.t1, no: d.lambi_min || 174, yes: d.lambi_max || 176 }
+          ];
+        }
+        var balls = d.last_6_balls || d.recent_balls || [d.first_circle || "1"];
+        renderMarkets(rate1.toFixed(2), Number(rate2).toFixed(2), realSessions, balls);
+      })
+      .catch(function() {});
+      return;
+    }
+
+    let d = Math.random() > 0.5 ? 0.02 : -0.02;
+    o1 = Math.max(1.10, Number((o1 + d).toFixed(2)));
+    o2 = Math.max(1.10, Number((o2 - d).toFixed(2)));
+    if (Math.random() > 0.6) ses1 += (Math.random() > 0.5 ? 1 : -1);
+    if (Math.random() > 0.6) ses2 += (Math.random() > 0.5 ? 1 : -1);
+    var demoBalls = [0, 1, 2, 3, 4, 5].map(function() { return bp[Math.floor(Math.random() * bp.length)]; });
+    renderMarkets(o1.toFixed(2), o2.toFixed(2), [
+      { name: "20 Over Runs " + m.t1, no: ses1, yes: ses1 + 2 },
+      { name: "Fall of Next Wkt", no: 93, yes: 94 },
+      { name: "6 Over Powerplay", no: ses2, yes: ses2 + 1 }
+    ], demoBalls);
+  }
 
   function refScore() {
-    if (!matchId) return;
+    if (!matchId || RAPID_KEY !== "YOUR_RAPIDAPI_KEY_HERE") return;
     fetch("https://cricapi.com" + CRIC_KEY + "&id=" + matchId)
       .then(function(r) { return r.json(); })
       .then(function(res) {
@@ -516,76 +713,50 @@ function openMatchByIdx(idx) {
               var bw = inn.bowling[inn.bowling.length - 1];
               document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bw.bowler.name) + "*</b></td><td>" + bw.o + "</td><td>" + bw.m + "</td><td>" + bw.r + "</td><td>" + bw.w + "</td></tr>";
             }
-            var lastSc = res.data.score ? res.data.score[res.data.score.length - 1] : null;
-            var curOvr = lastSc ? Number(lastSc.o) : 0;
-            var curRuns = lastSc ? Number(lastSc.r) : 0;
-            if (curOvr >= 6.0 && curOvr <= 6.2) {
-              var settledAny = false;
-              db.b.forEach(function(b) {
-                if (b.st === "UNSETTLED" && b.mid === matchId && b.sel.includes("6 Over Powerplay")) {
-                  var mTarget = b.sel.match(/\((\d+)\)/);
-                  var target = mTarget ? Number(mTarget[1]) : 52;
-                  var isYes = b.sel.includes("YES");
-                  var won = isYes ? (curRuns >= target) : (curRuns < target);
-                  b.st = won ? "WON" : "LOST";
-                  if (won && db.u[b.u]) db.u[b.u].bal += b.w;
-                  settledAny = true;
-                }
-              });
-              if (settledAny) sync(1);
-            }
           }
         }
       })
       .catch(function() {});
   }
+
+  refFastLine();
   refScore();
-  let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52, bp = ["1", "4", "0", "6", "2", "1", "W", "0", "4", "1"];
-  function refRates() {
-    let d = Math.random() > 0.5 ? 0.02 : -0.02;
-    o1 = Math.max(1.10, Number((o1 + d).toFixed(2)));
-    o2 = Math.max(1.10, Number((o2 - d).toFixed(2)));
-    if (Math.random() > 0.6) ses1 += (Math.random() > 0.5 ? 1 : -1);
-    if (Math.random() > 0.6) ses2 += (Math.random() > 0.5 ? 1 : -1);
-
-    document.getElementById('recentBalls').innerHTML = [0, 1, 2, 3, 4, 5].map(function() {
-      var v = bp[Math.floor(Math.random() * bp.length)];
-      return '<span class="ball ' + (v === '4' ? 'b4' : v === '6' ? 'b6' : v === 'W' ? 'bw' : '') + '">' + v + '</span>';
-    }).join('');
-
-    var t1Safe = esc(m.t1), t2Safe = esc(m.t2);
-    document.getElementById('oddsBox').innerHTML =
-      "<div class='orow'><b>" + t1Safe + "</b><div><button class='lay' data-sel='" + t1Safe + " Lay' data-odd='" + (o1 + 0.02).toFixed(2) + "' onclick='bet(this.dataset.sel, Number(this.dataset.odd))'>" + (o1 + 0.02).toFixed(2) + "<br><small>Lay</small></button> <button class='back' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='bet(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>Back</small></button></div></div>" +
-      "<div class='orow'><b>" + t2Safe + "</b><div><button class='lay' data-sel='" + t2Safe + " Lay' data-odd='" + (o2 + 0.03).toFixed(2) + "' onclick='bet(this.dataset.sel, Number(this.dataset.odd))'>" + (o2 + 0.03).toFixed(2) + "<br><small>Lay</small></button> <button class='back' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='bet(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>Back</small></button></div></div>";
-
-    document.getElementById('fancyBox').innerHTML = [["20 Over Runs " + t1Safe, ses1, ses1 + 2], ["Fall of Next Wkt", 93, 94], ["6 Over Powerplay", ses2, ses2 + 1]].map(function(x) {
-      return "<div class='orow'><div><b>" + x[0] + "</b><br><small style='color:#64748b'>Min 100 - Max 25k</small></div><div><button class='lay' data-sel='" + x[0] + " NO (" + x[1] + ")' onclick='bet(this.dataset.sel, 2.0)'>" + x[1] + "<br><small>100</small></button> <button class='back' data-sel='" + x[0] + " YES (" + x[2] + ")' onclick='bet(this.dataset.sel, 2.0)'>" + x[2] + "<br><small>100</small></button></div></div>";
-    }).join('');
-  }
-  refRates();
   clearInterval(rateTimer);
   clearInterval(scoreTimer);
-  rateTimer = setInterval(refRates, 3000);
+  rateTimer = setInterval(refFastLine, 2500);
   scoreTimer = setInterval(refScore, 12000);
   go('matchView');
+}
+
+function setFilter(f, btn) {
+  matchFilter = f;
+  document.querySelectorAll('.ftab').forEach(function(b) { b.classList.remove('act'); });
+  if (btn) btn.classList.add('act');
+  renderMatchCards();
+}
+
+function renderMatchCards() {
+  var list = matchCache.filter(function(m) {
+    if (matchFilter === "all") return true;
+    return m.ms === matchFilter;
+  });
+  document.getElementById('liveBox').innerHTML = list.map(function(m) {
+    var realIdx = matchCache.indexOf(m);
+    return "<div class='card' onclick='openMatchByIdx(" + realIdx + ")' style='cursor:pointer'>" +
+      "<div style='display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:4px'><span>" + esc(m.sr || 'CRICKET') + "</span><span class='" + (m.ms === "live" ? "b-live" : "b-up") + "'>" + (m.ms === "live" ? "● LIVE" : "UPCOMING") + "</span></div>" +
+      "<div style='font-weight:bold;font-size:14px'>🏏 " + esc(m.t1) + " <span style='color:#4ade80'>" + (m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat" ? "(" + esc(m.s1) + ")" : "") + "</span> V " + esc(m.t2) + " <span style='color:#38bdf8'>" + (m.s2 && m.s2 !== "Upcoming" && m.s2 !== "Yet to bat" ? "(" + esc(m.s2) + ")" : "") + "</span></div>" +
+      "<small style='color:#f87171'>" + esc(m.st) + "</small></div>";
+  }).join('') || "<div class='card'>No matches in this category</div>";
 }
 
 function loadMatches() {
   var custom = (db.m || []).map(function(m) { return { id: "", t1: m.t1, t2: m.t2, s1: "Live", s2: "In-Play", st: "Admin Live Match", tv: m.tv || "", ms: "live", sr: "BATFLOW SPECIAL" }; });
   var fallback = [
     { id: "", t1: "Bangladesh [BAN]", t2: "South Africa [RSA]", s1: "Yet to bat", s2: "269/4 (42.1)", st: "Bangladesh opt to bowl", tv: "", ms: "live", sr: "Bangladesh tour of South Africa" },
-    { id: "", t1: "Australia [AUS]", t2: "New Zealand [NZ]", s1: "Upcoming", s2: "Upcoming", st: "Starts Dec 09, 02:20 GMT", tv: "", ms: "fixture", sr: "Test Series 2026-27" }
+    { id: "", t1: "Australia [AUS]", t2: "New Zealand [NZ]", s1: "Upcoming", s2: "Upcoming", st: "Starts Dec 12, 02:20 GMT", tv: "", ms: "fixture", sr: "Test Series 2026-27" }
   ];
-  function rList(list) {
-    matchCache = list;
-    document.getElementById('liveBox').innerHTML = list.map(function(m, i) {
-      return "<div class='card' onclick='openMatchByIdx(" + i + ")' style='cursor:pointer'>" +
-        "<div style='display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-bottom:4px'><span>" + esc(m.sr || 'CRICKET') + "</span><span class='" + (m.ms === "live" ? "b-live" : "b-up") + "'>" + (m.ms === "live" ? "● LIVE" : "UPCOMING") + "</span></div>" +
-        "<div style='font-weight:bold;font-size:14px'>🏏 " + esc(m.t1) + " <span style='color:#15803d'>" + (m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat" ? "(" + esc(m.s1) + ")" : "") + "</span> V " + esc(m.t2) + " <span style='color:#1d4ed8'>" + (m.s2 && m.s2 !== "Upcoming" && m.s2 !== "Yet to bat" ? "(" + esc(m.s2) + ")" : "") + "</span></div>" +
-        "<small style='color:#dc2626'>" + esc(m.st) + "</small></div>";
-    }).join('');
-  }
-  rList(custom.concat(fallback));
+  matchCache = custom.concat(fallback);
+  renderMatchCards();
 
   fetch("https://cricapi.com" + CRIC_KEY)
     .then(function(r) { return r.json(); })
@@ -609,35 +780,112 @@ function loadMatches() {
             st: m.status || "Scheduled", tv: "", ms: m.ms, sr: m.series || "Cricket"
           };
         });
-        if (am.length) rList(custom.concat(am));
+        if (am.length) {
+          matchCache = custom.concat(am);
+          renderMatchCards();
+        }
       }
     })
     .catch(function() {});
+}
+function openSlip(sel, odd) {
+  slipData = { sel: sel, odd: odd };
+  document.getElementById('slipSel').innerText = sel;
+  document.getElementById('slipOdd').innerText = odd;
+  document.getElementById('slipAmt').value = "";
+  var isFancy = sel.includes(" YES (") || sel.includes(" NO (");
+  document.getElementById('autoHedgeBox').classList.toggle('hide', !isFancy);
+  document.getElementById('hedgeChk').checked = false;
+  document.getElementById('hedgeGapRow').classList.add('hide');
+  updSlipWin();
+  document.getElementById('slipOverlay').classList.remove('hide');
+}
+
+function closeSlip() {
+  document.getElementById('slipOverlay').classList.add('hide');
+  slipData = null;
+}
+
+function addChip(v) {
+  var inp = document.getElementById('slipAmt');
+  inp.value = (Number(inp.value) || 0) + v;
+  updSlipWin();
+}
+
+function updSlipWin() {
+  var a = Number(document.getElementById('slipAmt').value) || 0;
+  var o = slipData ? slipData.odd : 1;
+  var ret = Math.round(a * o);
+  document.getElementById('slipRet').innerText = "₹" + ret;
+  document.getElementById('slipProf').innerText = "₹" + Math.max(0, ret - a);
+}
+
+function confirmBet() {
+  if (!slipData) return;
+  var a = Number(document.getElementById('slipAmt').value);
+  if (!Number.isFinite(a) || a < 100 || a > 50000) return toast("Min 100 - Max 50,000 Pts!", true);
+  if (a > db.u[me].bal) return toast("Insufficient Balance!", true);
+
+  var hedgeCfg = null;
+  if (document.getElementById('hedgeChk').checked) {
+    var m = slipData.sel.match(/^(.*) (YES|NO) \((\d+)\)$/);
+    var gap = Number(document.getElementById('hedgeGap').value || 6);
+    if (m) {
+      var baseRun = Number(m[3]);
+      hedgeCfg = {
+        market: m[1],
+        oppSide: m[2] === "YES" ? "NO" : "YES",
+        targetRun: m[2] === "YES" ? (baseRun + gap) : (baseRun - gap),
+        done: false
+      };
+    }
+  }
+
+  db.u[me].bal -= a;
+  db.b.push({
+    id: Date.now(), mid: matchId, u: me,
+    sel: slipData.sel, s: a, w: Math.round(a * slipData.odd),
+    st: "UNSETTLED", hedge: hedgeCfg
+  });
+  closeSlip();
+  renderU();
+  sync(1);
+  toast(hedgeCfg ? "✅ Bet + Auto-Hedge Active!" : "✅ Bet Placed!");
+}
+
+function cancelHedge(betId) {
+  var b = db.b.find(function(x) { return x.id === betId; });
+  if (b && b.hedge) {
+    b.hedge = null;
+    renderU();
+    sync(1);
+    toast("Auto-Hedge Cancelled!");
+  }
 }
 
 function saveUserBank() {
   var u = db.u[me];
   if (!u.banks) u.banks = [];
-  if (u.banks.length >= 2) return alert("Maximum 2 Bank Accounts allowed!");
+  if (u.banks.length >= 2) return toast("Maximum 2 Bank Accounts allowed!", true);
   var h = bHolder.value.trim(), b = bName.value.trim(), a = bAcc.value.trim(), i = bIfsc.value.trim().toUpperCase();
-  if (!h || !b || !a || !i) return alert("Fill all Bank Details!");
+  if (!h || !b || !a || !i) return toast("Fill all Bank Details!", true);
   u.banks.push({ h: h, b: b, a: a, i: i });
   bHolder.value = bName.value = bAcc.value = bIfsc.value = "";
   renderU();
   sync(1);
-  alert("Bank Account Saved!");
+  toast("✅ Bank Account Saved!");
 }
 
 function saveUserUpi() {
   var u = db.u[me];
-  if (u.upi) return alert("Maximum 1 UPI ID allowed!");
+  if (u.upi) return toast("Maximum 1 UPI ID allowed!", true);
   var id = uUpiId.value.trim();
-  if (!id || !id.includes("@")) return alert("Enter valid UPI ID!");
+  if (!id || !id.includes("@")) return toast("Enter valid UPI ID!", true);
   u.upi = id;
   uUpiId.value = "";
   renderU();
   sync(1);
-  alert("UPI ID Saved!");
+  toast("✅ UPI ID Saved!");
 }
 
 function renderU() {
@@ -652,14 +900,15 @@ function renderU() {
   var p = db.pay || { upi: "", bank: "", qr: "" };
   var hasPayment = p.qr || p.upi || p.bank;
   if (!hasPayment) {
-    userPayInfo.innerHTML = '<div style="color:#dc2626;font-weight:bold;padding:12px">⚠️ Payment QR / UPI is currently being updated by Admin.<br><small style="color:#64748b">Please check back shortly or contact WhatsApp Support.</small></div>';
+    userPayInfo.innerHTML = '<div style="color:#f87171;font-weight:bold;padding:12px">⚠️ Payment QR / UPI is currently being updated by Admin.<br><small style="color:#94a3b8">Please check back shortly or contact WhatsApp Support.</small></div>';
   } else {
     var qImg = p.qr || (p.upi ? "https://qrserver.com" + encodeURIComponent("upi://pay?pa=" + p.upi + "&pn=Batflow&cu=INR") : "");
     userPayInfo.innerHTML =
-      (qImg ? '<img src="' + qImg + '" style="width:165px;height:165px;border:2px solid #15803d;border-radius:8px;margin-bottom:6px"><br>' : '') +
-      (p.upi ? '<b>UPI ID:</b> <span style="color:#15803d;font-weight:bold">' + esc(p.upi) + '</span> <button data-upi="' + esc(p.upi) + '" onclick="navigator.clipboard.writeText(this.dataset.upi);alert(\'Copied!\')" style="background:#facc15;border:none;padding:3px 8px;border-radius:4px;font-weight:bold">Copy</button>' : '') +
-      (p.bank ? '<div style="margin-top:6px;font-size:12px;background:#e2e8f0;padding:6px;border-radius:4px"><b>Bank Details:</b> ' + esc(p.bank) + '</div>' : '');
+      (qImg ? '<img src="' + qImg + '" style="width:165px;height:165px;border:2px solid #22c55e;border-radius:8px;margin-bottom:6px;background:#fff;padding:4px"><br>' : '') +
+      (p.upi ? '<b>UPI ID:</b> <span style="color:#4ade80;font-weight:bold">' + esc(p.upi) + '</span> <button data-upi="' + esc(p.upi) + '" onclick="navigator.clipboard.writeText(this.dataset.upi);toast(\'UPI Copied!\')" style="background:#facc15;color:#000;border:none;padding:3px 8px;border-radius:4px;font-weight:bold">Copy</button>' : '') +
+      (p.bank ? '<div style="margin-top:6px;font-size:12px;background:#1e293b;padding:6px;border-radius:4px"><b>Bank Details:</b> ' + esc(p.bank) + '</div>' : '');
   }
+
   bankCnt.innerText = u.banks.length;
   upiCnt.innerText = u.upi ? 1 : 0;
   addBankBox.classList.toggle('hide', u.banks.length >= 2);
@@ -669,7 +918,7 @@ function renderU() {
   u.banks.forEach(function(b, i) {
     var l = "Bank " + (i + 1) + ": " + b.b + " | A/C:" + b.a + " | IFSC:" + b.i + " (" + b.h + ")";
     opts += '<option value="' + esc(l) + '">' + esc(l) + '</option>';
-    sh += '<div style="padding:4px 0;border-bottom:1px solid #eee">🏦 ' + esc(l) + '</div>';
+    sh += '<div style="padding:4px 0;border-bottom:1px solid #334155">🏦 ' + esc(l) + '</div>';
   });
   if (u.upi) {
     var ul = "UPI: " + u.upi;
@@ -677,52 +926,47 @@ function renderU() {
     sh += '<div style="padding:4px 0">📲 ' + esc(ul) + '</div>';
   }
   selPayMethod.innerHTML = opts;
-  savedAccList.innerHTML = sh || "<small style='color:#dc2626'>No account added yet. Add below first.</small>";
+  savedAccList.innerHTML = sh || "<small style='color:#f87171'>No account added yet. Add below first.</small>";
 
   var exp = 0;
-  dList.innerHTML = db.d.filter(function(x) { return x.u === me; }).map(function(x) { return "<div>" + esc(x.utr) + " | ₹" + x.a + " - <b>" + x.st + "</b></div>"; }).join('');
-  wList.innerHTML = db.w.filter(function(x) { return x.u === me; }).map(function(x) { return "<div>₹" + x.a + " (" + esc(x.upi) + ") - <b>" + x.st + "</b></div>"; }).join('');
+  dList.innerHTML = db.d.filter(function(x) { return x.u === me; }).map(function(x) { return "<div style='padding:3px 0;border-bottom:1px solid #334155'>" + esc(x.utr) + " | ₹" + x.a + " - <b style='color:#facc15'>" + x.st + "</b></div>"; }).join('');
+  wList.innerHTML = db.w.filter(function(x) { return x.u === me; }).map(function(x) { return "<div style='padding:3px 0;border-bottom:1px solid #334155'>₹" + x.a + " (" + esc(x.upi) + ") - <b style='color:#facc15'>" + x.st + "</b></div>"; }).join('');
   bList.innerHTML = db.b.filter(function(x) { return x.u === me; }).map(function(x) {
     if (x.st === "UNSETTLED") exp += x.s;
-    return "<div>" + esc(x.sel) + " | Stake:₹" + x.s + " -> Win:₹" + x.w + " - <b>" + x.st + "</b></div>";
+    var hTag = (x.st === "UNSETTLED" && x.hedge && !x.hedge.done)
+      ? "<div style='font-size:10px;color:#fde047;margin-top:2px'>⚡ Auto-Hedge: " + x.hedge.oppSide + " @ " + x.hedge.targetRun + " <button onclick='cancelHedge(" + x.id + ")' style='background:#dc2626;color:#fff;border:none;padding:2px 6px;border-radius:3px;font-size:9px'>Cancel</button></div>"
+      : "";
+    return "<div style='padding:5px 0;border-bottom:1px solid #334155'>" + esc(x.sel) + " | Stake:₹" + x.s + " -> Win:₹" + x.w + " - <b style='color:#facc15'>" + x.st + "</b>" + hTag + "</div>";
   }).join('');
   uExp.innerText = exp;
 }
 
-function bet(s, o) {
-  var a = Number(prompt("Bet " + s + " (@" + o + ") Pts (Min 100 - Max 50000):"));
-  if (Number.isFinite(a) && a >= 100 && a <= 50000 && a <= db.u[me].bal) {
-    db.u[me].bal -= a;
-    db.b.push({ id: Date.now(), mid: matchId, u: me, sel: s, s: a, w: Math.round(a * o), st: "UNSETTLED" });
-    renderU();
-    sync(1);
-    alert("Bet Placed!");
-  } else {
-    alert("Invalid Amount (Min 100) or Low Balance!");
-  }
-}
-
-function subDep() {
+async function subDep() {
   var utr = dUtr.value.trim(), amt = Number(dAmt.value);
-  if (!/^\d{12}$/.test(utr)) return alert("Enter a valid 12-digit UTR number!");
-  if (!Number.isFinite(amt) || amt < 300) return alert("Minimum deposit amount is ₹300!");
-  if (db.d.some(function(x) { return x.utr === utr; })) return alert("This UTR number has already been submitted!");
+  if (!/^\d{12}$/.test(utr)) return toast("Enter a valid 12-digit UTR number!", true);
+  if (!Number.isFinite(amt) || amt < 300) return toast("Minimum deposit amount is ₹300!", true);
+
+  await fetchCloud();
+  if (db.d.some(function(x) { return String(x.utr).trim() === utr; })) {
+    return toast("⚠️ UTR number already existed", true);
+  }
+
   db.d.push({ id: Date.now(), u: me, utr: utr, a: amt, st: "PENDING" });
   dUtr.value = dAmt.value = "";
   renderU();
-  sync(1);
-  alert("Deposit Request Sent!");
+  await sync(1);
+  toast("✅ Request submitted successfully");
 }
 
 function subWith() {
   var a = Number(wAmt.value);
-  if (!selPayMethod.value || !Number.isFinite(a) || a < 500 || a > db.u[me].bal) return alert("Select Saved Account & Min 500 Pts!");
+  if (!selPayMethod.value || !Number.isFinite(a) || a < 500 || a > db.u[me].bal) return toast("Select Saved Account & Min 500 Pts!", true);
   db.u[me].bal -= a;
   db.w.push({ id: Date.now(), u: me, upi: selPayMethod.value, a: a, st: "PENDING" });
   wAmt.value = "";
   renderU();
   sync(1);
-  alert("Withdrawal Request Sent!");
+  toast("✅ Withdrawal Request Submitted!");
 }
 
 function uploadQrFile(inp) {
@@ -736,7 +980,7 @@ function uploadQrFile(inp) {
       c.height = img.height * s;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       tempQr = c.toDataURL('image/jpeg', 0.7);
-      qrPreview.innerHTML = '<img src="' + tempQr + '" style="width:140px;border:2px solid #15803d;border-radius:6px"><br><small style="color:green">QR Ready! Click SAVE below.</small>';
+      qrPreview.innerHTML = '<img src="' + tempQr + '" style="width:140px;border:2px solid #22c55e;border-radius:6px"><br><small style="color:#4ade80">QR Ready! Click SAVE below.</small>';
     };
     img.src = e.target.result;
   };
@@ -752,7 +996,7 @@ function savePayInfo() {
   tempQr = "";
   renderA();
   sync(1);
-  alert("Payment & QR Code Saved!");
+  toast("✅ Payment & QR Code Saved!");
 }
 
 function clearQrCode() {
@@ -762,110 +1006,34 @@ function clearQrCode() {
   qrPreview.innerHTML = "";
   renderA();
   sync(1);
-  alert("QR Code Removed!");
+  toast("QR Code Removed!");
 }
 
 function addMatch() {
   if (mT1.value.trim() && mT2.value.trim()) {
     if (!db.m) db.m = [];
-    db.m.unshift({ t1: mT1.value.trim(), t2: mT2.value.trim(), tv: mTv.value.trim() });
+    db.m.unshift({ id: Date.now(), t1: mT1.value.trim(), t2: mT2.value.trim(), tv: mTv.value.trim() });
     mT1.value = mT2.value = mTv.value = "";
+    renderA();
     sync(1);
-    alert("Match Published!");
+    toast("✅ Match Published!");
   } else {
-    alert("Enter both Team names!");
+    toast("Enter both Team names!", true);
   }
+}
+
+function delMatch(idx) {
+  if (!confirm("Delete this posted match?")) return;
+  db.m.splice(idx, 1);
+  renderA();
+  sync(1);
+  toast("🗑️ Match Deleted!");
 }
 
 function resetUserPass(u) {
   var np = prompt("Enter new password for " + u.toUpperCase() + " (e.g. Veer@1684):");
   if (!np) return;
-  if (!isStrongPass(np)) return alert("Password must have 1 Capital, 1 Small, 1 Number & 1 Symbol!");
+  if (!isStrongPass(np)) return toast("Password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
   db.u[u].pass = np.trim();
   renderA();
   sync(1);
-  alert("Password updated for " + u.toUpperCase() + "!");
-}
-
-function renderA() {
-  if (db.pay) {
-    if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
-    if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
-    if (db.pay.qr && !tempQr) {
-      qrPreview.innerHTML = '<img src="' + db.pay.qr + '" style="width:130px;border:1px solid #ccc;border-radius:6px"><br><button onclick="clearQrCode()" style="margin-top:4px;background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px">Remove QR</button>';
-    } else if (!db.pay.qr && !tempQr) {
-      qrPreview.innerHTML = "";
-    }
-  }
-
-  aD.innerHTML = db.d.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
-    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | ₹" + x.a + " (UTR: " + esc(x.utr) + ") <div style='float:right'><button onclick='appD(" + x.id + ")' class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px'>Approve</button> <button onclick='rejD(" + x.id + ")' class='r' style='border:none;color:#fff;padding:5px 8px;border-radius:4px'>Reject</button></div></div>";
-  }).join('') || "<div class='card'>No Pending Deposits</div>";
-
-  aW.innerHTML = db.w.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
-    return "<div class='card'><b>👤 " + esc(x.u.toUpperCase()) + "</b> | <b style='color:#dc2626'>₹" + x.a + "</b><div style='background:#f1f5f9;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> " + esc(x.upi) + "</div><button data-pay='" + esc(x.upi) + "' onclick='navigator.clipboard.writeText(this.dataset.pay);alert(\"Copied!\")' style='background:#facc15;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick='markPaid(" + x.id + ")' class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button></div>";
-  }).join('') || "<div class='card'>No Pending Withdraws</div>";
-
-  aB.innerHTML = db.b.filter(function(x) { return x.st === "UNSETTLED"; }).map(function(x) {
-    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b>: " + esc(x.sel) + " (₹" + x.s + ") <div style='margin-top:5px'><button onclick='setB(" + x.id + ",\"WON\")' class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>WON</button> <button onclick='setB(" + x.id + ",\"LOST\")' class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>LOST</button></div></div>";
-  }).join('') || "<div class='card'>No Unsettled Bets</div>";
-
-  aUsers.innerHTML = Object.keys(db.u).filter(function(u) { return u !== "_init"; }).map(function(u) {
-    var o = db.u[u];
-    var td = db.d.filter(function(x) { return x.u === u && x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
-    var tw = db.w.filter(function(x) { return x.u === u && x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
-    var si = (o.banks || []).map(function(b, i) { return "Bank " + (i + 1) + ": " + b.b + " (" + b.a + " / " + b.i + ")"; }).join(' | ') + (o.upi ? " | UPI: " + o.upi : "");
-    return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center"><b>👤 ' + esc(u.toUpperCase()) + '</b><button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold">🔑 Reset Pass</button></div><div style="font-size:11px;color:#475569;margin:2px 0">Pass: <b>' + esc(o.pass) + '</b> | Bal: <b style="color:#15803d">₹' + o.bal + '</b></div><small>Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#0284c7;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
-  }).join('') || "<div class='card'>No users yet</div>";
-}
-
-function markPaid(id) {
-  var w = db.w.find(function(y) { return y.id === id; });
-  if (!w || w.st !== "PENDING") return;
-  w.st = "PAID";
-  renderA();
-  sync(1);
-}
-
-function rejD(id) {
-  var x = db.d.find(function(y) { return y.id === id; });
-  if (!x || x.st !== "PENDING") return;
-  if (!confirm("Reject this deposit request?")) return;
-  x.st = "REJECTED";
-  renderA();
-  sync(1);
-}
-
-function appD(id) {
-  var x = db.d.find(function(y) { return y.id === id; });
-  if (!x || x.st !== "PENDING") return;
-  x.st = "APPROVED";
-  if (db.u[x.u]) {
-    db.u[x.u].bal += x.a;
-    var refUser = db.u[x.u].refBy;
-    if (refUser && db.u[refUser]) {
-      var curEarn = db.u[refUser].refEarn || 0;
-      if (curEarn < 5000) {
-        var comm = Math.min(Math.round(x.a * 0.02), 5000 - curEarn);
-        if (comm > 0) {
-          db.u[refUser].bal += comm;
-          db.u[refUser].refEarn = curEarn + comm;
-        }
-      }
-    }
-  }
-  renderA();
-  sync(1);
-}
-
-function setB(id, r) {
-  var x = db.b.find(function(y) { return y.id === id; });
-  if (!x || x.st !== "UNSETTLED") return;
-  x.st = r;
-  if (r === "WON" && db.u[x.u]) db.u[x.u].bal += x.w;
-  renderA();
-  sync(1);
-}
-</script>
-</body>
-</html>
