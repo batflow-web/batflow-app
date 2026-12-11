@@ -40,7 +40,6 @@
 </style>
 </head>
 <body>
-
 <div id="auth" style="background:linear-gradient(180deg,#08152b,#0f172a);min-height:100vh;padding:40px 16px;color:#fff;text-align:center">
   <div class="logo" style="font-size:38px">batflow <span>Let's Play</span></div>
   <p style="font-size:11px;margin:8px 0 20px;color:#94a3b8;letter-spacing:1px">CRICKET EXCHANGE & SPORTSBOOK</p>
@@ -53,6 +52,7 @@
     <button class="tbtn" style="width:100%;margin-top:10px;background:#0284c7;font-size:12px" onclick="installApp()">📲 ADD TO HOME SCREEN</button>
   </div>
 </div>
+
 <div id="app" class="hide">
   <div class="hdr">
     <div class="logo" onclick="go('home')">batflow <span>Let's Play</span></div>
@@ -99,7 +99,6 @@
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
     <div class="sec-hdr" style="background:#0f172a"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div><div id="fancyBox"></div>
   </div>
-
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
     <div class="card" style="border:2px solid #eab308;background:#fefce8">
@@ -127,8 +126,8 @@
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh QR</button></div>
     <div class="card">
       <div id="userPayInfo" style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #cbd5e1;text-align:center;margin-bottom:12px"></div>
-      <input id="dUtr" placeholder="Enter 12-Digit UTR Number *">
-      <input id="dAmt" type="number" placeholder="Amount Paid (Min 300) *">
+      <input id="dUtr" maxlength="12" placeholder="Enter 12-Digit UTR Number *">
+      <input id="dAmt" type="number" min="300" placeholder="Amount Paid (Min 300) *">
       <button class="tbtn g" style="width:100%" onclick="subDep()">SUBMIT DEPOSIT REQUEST</button>
       <div id="dList" style="font-size:12px;margin-top:12px"></div>
     </div>
@@ -138,7 +137,7 @@
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>WITHDRAWAL</b><span></span></div>
     <div class="card">
       <select id="selPayMethod"><option value="">-- Select Saved Bank / UPI --</option></select>
-      <input id="wAmt" type="number" placeholder="Withdraw Amount (Min 500) *">
+      <input id="wAmt" type="number" min="500" placeholder="Withdraw Amount (Min 500) *">
       <button class="tbtn r" style="width:100%" onclick="subWith()">SUBMIT WITHDRAWAL</button>
       <div id="wList" style="font-size:12px;margin-top:10px"></div>
     </div>
@@ -171,7 +170,6 @@
   </div>
 </div>
 
-<!-- MASTER ADMIN PANEL -->
 <div id="adm" class="hide" style="padding-bottom:30px">
   <div class="hdr">
     <b style="color:#facc15;font-size:16px">MASTER ADMIN</b>
@@ -190,18 +188,30 @@
     <b>💳 Upload QR Code & Payment Details</b>
     <input type="file" id="qrFile" accept="image/*" onchange="uploadQrFile(this)" style="background:#f8fafc">
     <div id="qrPreview" style="text-align:center;margin:8px 0"></div>
-    <input id="pUpi" placeholder="Enter Your UPI ID (e.g. yourname@ybl)">
+    <input id="pUpi" placeholder="Enter Admin UPI ID">
     <input id="pBank" placeholder="Bank Details (Name, A/C No, IFSC)">
+    <button class="tbtn g" style="width:100%" onclick="savePayInfo()">SAVE PAYMENT & QR</button>
+  </div>
+  <div class="card">
+    <b>➕ Add Custom Live Match & TV Link</b>
+    <input id="mT1" placeholder="Team 1 Name"><input id="mT2" placeholder="Team 2 Name"><input id="mTv" placeholder="Live TV Stream URL">
+    <button class="tbtn b" style="width:100%" onclick="addMatch()">PUBLISH MATCH</button>
+  </div>
+  <h4 style="margin:12px 10px 4px">📥 Pending Deposits (Auto 2% Referral Bonus)</h4><div id="aD"></div>
+  <h4 style="margin:12px 10px 4px">📤 Pending Withdraws</h4><div id="aW"></div>
+  <h4 style="margin:12px 10px 4px">🏆 Unsettled Bets (Manual Override)</h4><div id="aB"></div>
+  <h4 style="margin:12px 10px 4px">👥 All Users & Referral Data</h4><div id="aUsers"></div>
+</div>
 <script>
-// IMPORTANT: Replace YOUR_BUCKET_ID with your actual KVdb.io bucket ID
-const CLOUD = "https://kvdb.io";
+const CLOUD = "https://firebaseio.com";
 const CRIC_KEY = "9f48ccfa-4c3d-4a03-9657-42219094f0c6";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || {
-  u: {}, d: [], w: [], b: [], m: [],
+  u: { _init: true }, d: [], w: [], b: [], m: [],
   adminPass: "Admin@1234",
   pay: { upi: "", bank: "", qr: "" }
 };
+if (!db.u) db.u = { _init: true };
 if (!db.adminPass) db.adminPass = "Admin@1234";
 if (!db.pay) db.pay = { upi: "", bank: "", qr: "" };
 
@@ -262,15 +272,20 @@ function go(s) {
 }
 
 async function fetchCloud() {
-  if (isPushing || CLOUD.includes("YOUR_BUCKET_ID")) return false;
+  if (isPushing) return false;
   try {
     let r = await fetch(CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
       let j = await r.json();
-      if (j && j.u) {
+      if (j && typeof j === "object") {
         db = j;
+        if (!db.u) db.u = { _init: true };
         if (!db.adminPass) db.adminPass = "Admin@1234";
         if (!db.pay) db.pay = { upi: "", bank: "", qr: "" };
+        if (!db.d) db.d = [];
+        if (!db.w) db.w = [];
+        if (!db.b) db.b = [];
+        if (!db.m) db.m = [];
         localStorage.setItem('bf_db', JSON.stringify(db));
         return true;
       }
@@ -280,27 +295,27 @@ async function fetchCloud() {
 }
 
 async function sync(push) {
+  if (!db.u) db.u = { _init: true };
   localStorage.setItem('bf_db', JSON.stringify(db));
-  if (!CLOUD.includes("YOUR_BUCKET_ID")) {
-    try {
-      if (push) {
-        isPushing = true;
-        let res = await fetch(CLOUD, { method: "POST", body: JSON.stringify(db) });
-        isPushing = false;
-        if (!res.ok && db.pay && db.pay.qr) {
-          alert("⚠️ QR image size is too large! Please upload a smaller QR photo.");
-        }
-      } else {
-        await fetchCloud();
-      }
-    } catch (e) {
+  try {
+    if (push) {
+      isPushing = true;
+      let res = await fetch(CLOUD, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(db)
+      });
       isPushing = false;
+      if (!res.ok) alert("⚠️ Firebase Sync Error! Check Firebase Rules (.read/.write = true)");
+    } else {
+      await fetchCloud();
     }
+  } catch (e) {
+    isPushing = false;
   }
-  if (me) renderU();
+  if (me && db.u[me]) renderU();
   else if (!document.getElementById('adm').classList.contains('hide')) renderA();
 }
-
 function startCloudLoop() {
   clearInterval(cloudTimer);
   cloudTimer = setInterval(() => {
@@ -316,7 +331,7 @@ window.onload = async function() {
     document.getElementById('adm').classList.remove('hide');
     renderA();
     startCloudLoop();
-  } else if (saved && db.u[saved]) {
+  } else if (saved && saved !== "_init" && db.u && db.u[saved]) {
     me = saved;
     document.getElementById('uName').innerText = me.toUpperCase();
     document.getElementById('auth').classList.add('hide');
@@ -325,6 +340,8 @@ window.onload = async function() {
     renderU();
     loadMatches();
     startCloudLoop();
+  } else {
+    localStorage.removeItem('bf_session');
   }
 };
 
@@ -359,13 +376,17 @@ async function enterApp() {
     return;
   }
 
-  if (!/^[a-z0-9_]{3,15}$/.test(u)) return alert("Username must be 3-15 letters/numbers only!");
+  if (u === "_init" || !/^[a-z0-9_]{3,15}$/.test(u)) {
+    return alert("Username must be 3-15 letters/numbers only!");
+  }
+
+  if (!db.u) db.u = { _init: true };
 
   if (db.u[u]) {
     if (db.u[u].pass !== p) return alert("Incorrect Password!");
   } else {
     if (!isStrongPass(p)) return alert("Password must have 1 Capital, 1 Small, 1 Number & 1 Symbol (min 6 chars)!");
-    var validRef = (ref && ref !== u && db.u[ref]) ? ref : "";
+    var validRef = (ref && ref !== u && ref !== "_init" && db.u[ref]) ? ref : "";
     db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: [], upi: "" };
     await sync(1);
   }
@@ -483,7 +504,8 @@ function openMatchByIdx(idx) {
               var settledAny = false;
               db.b.forEach(b => {
                 if (b.st === "UNSETTLED" && b.mid === matchId && b.sel.includes("6 Over Powerplay")) {
-                  var target = Number(b.sel.match(/\((\d+)\)/)?.[1] || 52);
+                  var mTarget = b.sel.match(/\((\d+)\)/);
+                  var target = mTarget ? Number(mTarget[1]) : 52;
                   var isYes = b.sel.includes("YES");
                   var won = isYes ? (curRuns >= target) : (curRuns < target);
                   b.st = won ? "WON" : "LOST";
@@ -499,7 +521,6 @@ function openMatchByIdx(idx) {
       .catch(() => {});
   }
   refScore();
-
   let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52, bp = ["1", "4", "0", "6", "2", "1", "W", "0", "4", "1"];
   function refRates() {
     let d = Math.random() > 0.5 ? 0.02 : -0.02;
@@ -571,6 +592,7 @@ function loadMatches() {
     })
     .catch(() => {});
 }
+
 function saveUserBank() {
   var u = db.u[me];
   if (!u.banks) u.banks = [];
@@ -598,10 +620,11 @@ function saveUserUpi() {
 
 function renderU() {
   var u = db.u[me];
+  if (!u) return;
   if (!u.banks) u.banks = [];
   uBal.innerText = u.bal;
   myRefCode.innerText = me.toUpperCase();
-  refCount.innerText = Object.values(db.u).filter(x => x.refBy === me).length;
+  refCount.innerText = Object.values(db.u).filter(x => x && x.refBy === me).length;
   refEarned.innerText = u.refEarn || 0;
 
   var p = db.pay || { upi: "", bank: "", qr: "" };
@@ -615,7 +638,6 @@ function renderU() {
       (p.upi ? `<b>UPI ID:</b> <span style="color:#15803d;font-weight:bold">${esc(p.upi)}</span> <button data-upi="${esc(p.upi)}" onclick="navigator.clipboard.writeText(this.dataset.upi);alert('Copied!')" style="background:#facc15;border:none;padding:3px 8px;border-radius:4px;font-weight:bold">Copy</button>` : '') +
       (p.bank ? `<div style="margin-top:6px;font-size:12px;background:#e2e8f0;padding:6px;border-radius:4px"><b>Bank Details:</b> ${esc(p.bank)}</div>` : '');
   }
-
   bankCnt.innerText = u.banks.length;
   upiCnt.innerText = u.upi ? 1 : 0;
   addBankBox.classList.toggle('hide', u.banks.length >= 2);
@@ -680,18 +702,19 @@ function subWith() {
   sync(1);
   alert("Withdrawal Request Sent!");
 }
+
 function uploadQrFile(inp) {
   if (!inp.files || !inp.files[0]) return;
   var r = new FileReader();
   r.onload = e => {
     var img = new Image();
     img.onload = () => {
-      var c = document.createElement('canvas'), s = 150 / Math.max(img.width, img.height);
+      var c = document.createElement('canvas'), s = 220 / Math.max(img.width, img.height);
       c.width = img.width * s;
       c.height = img.height * s;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      tempQr = c.toDataURL('image/jpeg', 0.5);
-      qrPreview.innerHTML = `<img src="${tempQr}" style="width:130px;border:2px solid #15803d;border-radius:6px"><br><small style="color:green">QR Ready! Click SAVE below.</small>`;
+      tempQr = c.toDataURL('image/jpeg', 0.7);
+      qrPreview.innerHTML = `<img src="${tempQr}" style="width:140px;border:2px solid #15803d;border-radius:6px"><br><small style="color:green">QR Ready! Click SAVE below.</small>`;
     };
     img.src = e.target.result;
   };
@@ -737,7 +760,7 @@ function renderA() {
     if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
     if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
     if (db.pay.qr && !tempQr) {
-      qrPreview.innerHTML = `<img src="${db.pay.qr}" style="width:120px;border:1px solid #ccc;border-radius:6px"><br><button onclick="clearQrCode()" style="margin-top:4px;background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px">Remove QR</button>`;
+      qrPreview.innerHTML = `<img src="${db.pay.qr}" style="width:130px;border:1px solid #ccc;border-radius:6px"><br><button onclick="clearQrCode()" style="margin-top:4px;background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px">Remove QR</button>`;
     } else if (!db.pay.qr && !tempQr) {
       qrPreview.innerHTML = "";
     }
@@ -755,7 +778,7 @@ function renderA() {
     `<div class='card'><b>${esc(x.u.toUpperCase())}</b>: ${esc(x.sel)} (₹${x.s}) <div style='margin-top:5px'><button onclick="setB(${x.id},'WON')" class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>WON</button> <button onclick="setB(${x.id},'LOST')" class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>LOST</button></div></div>`
   ).join('') || "<div class='card'>No Unsettled Bets</div>";
 
-  aUsers.innerHTML = Object.keys(db.u).map(u => {
+  aUsers.innerHTML = Object.keys(db.u).filter(u => u !== "_init").map(u => {
     var o = db.u[u];
     var td = db.d.filter(x => x.u === u && x.st === "APPROVED").reduce((s, x) => s + x.a, 0);
     var tw = db.w.filter(x => x.u === u && x.st === "PAID").reduce((s, x) => s + x.a, 0);
