@@ -123,8 +123,6 @@
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
     <div class="sec-hdr" style="background:#0f172a"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div><div id="fancyBox"></div>
   </div>
-
-  <!-- Slide-Up Bet Slip with Auto-Hedge -->
   <div id="slipOverlay" class="hide" onclick="if(event.target===this)closeSlip()">
     <div id="betSlip">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -159,6 +157,7 @@
       <button class="tbtn g" style="width:100%;font-size:14px" onclick="confirmBet()">CONFIRM BET</button>
     </div>
   </div>
+
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
     <div class="card" style="border:2px solid #eab308;background:#1e293b">
@@ -232,7 +231,6 @@
     <div onclick="go('prof')">🎁<br>Refer/Pass</div>
   </div>
 </div>
-
 <div id="adm" class="hide" style="padding-bottom:30px">
   <div class="hdr">
     <b style="color:#facc15;font-size:16px">MASTER ADMIN</b>
@@ -765,7 +763,10 @@ function loadMatches() {
   matchCache = custom.concat(fallback);
   renderMatchCards();
 
-  fetch("https://api.cricapi.
+  fetch("https://cricapi.com" + CRIC_KEY)
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
   document.getElementById('slipSel').innerText = sel;
@@ -865,7 +866,6 @@ function saveUserUpi() {
   sync(1);
   toast("✅ UPI ID Saved!");
 }
-
 function renderU() {
   var u = db.u[me];
   if (!u) return;
@@ -1038,7 +1038,6 @@ function resetUserPass(u) {
   sync(1);
   toast("✅ Password updated for " + u.toUpperCase());
 }
-
 function renderA() {
   var uKeys = Object.keys(db.u || {}).filter(function(u) { return u !== "_init"; });
   var totDep = (db.d || []).filter(function(x) { return x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
