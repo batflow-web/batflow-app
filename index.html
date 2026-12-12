@@ -184,7 +184,7 @@
   </div>
 
   <div id="dep" class="hide">
-    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh QR</button></div>
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="loadPayCloud();sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh QR</button></div>
     <div class="card">
       <div id="userPayInfo" style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #334155;text-align:center;margin-bottom:12px"></div>
       <input id="dUtr" maxlength="12" placeholder="Enter 12-Digit UTR Number *">
@@ -235,7 +235,7 @@
     <b style="color:#facc15;font-size:16px">MASTER ADMIN</b>
     <div style="display:flex;gap:5px">
       <button onclick="installApp()" style="background:#0284c7;color:#fff;border:none;padding:6px 8px;border-radius:5px;font-size:11px">📲 App</button>
-      <button onclick="sync(0)" style="background:#facc15;color:#000;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">↻ Refresh</button>
+      <button onclick="loadPayCloud();sync(0)" style="background:#facc15;color:#000;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">↻ Refresh</button>
       <button onclick="doLogout()" class="r" style="border:none;padding:6px 10px;color:#fff;border-radius:5px;font-size:11px;font-weight:bold">Logout</button>
     </div>
   </div>
@@ -271,6 +271,7 @@
 </div>
 <script>
 const CLOUD = "https://firebaseio.com";
+const PAY_CLOUD = "https://firebaseio.com";
 const CRIC_KEY = "9f48ccfa-4c3d-4a03-9657-42219094f0c6";
 const RAPID_KEY = "YOUR_RAPIDAPI_KEY_HERE";
 const RAPID_HOST = "https://rapidapi.com";
@@ -353,13 +354,31 @@ function showSec(s) {
     document.getElementById(x).classList.toggle('hide', x !== s);
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (['dep', 'with', 'bets', 'prof'].includes(s)) sync(0);
+  if (['dep', 'with', 'bets', 'prof'].includes(s)) {
+    loadPayCloud();
+    sync(0);
+  }
 }
 
 function go(s) {
   if (s !== curSec) history.pushState({ sec: s }, "", "#" + s);
   showSec(s);
 }
+async function loadPayCloud() {
+  try {
+    let r = await fetch(PAY_CLOUD + "?t=" + Date.now(), { cache: "no-store" });
+    if (r.ok) {
+      let p = await r.json();
+      if (p && typeof p === "object") {
+        db.pay = p;
+        localStorage.setItem('bf_db', JSON.stringify(db));
+        if (me && db.u[me]) renderU();
+        else if (!document.getElementById('adm').classList.contains('hide')) renderA();
+      }
+    }
+  } catch (e) {}
+}
+
 async function fetchCloud() {
   if (isPushing) return false;
   try {
@@ -367,10 +386,11 @@ async function fetchCloud() {
     if (r.ok) {
       let j = await r.json();
       if (j && typeof j === "object") {
+        var savedPay = db.pay;
         db = j;
         if (!db.u) db.u = { _init: true };
         if (!db.adminPass) db.adminPass = "Admin@1234";
-        if (!db.pay) db.pay = { upi: "", bank: "", qr: "" };
+        if (!db.pay) db.pay = savedPay || { upi: "", bank: "", qr: "" };
         if (!db.d) db.d = [];
         if (!db.w) db.w = [];
         if (!db.b) db.b = [];
@@ -398,6 +418,7 @@ async function sync(push) {
       if (!res.ok) toast("⚠️ Firebase Sync Error!", true);
     } else {
       await fetchCloud();
+      await loadPayCloud();
     }
   } catch (e) {
     isPushing = false;
@@ -415,6 +436,7 @@ function startCloudLoop() {
 
 window.onload = async function() {
   await fetchCloud();
+  await loadPayCloud();
   var saved = localStorage.getItem('bf_session');
   if (saved === "admin") {
     document.getElementById('auth').classList.add('hide');
@@ -454,6 +476,7 @@ async function enterApp() {
   btn.innerText = "CHECKING CLOUD...";
   btn.disabled = true;
   await fetchCloud();
+  await loadPayCloud();
   btn.innerText = oldTxt;
   btn.disabled = false;
 
@@ -629,27 +652,6 @@ function openMatchByIdx(idx) {
   let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52, bp = ["1", "4", "0", "6", "2", "1", "W", "0", "4", "1"];
 
   function refFastLine() {
-    if (RAPID_KEY !== "YOUR_RAPIDAPI_KEY_HERE" && matchId) {
-      fetch("https://" + RAPID_HOST + "/live-match?match_id=" + matchId, {
-        headers: { "X-RapidAPI-Key": RAPID_KEY, "X-RapidAPI-Host": RAPID_HOST }
-      })
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        var d = res.data || res;
-        if (!d) return;
-        if (d.team_a_scores) document.getElementById('mvS1').innerText = d.team_a_scores + (d.team_a_over ? " (" + d.team_a_over + ")" : "");
-        if (d.team_b_scores) document.getElementById('mvS2').innerText = d.team_b_scores + (d.team_b_over ? " (" + d.team_b_over + ")" : "");
-        if (d.toss || d.result || d.ball_msg) document.getElementById('mvSt').innerText = d.ball_msg || d.result || d.toss;
-        var rate1 = Number(d.min_rate || d.fav_rate || 1.88);
-        var rate2 = Number(d.max_rate || (rate1 > 1.1 ? (1 / (1 - (1 / rate1))).toFixed(2) : 2.10));
-        var realSessions = Array.isArray(d.session) && d.session.length ? d.session.map(function(s) {
-          return { name: s.session_name || "Session", no: s.session_open || 50, yes: s.session_close || 51, noRate: Number(s.no_rate || 2.0), yesRate: Number(s.yes_rate || 2.0) };
-        }) : [{ name: "6 Over Powerplay", no: d.s_min || 51, yes: d.s_max || 52 }, { name: "20 Over Lambi " + m.t1, no: d.lambi_min || 174, yes: d.lambi_max || 176 }];
-        renderMarkets(rate1.toFixed(2), Number(rate2).toFixed(2), realSessions, d.last_6_balls || ["1"]);
-      }).catch(function() {});
-      return;
-    }
-
     let d = Math.random() > 0.5 ? 0.02 : -0.02;
     o1 = Math.max(1.10, Number((o1 + d).toFixed(2)));
     o2 = Math.max(1.10, Number((o2 - d).toFixed(2)));
@@ -662,8 +664,9 @@ function openMatchByIdx(idx) {
       { name: "6 Over Powerplay", no: ses2, yes: ses2 + 1 }
     ], demoBalls);
   }
+
   function refScore() {
-    if (!matchId || RAPID_KEY !== "YOUR_RAPIDAPI_KEY_HERE") return;
+    if (!matchId) return;
     fetch("https://cricapi.com" + CRIC_KEY + "&id=" + matchId)
       .then(function(r) { return r.json(); })
       .then(function(res) {
@@ -689,8 +692,7 @@ function openMatchByIdx(idx) {
             }
           }
         }
-      })
-      .catch(function() {});
+      }).catch(function() {});
   }
 
   refFastLine();
@@ -759,8 +761,7 @@ function loadMatches() {
           renderMatchCards();
         }
       }
-    })
-    .catch(function() {});
+    }).catch(function() {});
 }
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
@@ -861,6 +862,7 @@ function saveUserUpi() {
   sync(1);
   toast("✅ UPI ID Saved!");
 }
+
 function renderU() {
   var u = db.u[me];
   if (!u) return;
@@ -917,7 +919,6 @@ function renderU() {
   }).join('');
   uExp.innerText = exp;
 }
-
 async function subDep() {
   var utr = dUtr.value.trim(), amt = Number(dAmt.value);
   if (!/^\d{12}$/.test(utr)) return toast("Enter a valid 12-digit UTR number!", true);
@@ -945,17 +946,18 @@ function subWith() {
   sync(1);
   toast("✅ Withdrawal Request Submitted!");
 }
+
 function uploadQrFile(inp) {
   if (!inp.files || !inp.files[0]) return;
   var r = new FileReader();
   r.onload = function(e) {
     var img = new Image();
     img.onload = function() {
-      var c = document.createElement('canvas'), s = 220 / Math.max(img.width, img.height);
+      var c = document.createElement('canvas'), s = 200 / Math.max(img.width, img.height);
       c.width = img.width * s;
       c.height = img.height * s;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      tempQr = c.toDataURL('image/jpeg', 0.7);
+      tempQr = c.toDataURL('image/jpeg', 0.65);
       qrPreview.innerHTML = '<img src="' + tempQr + '" style="width:140px;border:2px solid #22c55e;border-radius:6px"><br><small style="color:#4ade80">QR Ready! Click SAVE below.</small>';
     };
     img.src = e.target.result;
@@ -963,7 +965,7 @@ function uploadQrFile(inp) {
   r.readAsDataURL(inp.files[0]);
 }
 
-function savePayInfo() {
+async function savePayInfo() {
   db.pay = {
     upi: pUpi.value.trim(),
     bank: pBank.value.trim(),
@@ -971,17 +973,27 @@ function savePayInfo() {
   };
   tempQr = "";
   renderA();
-  sync(1);
-  toast("✅ Payment & QR Code Saved!");
+  await fetch(PAY_CLOUD, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(db.pay)
+  });
+  await sync(1);
+  toast("✅ Payment & QR Saved to Cloud!");
 }
 
-function clearQrCode() {
+async function clearQrCode() {
   if (!confirm("Remove uploaded QR image?")) return;
   tempQr = "";
   if (db.pay) db.pay.qr = "";
   qrPreview.innerHTML = "";
   renderA();
-  sync(1);
+  await fetch(PAY_CLOUD, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(db.pay)
+  });
+  await sync(1);
   toast("QR Code Removed!");
 }
 
