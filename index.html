@@ -222,7 +222,7 @@
     <div class="card"><div id="bList" style="font-size:12px"></div></div>
   </div>
 
-  <a href="https://wa.me/917042902778?text=Hello%20Admin,%20I%20need%20help%20with%20Batflow" target="_blank" style="position:fixed;right:14px;bottom:68px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95">💬 Support</a>
+  <a href="https://wa.me/919315739194?text=Hello%20Admin,%20I%20need%20help%20with%20Batflow" target="_blank" style="position:fixed;right:14px;bottom:68px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95">💬 Support</a>
 
   <div class="nav">
     <div onclick="go('home')">🏆<br>Sports</div>
@@ -273,8 +273,6 @@
 <script>
 const CLOUD = "https://batflow-e63b7-default-rtdb.firebaseio.com/batflow_db.json";
 const PAY_CLOUD = "https://batflow-e63b7-default-rtdb.firebaseio.com/batflow_pay.json";
-const SM_TOKEN = "9x6b5ufZHJM1Thvofa16LshwWL40Zp7fIzlck0LWW8HugFkS8PSC8RRzwqPI";
-const SM_BASE = "https://cricket.sportmonks.com/api/v2.0";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || {
   u: { _init: true }, d: [], w: [], b: [], m: [],
@@ -563,42 +561,13 @@ function toggleTV() {
   }
 }
 async function smFetch(endpoint) {
-  var fullUrl = SM_BASE + endpoint + (endpoint.includes("?") ? "&" : "?") + "api_token=" + SM_TOKEN;
-  var enc = encodeURIComponent(fullUrl);
-  var attempts = [
-    { url: fullUrl, wrap: false },
-    { url: "https://api.codetabs.com/v1/proxy?quest=" + enc, wrap: false },
-    { url: "https://api.allorigins.win/get?url=" + enc, wrap: true },
-    { url: "https://corsproxy.io/?url=" + enc, wrap: false }
-  ];
-
-  var promises = attempts.map(function(item) {
-    return new Promise(function(resolve, reject) {
-      var ctrl = new AbortController();
-      var timer = setTimeout(function() { ctrl.abort(); reject("timeout"); }, 6500);
-      fetch(item.url, { signal: ctrl.signal })
-        .then(function(r) {
-          clearTimeout(timer);
-          if (!r.ok) return reject("http");
-          return r.json();
-        })
-        .then(function(j) {
-          var dataObj = item.wrap && j && j.contents ? JSON.parse(j.contents) : j;
-          if (dataObj && Array.isArray(dataObj.data)) resolve(dataObj);
-          else if (dataObj && dataObj.data && typeof dataObj.data === "object") resolve(dataObj);
-          else reject(dataObj && dataObj.message ? dataObj.message : "nodata");
-        })
-        .catch(function(err) {
-          clearTimeout(timer);
-          reject(err);
-        });
-    });
-  });
-
   try {
-    return await Promise.any(promises);
+    var res = await fetch("/api/sm?path=" + encodeURIComponent(endpoint));
+    var json = await res.json();
+    if (json && json.data) return json;
+    return { data: [], err: (json && json.message) ? json.message : "No data" };
   } catch (e) {
-    return { data: [], err: (e && e.errors) ? String(e.errors.at(0)) : "Connection timeout" };
+    return { data: [], err: String(e) };
   }
 }
 
@@ -943,6 +912,7 @@ function cancelHedge(betId) {
     toast("Auto-Hedge Cancelled!");
   }
 }
+
 function saveUserBank() {
   var u = db.u[me];
   if (!u.banks) u.banks = [];
@@ -967,7 +937,6 @@ function saveUserUpi() {
   sync(1);
   toast("UPI ID Saved!");
 }
-
 function renderU() {
   var u = db.u[me];
   if (!u) return;
@@ -1074,6 +1043,80 @@ function saveNews() {
   sync(1);
   toast("News Banner Updated!");
 }
+
+function addMatch() {
+  if (mT1.value.trim() && mT2.value.trim()) {
+    if (!db.m) db.m = [];
+    db.m.unshift({ id: Date.now(), t1: mT1.value.trim(), t2: mT2.value.trim(), tv: mTv.value.trim() });
+    mT1.value = mT2.value = mTv.value = "";
+    renderA();
+    sync(1);
+    toast("Match Published!");
+  } else {
+    toast("Enter both Team names!", true);
+  }
+}
+
+function delMatch(idx) {
+  if (!confirm("Delete this posted match?")) return;
+  db.m.splice(idx, 1);
+  renderA();
+  sync(1);
+  toast("Match Deleted!");
+}
+
+function adjBal(u, sign) {
+  var amt = Number(prompt((sign > 0 ? "Add" : "Deduct") + " Points for " + u.toUpperCase() + ":"));
+  if (!Number.isFinite(amt) || amt <= 0) return;
+  if (sign < 0 && db.u[u].bal < amt) return toast("User balance is less than ₹" + amt, true);
+  db.u[u].bal += (sign * amt);
+  renderA();
+  sync(1);
+  toast((sign > 0 ? "Added ₹" : "Deducted ₹") + amt + " for " + u.toUpperCase());
+}
+
+function resetUserPass(u) {
+  var np = prompt("Enter new password for " + u.toUpperCase() + " (e.g. Veer@1684):");
+  if (!np) return;
+  if (!isStrongPass(np)) return toast("Password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
+  db.u[u].pass = np.trim();
+  renderA();
+  sync(1);
+  toast("Password updated for " + u.toUpperCase());
+}
+
+function renderA() {
+  var uKeys = Object.keys(db.u || {}).filter(function(u) { return u !== "_init"; });
+  var totDep = (db.d || []).filter(function(x) { return x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
+  var totWith = (db.w || []).filter(function(x) { return x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
+  var netProf = totDep - totWith;
+
+  var stBox = document.getElementById('aStats');
+  if (stBox) {
+    stBox.innerHTML =
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>TOTAL USERS</small><br><b style='font-size:18px;color:#38bdf8'>" + uKeys.length + "</b></div>" +
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>NET PROFIT</small><br><b style='font-size:18px;color:" + (netProf >= 0 ? "#4ade80" : "#f87171") + "'>₹" + netProf + "</b></div>" +
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>APPROVED DEP</small><br><b style='font-size:16px;color:#4ade80'>₹" + totDep + "</b></div>" +
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>PAID WITHDRAW</small><br><b style='font-size:16px;color:#facc15'>₹" + totWith + "</b></div>";
+  }
+
+  var nInp = document.getElementById('aNewsInp');
+  if (nInp && document.activeElement !== nInp) nInp.value = db.news || "";
+
+  if (db.pay) {
+    if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
+    if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
+  }
+
+  document.getElementById('aMatches').innerHTML = (db.m || []).map(function(m, idx) {
+    return "<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0f172a;border:1px solid #334155;border-radius:6px;margin-top:5px'><span><b>" + esc(m.t1) + "</b> vs <b>" + esc(m.t2) + "</b></span><button onclick='delMatch(" + idx + ")' style='background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold'>Delete</button></div>";
+  }).join('') || "<small style='color:#94a3b8'>No custom matches posted</small>";
+
+  aD.innerHTML = db.d.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
+    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | ₹" + x.a + " (UTR: " + esc(x.utr) + ") <div style='float:right'><button onclick='appD(" + x.id + ")' class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px'>Approve</button> <button onclick='rejD(" + x.id + ")' class='r' style='border:none;color:#fff;padding:5px 8px;border-radius:4px'>Reject</button></div></div>";
+  }).join('') || "<div class='card'>No Pending Deposits</div>";
+
+  aW.innerHTML = db.w.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
 function addMatch() {
   if (mT1.value.trim() && mT2.value.trim()) {
     if (!db.m) db.m = [];
