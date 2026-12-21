@@ -269,12 +269,10 @@
   <h4 style="margin:12px 10px 4px;color:#facc15">🏆 Unsettled Bets (Manual Override)</h4><div id="aB"></div>
   <h4 style="margin:12px 10px 4px;color:#facc15">👥 All Users (Balance, Passwords & Reset)</h4><div id="aUsers"></div>
 </div>
-<script>
-// ⚠️ Replace YOUR-PROJECT-ID with your actual Firebase Realtime Database URL
-const CLOUD = "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com/batflow_db.json";
-const PAY_CLOUD = "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com/batflow_pay.json";
 
-// ✅ Sportmonks Cricket API v2.0 Token
+<script>
+const CLOUD = "https://batflow-e63b7-default-rtdb.firebaseio.com/batflow_db.json";
+const PAY_CLOUD = "https://batflow-e63b7-default-rtdb.firebaseio.com/batflow_pay.json";
 const SM_TOKEN = "9x6b5ufZHJM1Thvofa16LshwWL40Zp7fIzlck0LWW8HugFkS8PSC8RRzwqPI";
 const SM_BASE = "https://cricket.sportmonks.com/api/v2.0";
 
@@ -320,7 +318,6 @@ function setAuthMode(mode) {
   document.getElementById('passHint').classList.toggle('hide', mode === 'login');
   document.getElementById('loginBtn').innerText = mode === 'login' ? 'LOGIN TO BATFLOW' : 'CREATE NEW ACCOUNT';
 }
-
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   deferredPrompt = e;
@@ -331,7 +328,7 @@ function installApp() {
     deferredPrompt.prompt();
     deferredPrompt = null;
   } else {
-    alert("📲 Add to Home Screen:\n1. Tap Chrome Menu (⋮) at top right\n2. Tap 'Add to Home screen' or 'Install App'");
+    alert("Add to Home Screen:\n1. Tap Chrome Menu at top right\n2. Tap Add to Home screen or Install App");
   }
 }
 
@@ -368,7 +365,6 @@ function go(s) {
 }
 
 async function loadPayCloud() {
-  if (PAY_CLOUD.includes("YOUR-PROJECT-ID")) return;
   try {
     let r = await fetch(PAY_CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -384,7 +380,7 @@ async function loadPayCloud() {
 }
 
 async function fetchCloud() {
-  if (isPushing || CLOUD.includes("YOUR-PROJECT-ID")) return false;
+  if (isPushing) return false;
   try {
     let r = await fetch(CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -410,24 +406,22 @@ async function fetchCloud() {
 async function sync(push) {
   if (!db.u) db.u = { _init: true };
   localStorage.setItem('bf_db', JSON.stringify(db));
-  if (!CLOUD.includes("YOUR-PROJECT-ID")) {
-    try {
-      if (push) {
-        isPushing = true;
-        let res = await fetch(CLOUD, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(db)
-        });
-        isPushing = false;
-        if (!res.ok) toast("⚠️ Firebase Sync Error!", true);
-      } else {
-        await fetchCloud();
-        await loadPayCloud();
-      }
-    } catch (e) {
+  try {
+    if (push) {
+      isPushing = true;
+      let res = await fetch(CLOUD, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(db)
+      });
       isPushing = false;
+      if (!res.ok) toast("Firebase Sync Error! Check Rules.", true);
+    } else {
+      await fetchCloud();
+      await loadPayCloud();
     }
+  } catch (e) {
+    isPushing = false;
   }
   if (me && db.u[me]) renderU();
   else if (!document.getElementById('adm').classList.contains('hide')) renderA();
@@ -505,7 +499,7 @@ async function enterApp() {
   if (authMode === "reg") {
     var existingUsers = Object.keys(db.u).map(function(k) { return k.toLowerCase(); });
     if (existingUsers.includes(u)) {
-      return toast("⚠️ Username already exists! Choose another name.", true);
+      return toast("Username already exists! Choose another name.", true);
     }
     if (!isStrongPass(p)) {
       return toast("Password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
@@ -513,7 +507,7 @@ async function enterApp() {
     var validRef = (ref && ref !== u && ref !== "_init" && db.u[ref]) ? ref : "";
     db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: [], upi: "" };
     await sync(1);
-    toast("✅ Account created successfully!");
+    toast("Account created successfully!");
   } else {
     if (!db.u[u]) return toast("Account not found! Click CREATE ACCOUNT.", true);
     if (db.u[u].pass !== p) return toast("Incorrect Password!", true);
@@ -536,7 +530,7 @@ function copyRef() {
 }
 
 function shareWaRef() {
-  var msg = "🏏 Join Batflow Cricket Exchange! Use my Referral Code: *" + me.toUpperCase() + "* while creating your account! 🔥";
+  var msg = "Join Batflow Cricket Exchange! Use my Referral Code: *" + me.toUpperCase() + "* while creating your account!";
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
 
@@ -547,7 +541,7 @@ function changeUserPass() {
   db.u[me].pass = newP;
   uOldPass.value = uNewPass.value = "";
   sync(1);
-  toast("✅ Password Updated!");
+  toast("Password Updated!");
 }
 
 function changeAdminPass() {
@@ -556,7 +550,7 @@ function changeAdminPass() {
   db.adminPass = newP;
   aNewPass.value = "";
   sync(1);
-  toast("✅ Admin Password Updated!");
+  toast("Admin Password Updated!");
 }
 
 function toggleTV() {
@@ -565,7 +559,7 @@ function toggleTV() {
   if (!box.classList.contains('hide')) {
     document.getElementById('tvFrame').innerHTML = tvUrl
       ? '<iframe src="' + esc(tvUrl) + '" style="width:100%;height:200px;border:none;border-radius:6px" allowfullscreen></iframe>'
-      : '📡 LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
+      : 'LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
   }
 }
 function autoSettleSportmonks(fixtures) {
@@ -578,7 +572,10 @@ function autoSettleSportmonks(fixtures) {
 
       db.b.forEach(function(b) {
         if (b.st === "UNSETTLED" && String(b.mid) === String(f.id) && (b.sel.includes("Back") || b.sel.includes("Lay"))) {
-          var team = b.sel.replace(/ (Back|Lay)$/, "").split("[")[0].trim().toLowerCase();
+          var cleanSel = b.sel.replace(/ (Back|Lay)$/, "");
+          var bracketIdx = cleanSel.indexOf("[");
+          if (bracketIdx !== -1) cleanSel = cleanSel.substring(0, bracketIdx);
+          var team = cleanSel.trim().toLowerCase();
           var isBack = b.sel.endsWith("Back");
           var teamWon = false;
 
@@ -621,7 +618,7 @@ function checkAutoHedge(sessions) {
           s: b.s, w: Math.round(b.s * oppOdd), st: "UNSETTLED"
         });
         triggered = true;
-        toast("⚡ Auto-Hedge Triggered: " + b.hedge.oppSide + " @ " + curVal);
+        toast("Auto-Hedge Triggered: " + b.hedge.oppSide + " @ " + curVal);
       }
     }
   });
@@ -699,8 +696,10 @@ function openMatchByIdx(idx) {
         }
 
         if (d.runs && d.runs.length) {
-          var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; }) || d.runs[0];
-          var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; }) || d.runs[1];
+          var firstRun = d.runs.at(0);
+          var secondRun = d.runs.at(1);
+          var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; }) || firstRun;
+          var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; }) || secondRun;
           if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
           if (r2 && r2 !== r1) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
         }
@@ -726,7 +725,7 @@ function openMatchByIdx(idx) {
         }
 
         if (d.bowling && d.bowling.length) {
-          var bw = d.bowling[d.bowling.length - 1];
+          var bw = d.bowling.at(-1);
           var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
           document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.wickets || 0) + "</td></tr>";
         }
@@ -741,7 +740,6 @@ function openMatchByIdx(idx) {
   scoreTimer = setInterval(refScore, 15000);
   go('matchView');
 }
-
 function setFilter(f, btn) {
   matchFilter = f;
   document.querySelectorAll('.ftab').forEach(function(b) { b.classList.remove('act'); });
@@ -757,7 +755,88 @@ function renderMatchCards() {
   document.getElementById('liveBox').innerHTML = list.map(function(m) {
     var realIdx = matchCache.indexOf(m);
     return "<div class='card' onclick='openMatchByIdx(" + realIdx + ")' style='cursor:pointer'>" +
-      "<div style='display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:4px'><span>" + esc(m.sr || 'CRICKET') + "</span><span class='" + (m.ms === "live" ? "b-live" : "b-up") + "'>" + (m.ms === "live" ? "● LIVE" : "UPCOMING") + "</span></div>" +
+      "<div style='display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:4px'><span>" + esc(m.sr || 'CRICKET') + "</span><span class='" + (m.ms === "live" ? "b-live" : "b-up") + "'>" + (m.ms === "live" ? "LIVE" : "UPCOMING") + "</span></div>" +
+      "<div style='font-weight:bold;font-size:14px'>" + esc(m.t1) + " <span style='color:#4ade80'>" + (m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat" ? "(" + esc(m.s1) + ")" : "") + "</span> V " + esc(m.t2) + " <span style='color:#38bdf8'>" + (m.s2 && m.s2 !== "Upcoming" && m.s2 !== "Yet to bat" ? "(" + esc(m.s2) + ")" : "") + "</span></div>" +
+      "<small style='color:#f87171'>" + esc(m.st) + "</small></div>";
+  }).join('') || "<div class='card'>No matches in this category</div>";
+}
+
+function formatSMFixture(f, isLive) {
+  var t1 = f.localteam ? f.localteam.name : "Team 1";
+  var t2 = f.visitorteam ? f.visitorteam.name : "Team 2";
+  var s1 = isLive ? "Yet to bat" : "Upcoming";
+  var s2 = isLive ? "Yet to bat" : "Upcoming";
+
+  if (f.runs && f.runs.length) {
+    var r1 = f.runs.find(function(x) { return x.team_id === f.localteam_id; });
+    var r2 = f.runs.find(function(x) { return x.team_id === f.visitorteam_id; });
+    if (r1) s1 = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
+    if (r2) s2 = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
+  }
+
+  var dt = f.starting_at ? new Date(f.starting_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : "Scheduled";
+  return {
+    id: f.id,
+    t1: t1,
+    t2: t2,
+    s1: s1,
+    s2: s2,
+    st: f.note || (isLive ? (f.status || "Live In-Play") : ("Starts " + dt)),
+    tv: "",
+    ms: isLive ? "live" : "fixture",
+    sr: (f.league ? f.league.name : "Cricket") + (f.round ? " - " + f.round : "")
+  };
+}
+
+function loadMatches() {
+  var custom = (db.m || []).map(function(m) {
+    return { id: "", t1: m.t1, t2: m.t2, s1: "Live", s2: "In-Play", st: "Admin Live Match", tv: m.tv || "", ms: "live", sr: "BATFLOW SPECIAL" };
+  });
+  matchCache = custom.slice();
+  renderMatchCards();
+
+  var today = new Date().toISOString().split('T').at(0);
+  var next4 = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T').at(0);
+
+  var pLive = fetch(SM_BASE + "/livescores?api_token=" + SM_TOKEN + "&include=localteam,visitorteam,runs,league")
+    .then(function(r) { return r.json(); })
+    .catch(function() { return { data: [] }; });
+
+  var pFix = fetch(SM_BASE + "/fixtures?api_token=" + SM_TOKEN + "&filter[starts_between]=" + today + "," + next4 + "&include=localteam,visitorteam,runs,league")
+    .then(function(r) { return r.json(); })
+    .catch(function() { return { data: [] }; });
+
+  Promise.all([pLive, pFix]).then(function(results) {
+    var r0 = results.at(0);
+    var r1 = results.at(1);
+    var liveArr = (r0 && r0.data) ? r0.data : [];
+    var fixArr = (r1 && r1.data) ? r1.data : [];
+
+    autoSettleSportmonks(liveArr.concat(fixArr));
+
+    var seenIds = {};
+    var combined = [];
+
+    liveArr.forEach(function(f) {
+      if (f.status !== "Finished" && !seenIds[f.id]) {
+        seenIds[f.id] = true;
+        combined.push(formatSMFixture(f, true));
+      }
+    });
+
+    fixArr.forEach(function(f) {
+      if (f.status !== "Finished" && !seenIds[f.id]) {
+        seenIds[f.id] = true;
+        var isLiveNow = !!f.live;
+        combined.push(formatSMFixture(f, isLiveNow));
+      }
+    });
+
+    matchCache = custom.concat(combined.slice(0, 35));
+    renderMatchCards();
+  });
+}
+
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
   document.getElementById('slipSel').innerText = sel;
@@ -801,11 +880,11 @@ function confirmBet() {
     var m = slipData.sel.match(/^(.*) (YES|NO) \((\d+)\)$/);
     var gap = Number(document.getElementById('hedgeGap').value || 6);
     if (m) {
-      var baseRun = Number(m[3]);
+      var baseRun = Number(m.at(3));
       hedgeCfg = {
-        market: m[1],
-        oppSide: m[2] === "YES" ? "NO" : "YES",
-        targetRun: m[2] === "YES" ? (baseRun + gap) : (baseRun - gap),
+        market: m.at(1),
+        oppSide: m.at(2) === "YES" ? "NO" : "YES",
+        targetRun: m.at(2) === "YES" ? (baseRun + gap) : (baseRun - gap),
         done: false
       };
     }
@@ -820,7 +899,7 @@ function confirmBet() {
   closeSlip();
   renderU();
   sync(1);
-  toast(hedgeCfg ? "✅ Bet + Auto-Hedge Active!" : "✅ Bet Placed!");
+  toast(hedgeCfg ? "Bet + Auto-Hedge Active!" : "Bet Placed!");
 }
 
 function cancelHedge(betId) {
@@ -832,7 +911,6 @@ function cancelHedge(betId) {
     toast("Auto-Hedge Cancelled!");
   }
 }
-
 function saveUserBank() {
   var u = db.u[me];
   if (!u.banks) u.banks = [];
@@ -843,7 +921,7 @@ function saveUserBank() {
   bHolder.value = bName.value = bAcc.value = bIfsc.value = "";
   renderU();
   sync(1);
-  toast("✅ Bank Account Saved!");
+  toast("Bank Account Saved!");
 }
 
 function saveUserUpi() {
@@ -855,7 +933,7 @@ function saveUserUpi() {
   uUpiId.value = "";
   renderU();
   sync(1);
-  toast("✅ UPI ID Saved!");
+  toast("UPI ID Saved!");
 }
 
 function renderU() {
@@ -864,7 +942,7 @@ function renderU() {
   if (!u.banks) u.banks = [];
 
   var newsEl = document.querySelector('.news');
-  if (newsEl && db.news) newsEl.innerText = "🎙️ " + db.news;
+  if (newsEl && db.news) newsEl.innerText = db.news;
 
   uBal.innerText = u.bal;
   myRefCode.innerText = me.toUpperCase();
@@ -874,10 +952,10 @@ function renderU() {
   var p = db.pay || { upi: "", bank: "" };
   var hasPayment = p.upi || p.bank;
   if (!hasPayment) {
-    userPayInfo.innerHTML = '<div style="color:#f87171;font-weight:bold;padding:10px;text-align:center">⚠️ Bank & UPI details are currently being updated by Admin.<br><small style="color:#94a3b8">Please check back shortly or contact WhatsApp Support.</small></div>';
+    userPayInfo.innerHTML = '<div style="color:#f87171;font-weight:bold;padding:10px;text-align:center">Bank & UPI details are currently being updated by Admin.<br><small style="color:#94a3b8">Please check back shortly or contact WhatsApp Support.</small></div>';
   } else {
     userPayInfo.innerHTML =
-      '<div style="font-size:11px;color:#facc15;font-weight:800;margin-bottom:8px;text-transform:uppercase">💳 Official Deposit Account Details</div>' +
+      '<div style="font-size:11px;color:#facc15;font-weight:800;margin-bottom:8px;text-transform:uppercase">Official Deposit Account Details</div>' +
       (p.upi ? '<div style="background:#1e293b;padding:8px 10px;border-radius:6px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><small style="color:#94a3b8;display:block;font-size:10px">UPI ID</small><b style="color:#4ade80;font-size:13px">' + esc(p.upi) + '</b></div><button data-upi="' + esc(p.upi) + '" onclick="navigator.clipboard.writeText(this.dataset.upi);toast(\'UPI ID Copied!\')" style="background:#facc15;color:#000;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:11px">Copy UPI</button></div>' : '') +
       (p.bank ? '<div style="background:#1e293b;padding:8px 10px;border-radius:6px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center"><div><small style="color:#94a3b8;display:block;font-size:10px">BANK ACCOUNT DETAILS</small><b style="color:#38bdf8;font-size:12px">' + esc(p.bank) + '</b></div><button data-bank="' + esc(p.bank) + '" onclick="navigator.clipboard.writeText(this.dataset.bank);toast(\'Bank Details Copied!\')" style="background:#38bdf8;color:#000;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:11px">Copy</button></div>' : '');
   }
@@ -891,12 +969,12 @@ function renderU() {
   u.banks.forEach(function(b, i) {
     var l = "Bank " + (i + 1) + ": " + b.b + " | A/C:" + b.a + " | IFSC:" + b.i + " (" + b.h + ")";
     opts += '<option value="' + esc(l) + '">' + esc(l) + '</option>';
-    sh += '<div style="padding:4px 0;border-bottom:1px solid #334155">🏦 ' + esc(l) + '</div>';
+    sh += '<div style="padding:4px 0;border-bottom:1px solid #334155">Bank: ' + esc(l) + '</div>';
   });
   if (u.upi) {
     var ul = "UPI: " + u.upi;
     opts += '<option value="' + esc(ul) + '">' + esc(ul) + '</option>';
-    sh += '<div style="padding:4px 0">📲 ' + esc(ul) + '</div>';
+    sh += '<div style="padding:4px 0">UPI: ' + esc(ul) + '</div>';
   }
   selPayMethod.innerHTML = opts;
   savedAccList.innerHTML = sh || "<small style='color:#f87171'>No account added yet. Add below first.</small>";
@@ -907,7 +985,7 @@ function renderU() {
   bList.innerHTML = db.b.filter(function(x) { return x.u === me; }).map(function(x) {
     if (x.st === "UNSETTLED") exp += x.s;
     var hTag = (x.st === "UNSETTLED" && x.hedge && !x.hedge.done)
-      ? "<div style='font-size:10px;color:#fde047;margin-top:2px'>⚡ Auto-Hedge: " + x.hedge.oppSide + " @ " + x.hedge.targetRun + " <button onclick='cancelHedge(" + x.id + ")' style='background:#dc2626;color:#fff;border:none;padding:2px 6px;border-radius:3px;font-size:9px'>Cancel</button></div>"
+      ? "<div style='font-size:10px;color:#fde047;margin-top:2px'>Auto-Hedge: " + x.hedge.oppSide + " @ " + x.hedge.targetRun + " <button onclick='cancelHedge(" + x.id + ")' style='background:#dc2626;color:#fff;border:none;padding:2px 6px;border-radius:3px;font-size:9px'>Cancel</button></div>"
       : "";
     return "<div style='padding:5px 0;border-bottom:1px solid #334155'>" + esc(x.sel) + " | Stake:₹" + x.s + " -> Win:₹" + x.w + " - <b style='color:#facc15'>" + x.st + "</b>" + hTag + "</div>";
   }).join('');
@@ -921,14 +999,14 @@ async function subDep() {
 
   await fetchCloud();
   if (db.d.some(function(x) { return String(x.utr).trim() === utr; })) {
-    return toast("⚠️ UTR number already existed", true);
+    return toast("UTR number already existed", true);
   }
 
   db.d.push({ id: Date.now(), u: me, utr: utr, a: amt, st: "PENDING" });
   dUtr.value = dAmt.value = "";
   renderU();
   await sync(1);
-  toast("✅ Request submitted successfully");
+  toast("Request submitted successfully");
 }
 
 function subWith() {
@@ -939,33 +1017,31 @@ function subWith() {
   wAmt.value = "";
   renderU();
   sync(1);
-  toast("✅ Withdrawal Request Submitted!");
+  toast("Withdrawal Request Submitted!");
 }
+
 async function savePayInfo() {
   db.pay = {
     upi: pUpi.value.trim(),
     bank: pBank.value.trim()
   };
   renderA();
-  if (!PAY_CLOUD.includes("YOUR-PROJECT-ID")) {
-    await fetch(PAY_CLOUD, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(db.pay)
-    });
-  }
+  await fetch(PAY_CLOUD, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(db.pay)
+  });
   await sync(1);
-  toast("✅ Bank & UPI Details Saved!");
+  toast("Bank & UPI Details Saved!");
 }
 
 function saveNews() {
   var txt = document.getElementById('aNewsInp').value.trim();
-  db.news = txt || "News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • SPORTMONKS LIVE FEED ACTIVE!";
+  db.news = txt || "News | REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • SPORTMONKS LIVE FEED ACTIVE!";
   renderA();
   sync(1);
-  toast("✅ News Banner Updated!");
+  toast("News Banner Updated!");
 }
-
 function addMatch() {
   if (mT1.value.trim() && mT2.value.trim()) {
     if (!db.m) db.m = [];
@@ -973,7 +1049,7 @@ function addMatch() {
     mT1.value = mT2.value = mTv.value = "";
     renderA();
     sync(1);
-    toast("✅ Match Published!");
+    toast("Match Published!");
   } else {
     toast("Enter both Team names!", true);
   }
@@ -984,7 +1060,7 @@ function delMatch(idx) {
   db.m.splice(idx, 1);
   renderA();
   sync(1);
-  toast("🗑️ Match Deleted!");
+  toast("Match Deleted!");
 }
 
 function adjBal(u, sign) {
@@ -994,7 +1070,7 @@ function adjBal(u, sign) {
   db.u[u].bal += (sign * amt);
   renderA();
   sync(1);
-  toast((sign > 0 ? "✅ Added ₹" : "⚠️ Deducted ₹") + amt + " for " + u.toUpperCase());
+  toast((sign > 0 ? "Added ₹" : "Deducted ₹") + amt + " for " + u.toUpperCase());
 }
 
 function resetUserPass(u) {
@@ -1004,7 +1080,7 @@ function resetUserPass(u) {
   db.u[u].pass = np.trim();
   renderA();
   sync(1);
-  toast("✅ Password updated for " + u.toUpperCase());
+  toast("Password updated for " + u.toUpperCase());
 }
 
 function renderA() {
@@ -1031,7 +1107,7 @@ function renderA() {
   }
 
   document.getElementById('aMatches').innerHTML = (db.m || []).map(function(m, idx) {
-    return "<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0f172a;border:1px solid #334155;border-radius:6px;margin-top:5px'><span>🏏 <b>" + esc(m.t1) + "</b> vs <b>" + esc(m.t2) + "</b></span><button onclick='delMatch(" + idx + ")' style='background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold'>🗑️ Delete</button></div>";
+    return "<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0f172a;border:1px solid #334155;border-radius:6px;margin-top:5px'><span><b>" + esc(m.t1) + "</b> vs <b>" + esc(m.t2) + "</b></span><button onclick='delMatch(" + idx + ")' style='background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold'>Delete</button></div>";
   }).join('') || "<small style='color:#94a3b8'>No custom matches posted</small>";
 
   aD.innerHTML = db.d.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
@@ -1039,7 +1115,7 @@ function renderA() {
   }).join('') || "<div class='card'>No Pending Deposits</div>";
 
   aW.innerHTML = db.w.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
-    return "<div class='card'><b>👤 " + esc(x.u.toUpperCase()) + "</b> | <b style='color:#f87171'>₹" + x.a + "</b><div style='background:#0f172a;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> " + esc(x.upi) + "</div><button data-pay='" + esc(x.upi) + "' onclick='navigator.clipboard.writeText(this.dataset.pay);toast(\"Copied!\")' style='background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick='markPaid(" + x.id + ")' class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button> <button onclick='rejW(" + x.id + ")' class='r' style='border:none;color:#fff;padding:4px 8px;border-radius:4px'>Reject</button></div>";
+    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | <b style='color:#f87171'>₹" + x.a + "</b><div style='background:#0f172a;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> " + esc(x.upi) + "</div><button data-pay='" + esc(x.upi) + "' onclick='navigator.clipboard.writeText(this.dataset.pay);toast(\"Copied!\")' style='background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick='markPaid(" + x.id + ")' class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button> <button onclick='rejW(" + x.id + ")' class='r' style='border:none;color:#fff;padding:4px 8px;border-radius:4px'>Reject</button></div>";
   }).join('') || "<div class='card'>No Pending Withdraws</div>";
 
   aB.innerHTML = db.b.filter(function(x) { return x.st === "UNSETTLED"; }).map(function(x) {
@@ -1051,7 +1127,7 @@ function renderA() {
     var td = db.d.filter(function(x) { return x.u === u && x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
     var tw = db.w.filter(function(x) { return x.u === u && x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
     var si = (o.banks || []).map(function(b, i) { return "Bank " + (i + 1) + ": " + b.b + " (" + b.a + " / " + b.i + ")"; }).join(' | ') + (o.upi ? " | UPI: " + o.upi : "");
-    return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>👤 ' + esc(u.toUpperCase()) + '</b><div><button onclick="adjBal(\'' + esc(u) + '\',1)" style="background:#16a34a;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:bold">+₹</button> <button onclick="adjBal(\'' + esc(u) + '\',-1)" style="background:#dc2626;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:bold">-₹</button> <button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:bold">🔑 Pass</button></div></div><div style="font-size:11px;color:#cbd5e1;margin:3px 0">Pass: <b style="color:#facc15">' + esc(o.pass) + '</b> | Bal: <b style="color:#4ade80">₹' + o.bal + '</b></div><small>Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#38bdf8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
+    return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>' + esc(u.toUpperCase()) + '</b><div><button onclick="adjBal(\'' + esc(u) + '\',1)" style="background:#16a34a;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:bold">+₹</button> <button onclick="adjBal(\'' + esc(u) + '\',-1)" style="background:#dc2626;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:bold">-₹</button> <button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:bold">Pass</button></div></div><div style="font-size:11px;color:#cbd5e1;margin:3px 0">Pass: <b style="color:#facc15">' + esc(o.pass) + '</b> | Bal: <b style="color:#4ade80">₹' + o.bal + '</b></div><small>Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#38bdf8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
   }).join('') || "<div class='card'>No users yet</div>";
 }
 
@@ -1061,7 +1137,7 @@ function markPaid(id) {
   w.st = "PAID";
   renderA();
   sync(1);
-  toast("✅ Marked as Paid!");
+  toast("Marked as Paid!");
 }
 
 function rejW(id) {
@@ -1072,7 +1148,7 @@ function rejW(id) {
   if (db.u[w.u]) db.u[w.u].bal += w.a;
   renderA();
   sync(1);
-  toast("↩️ Withdrawal Rejected & Refunded!");
+  toast("Withdrawal Rejected & Refunded!");
 }
 
 function rejD(id) {
@@ -1105,7 +1181,7 @@ function appD(id) {
   }
   renderA();
   sync(1);
-  toast("✅ Deposit Approved!");
+  toast("Deposit Approved!");
 }
 
 function setB(id, r) {
