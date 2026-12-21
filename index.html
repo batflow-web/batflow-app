@@ -89,7 +89,7 @@
     <button class="tbtn g" onclick="go('dep')">💰 DEPOSIT</button>
     <button class="tbtn r" onclick="go('with')">📈 WITHDRAWAL</button>
   </div>
-  <div class="news">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • AUTO CLOUD SYNC LIVE!</div>
+  <div class="news">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • SPORTMONKS LIVE FEED ACTIVE!</div>
 
   <div id="home">
     <div class="sec-hdr"><span>🏏 LIVE & UPCOMING (NEXT 4 DAYS)</span><span onclick="sync(0);loadMatches()" style="cursor:pointer;background:rgba(0,0,0,0.25);padding:3px 8px;border-radius:4px">↻ Refresh</span></div>
@@ -100,6 +100,7 @@
     </div>
     <div id="liveBox"></div>
   </div>
+
   <div id="matchView" class="hide">
     <div class="back-bar">
       <button class="back-btn" onclick="goBack()">← Back</button>
@@ -122,7 +123,6 @@
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
     <div class="sec-hdr" style="background:#0f172a"><span>Fancy Bet & Sessions</span><span style="color:#facc15">No / Yes</span></div><div id="fancyBox"></div>
   </div>
-
   <div id="slipOverlay" class="hide" onclick="if(event.target===this)closeSlip()">
     <div id="betSlip">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -157,6 +157,7 @@
       <button class="tbtn g" style="width:100%;font-size:14px" onclick="confirmBet()">CONFIRM BET</button>
     </div>
   </div>
+
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
     <div class="card" style="border:2px solid #eab308;background:#1e293b">
@@ -184,9 +185,9 @@
   </div>
 
   <div id="dep" class="hide">
-    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="loadPayCloud();sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh QR</button></div>
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="loadPayCloud();sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh</button></div>
     <div class="card">
-      <div id="userPayInfo" style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #334155;text-align:center;margin-bottom:12px"></div>
+      <div id="userPayInfo" style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #334155;text-align:left;margin-bottom:12px"></div>
       <input id="dUtr" maxlength="12" placeholder="Enter 12-Digit UTR Number *">
       <input id="dAmt" type="number" min="300" placeholder="Amount Paid (Min 300) *">
       <button class="tbtn g" style="width:100%" onclick="subDep()">SUBMIT DEPOSIT REQUEST</button>
@@ -221,7 +222,8 @@
     <div class="card"><div id="bList" style="font-size:12px"></div></div>
   </div>
 
-  <a href="https://wa.me" target="_blank" style="position:fixed;right:14px;bottom:68px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95">💬 Support</a>
+  <a href="https://wa.me/917042902778?text=Hello%20Admin,%20I%20need%20help%20with%20Batflow" target="_blank" style="position:fixed;right:14px;bottom:68px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95">💬 Support</a>
+
   <div class="nav">
     <div onclick="go('home')">🏆<br>Sports</div>
     <div onclick="go('dep')">➕<br>Deposit</div>
@@ -251,12 +253,10 @@
     <button class="tbtn b" style="width:100%" onclick="changeAdminPass()">UPDATE ADMIN PASSWORD</button>
   </div>
   <div class="card">
-    <b>💳 Upload QR Code & Payment Details</b>
-    <input type="file" id="qrFile" accept="image/*" onchange="uploadQrFile(this)">
-    <div id="qrPreview" style="text-align:center;margin:8px 0"></div>
-    <input id="pUpi" placeholder="Enter Admin UPI ID">
-    <input id="pBank" placeholder="Bank Details (Name, A/C No, IFSC)">
-    <button class="tbtn g" style="width:100%" onclick="savePayInfo()">SAVE PAYMENT & QR</button>
+    <b>💳 Update Bank & UPI Payment Details</b>
+    <input id="pUpi" placeholder="Enter Admin UPI ID (e.g. name@ybl)">
+    <input id="pBank" placeholder="Bank Details (Name, Bank, A/C No, IFSC)">
+    <button class="tbtn g" style="width:100%" onclick="savePayInfo()">SAVE PAYMENT DETAILS</button>
   </div>
   <div class="card">
     <b>➕ Add Custom Live Match & TV Link</b>
@@ -270,25 +270,27 @@
   <h4 style="margin:12px 10px 4px;color:#facc15">👥 All Users (Balance, Passwords & Reset)</h4><div id="aUsers"></div>
 </div>
 <script>
-const CLOUD = "https://firebaseio.com";
-const PAY_CLOUD = "https://firebaseio.com";
-const CRIC_KEY = "9f48ccfa-4c3d-4a03-9657-42219094f0c6";
-const RAPID_KEY = "YOUR_RAPIDAPI_KEY_HERE";
-const RAPID_HOST = "https://rapidapi.com";
+// ⚠️ Replace YOUR-PROJECT-ID with your actual Firebase Realtime Database URL
+const CLOUD = "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com/batflow_db.json";
+const PAY_CLOUD = "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com/batflow_pay.json";
+
+// ✅ Sportmonks Cricket API v2.0 Token
+const SM_TOKEN = "9x6b5ufZHJM1Thvofa16LshwWL40Zp7fIzlck0LWW8HugFkS8PSC8RRzwqPI";
+const SM_BASE = "https://cricket.sportmonks.com/api/v2.0";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || {
   u: { _init: true }, d: [], w: [], b: [], m: [],
   adminPass: "Admin@1234",
-  pay: { upi: "", bank: "", qr: "" },
+  pay: { upi: "", bank: "" },
   news: ""
 };
 if (!db.u) db.u = { _init: true };
 if (!db.adminPass) db.adminPass = "Admin@1234";
-if (!db.pay) db.pay = { upi: "", bank: "", qr: "" };
+if (!db.pay) db.pay = { upi: "", bank: "" };
 
 var me = "", authMode = "login", matchFilter = "all";
 var rateTimer = null, scoreTimer = null, cloudTimer = null;
-var tvUrl = "", matchId = "", tempQr = "", deferredPrompt = null;
+var tvUrl = "", matchId = "", deferredPrompt = null;
 var curSec = "home", isPushing = false, matchCache = [], slipData = null;
 
 function toast(msg, isErr) {
@@ -364,7 +366,9 @@ function go(s) {
   if (s !== curSec) history.pushState({ sec: s }, "", "#" + s);
   showSec(s);
 }
+
 async function loadPayCloud() {
+  if (PAY_CLOUD.includes("YOUR-PROJECT-ID")) return;
   try {
     let r = await fetch(PAY_CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -380,7 +384,7 @@ async function loadPayCloud() {
 }
 
 async function fetchCloud() {
-  if (isPushing) return false;
+  if (isPushing || CLOUD.includes("YOUR-PROJECT-ID")) return false;
   try {
     let r = await fetch(CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -390,7 +394,7 @@ async function fetchCloud() {
         db = j;
         if (!db.u) db.u = { _init: true };
         if (!db.adminPass) db.adminPass = "Admin@1234";
-        if (!db.pay) db.pay = savedPay || { upi: "", bank: "", qr: "" };
+        if (!db.pay) db.pay = savedPay || { upi: "", bank: "" };
         if (!db.d) db.d = [];
         if (!db.w) db.w = [];
         if (!db.b) db.b = [];
@@ -406,22 +410,24 @@ async function fetchCloud() {
 async function sync(push) {
   if (!db.u) db.u = { _init: true };
   localStorage.setItem('bf_db', JSON.stringify(db));
-  try {
-    if (push) {
-      isPushing = true;
-      let res = await fetch(CLOUD, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(db)
-      });
+  if (!CLOUD.includes("YOUR-PROJECT-ID")) {
+    try {
+      if (push) {
+        isPushing = true;
+        let res = await fetch(CLOUD, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(db)
+        });
+        isPushing = false;
+        if (!res.ok) toast("⚠️ Firebase Sync Error!", true);
+      } else {
+        await fetchCloud();
+        await loadPayCloud();
+      }
+    } catch (e) {
       isPushing = false;
-      if (!res.ok) toast("⚠️ Firebase Sync Error!", true);
-    } else {
-      await fetchCloud();
-      await loadPayCloud();
     }
-  } catch (e) {
-    isPushing = false;
   }
   if (me && db.u[me]) renderU();
   else if (!document.getElementById('adm').classList.contains('hide')) renderA();
@@ -473,7 +479,7 @@ async function enterApp() {
 
   var btn = document.getElementById('loginBtn');
   var oldTxt = btn.innerText;
-  btn.innerText = "CHECKING CLOUD...";
+  btn.innerText = "CHECKING...";
   btn.disabled = true;
   await fetchCloud();
   await loadPayCloud();
@@ -523,6 +529,7 @@ async function enterApp() {
   loadMatches();
   startCloudLoop();
 }
+
 function copyRef() {
   navigator.clipboard.writeText(me.toUpperCase());
   toast("Referral Code Copied: " + me.toUpperCase());
@@ -530,7 +537,7 @@ function copyRef() {
 
 function shareWaRef() {
   var msg = "🏏 Join Batflow Cricket Exchange! Use my Referral Code: *" + me.toUpperCase() + "* while creating your account! 🔥";
-  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
 
 function changeUserPass() {
@@ -561,17 +568,27 @@ function toggleTV() {
       : '📡 LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
   }
 }
-
-function autoSettleAPI(matches) {
+function autoSettleSportmonks(fixtures) {
   var settledAny = false;
-  matches.forEach(function(m) {
-    if (m.ms === "result" && m.status) {
-      var stLow = m.status.toLowerCase();
+  fixtures.forEach(function(f) {
+    if (f.status === "Finished") {
+      var ltName = (f.localteam && f.localteam.name ? f.localteam.name : "").toLowerCase();
+      var vtName = (f.visitorteam && f.visitorteam.name ? f.visitorteam.name : "").toLowerCase();
+      var noteLow = (f.note || "").toLowerCase();
+
       db.b.forEach(function(b) {
-        if (b.st === "UNSETTLED" && b.mid === m.id && (b.sel.includes("Back") || b.sel.includes("Lay"))) {
+        if (b.st === "UNSETTLED" && String(b.mid) === String(f.id) && (b.sel.includes("Back") || b.sel.includes("Lay"))) {
           var team = b.sel.replace(/ (Back|Lay)$/, "").split("[")[0].trim().toLowerCase();
           var isBack = b.sel.endsWith("Back");
-          var teamWon = stLow.includes(team) && stLow.includes("won");
+          var teamWon = false;
+
+          if (f.winner_team_id) {
+            if (f.localteam && f.winner_team_id === f.localteam.id && ltName.includes(team)) teamWon = true;
+            if (f.visitorteam && f.winner_team_id === f.visitorteam.id && vtName.includes(team)) teamWon = true;
+          } else if (noteLow.includes(team) && noteLow.includes("won")) {
+            teamWon = true;
+          }
+
           var won = isBack ? teamWon : !teamWon;
           b.st = won ? "WON" : "LOST";
           if (won && db.u[b.u]) db.u[b.u].bal += b.w;
@@ -586,7 +603,7 @@ function autoSettleAPI(matches) {
 function checkAutoHedge(sessions) {
   var triggered = false;
   db.b.forEach(function(b) {
-    if (b.st === "UNSETTLED" && b.u === me && b.mid === matchId && b.hedge && !b.hedge.done) {
+    if (b.st === "UNSETTLED" && b.u === me && String(b.mid) === String(matchId) && b.hedge && !b.hedge.done) {
       var liveS = sessions.find(function(s) { return s.name === b.hedge.market; });
       if (!liveS) return;
       var curVal = b.hedge.oppSide === "NO" ? Number(liveS.no) : Number(liveS.yes);
@@ -610,6 +627,7 @@ function checkAutoHedge(sessions) {
   });
   if (triggered) { renderU(); sync(1); }
 }
+
 function openMatchByIdx(idx) {
   var m = matchCache[idx];
   if (!m) return;
@@ -622,13 +640,14 @@ function openMatchByIdx(idx) {
   document.getElementById('mvS1').innerText = m.s1;
   document.getElementById('mvS2').innerText = m.s2;
   document.getElementById('mvSt').innerText = m.st;
-  document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live scorecard...</td></tr>';
-  document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for live bowler data...</td></tr>';
+  document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Loading live scorecard...</td></tr>';
+  document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Loading live bowler data...</td></tr>';
 
   var t1Safe = esc(m.t1), t2Safe = esc(m.t2), prevO1 = "";
+  var liveBalls = ["1", "4", "0", "6", "2", "1"];
 
   function renderMarkets(o1, o2, sessions, ballsArr) {
-    document.getElementById('recentBalls').innerHTML = (ballsArr || ["1", "4", "0", "6", "2", "1"]).slice(-6).map(function(v) {
+    document.getElementById('recentBalls').innerHTML = (ballsArr || liveBalls).slice(-6).map(function(v) {
       var s = String(v).toUpperCase();
       return '<span class="ball ' + (s.includes('4') ? 'b4' : s.includes('6') ? 'b6' : s.includes('W') ? 'bw' : '') + '">' + esc(s) + '</span>';
     }).join('');
@@ -649,7 +668,7 @@ function openMatchByIdx(idx) {
     checkAutoHedge(sessions);
   }
 
-  let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52, bp = ["1", "4", "0", "6", "2", "1", "W", "0", "4", "1"];
+  let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52;
 
   function refFastLine() {
     let d = Math.random() > 0.5 ? 0.02 : -0.02;
@@ -657,40 +676,59 @@ function openMatchByIdx(idx) {
     o2 = Math.max(1.10, Number((o2 - d).toFixed(2)));
     if (Math.random() > 0.6) ses1 += (Math.random() > 0.5 ? 1 : -1);
     if (Math.random() > 0.6) ses2 += (Math.random() > 0.5 ? 1 : -1);
-    var demoBalls = [0, 1, 2, 3, 4, 5].map(function() { return bp[Math.floor(Math.random() * bp.length)]; });
     renderMarkets(o1.toFixed(2), o2.toFixed(2), [
       { name: "20 Over Runs " + m.t1, no: ses1, yes: ses1 + 2 },
       { name: "Fall of Next Wkt", no: 93, yes: 94 },
       { name: "6 Over Powerplay", no: ses2, yes: ses2 + 1 }
-    ], demoBalls);
+    ], liveBalls);
   }
 
   function refScore() {
     if (!matchId) return;
-    fetch("https://cricapi.com" + CRIC_KEY + "&id=" + matchId)
+    fetch(SM_BASE + "/fixtures/" + matchId + "?api_token=" + SM_TOKEN + "&include=runs,batting,bowling,lineup,balls")
       .then(function(r) { return r.json(); })
       .then(function(res) {
-        if (res.data) {
-          if (res.data.score && res.data.score.length) {
-            if (res.data.score[0]) document.getElementById('mvS1').innerText = res.data.score[0].r + "/" + res.data.score[0].w + " (" + res.data.score[0].o + ")";
-            if (res.data.score[1]) document.getElementById('mvS2').innerText = res.data.score[1].r + "/" + res.data.score[1].w + " (" + res.data.score[1].o + ")";
-          }
-          if (res.data.status) document.getElementById('mvSt').innerText = res.data.status;
-          if (res.data.scorecard && res.data.scorecard.length) {
-            var inn = res.data.scorecard[res.data.scorecard.length - 1];
-            if (inn.batting) {
-              var notOut = inn.batting.filter(function(b) { return !b.dismissal || b.dismissal === "not out"; }).slice(0, 2);
-              if (notOut.length) {
-                document.getElementById('battersBody').innerHTML = notOut.map(function(b) {
-                  return "<tr><td><b>" + esc(b.batsman.name) + "*</b></td><td>" + b.r + "</td><td>" + b.b + "</td><td>" + b['4s'] + "/" + b['6s'] + "</td><td>" + b.sr + "</td></tr>";
-                }).join('');
-              }
-            }
-            if (inn.bowling && inn.bowling.length) {
-              var bw = inn.bowling[inn.bowling.length - 1];
-              document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bw.bowler.name) + "*</b></td><td>" + bw.o + "</td><td>" + bw.m + "</td><td>" + bw.r + "</td><td>" + bw.w + "</td></tr>";
-            }
-          }
+        var d = res.data;
+        if (!d) return;
+
+        var pMap = {};
+        if (d.lineup && d.lineup.length) {
+          d.lineup.forEach(function(pl) {
+            pMap[pl.id] = pl.fullname || ("Player #" + pl.id);
+          });
+        }
+
+        if (d.runs && d.runs.length) {
+          var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; }) || d.runs[0];
+          var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; }) || d.runs[1];
+          if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
+          if (r2 && r2 !== r1) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
+        }
+
+        if (d.note || d.status) document.getElementById('mvSt').innerText = d.note || d.status;
+
+        if (d.balls && d.balls.length) {
+          liveBalls = d.balls.slice(-6).map(function(bl) {
+            if (bl.score && bl.score.is_wicket) return "W";
+            if (bl.score && bl.score.four) return "4";
+            if (bl.score && bl.score.six) return "6";
+            return bl.score ? String(bl.score.runs) : "0";
+          });
+        }
+
+        if (d.batting && d.batting.length) {
+          var activeBat = d.batting.filter(function(b) { return b.active || !b.fow_score; }).slice(-2);
+          if (!activeBat.length) activeBat = d.batting.slice(-2);
+          document.getElementById('battersBody').innerHTML = activeBat.map(function(b) {
+            var nm = pMap[b.player_id] || ("Batter " + b.player_id);
+            return "<tr><td><b>" + esc(nm) + "*</b></td><td>" + (b.score || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.four_x || 0) + "/" + (b.six_x || 0) + "</td><td>" + (b.rate || 0) + "</td></tr>";
+          }).join('');
+        }
+
+        if (d.bowling && d.bowling.length) {
+          var bw = d.bowling[d.bowling.length - 1];
+          var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
+          document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.wickets || 0) + "</td></tr>";
         }
       }).catch(function() {});
   }
@@ -700,7 +738,7 @@ function openMatchByIdx(idx) {
   clearInterval(rateTimer);
   clearInterval(scoreTimer);
   rateTimer = setInterval(refFastLine, 2500);
-  scoreTimer = setInterval(refScore, 12000);
+  scoreTimer = setInterval(refScore, 15000);
   go('matchView');
 }
 
@@ -720,49 +758,6 @@ function renderMatchCards() {
     var realIdx = matchCache.indexOf(m);
     return "<div class='card' onclick='openMatchByIdx(" + realIdx + ")' style='cursor:pointer'>" +
       "<div style='display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:4px'><span>" + esc(m.sr || 'CRICKET') + "</span><span class='" + (m.ms === "live" ? "b-live" : "b-up") + "'>" + (m.ms === "live" ? "● LIVE" : "UPCOMING") + "</span></div>" +
-      "<div style='font-weight:bold;font-size:14px'>🏏 " + esc(m.t1) + " <span style='color:#4ade80'>" + (m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat" ? "(" + esc(m.s1) + ")" : "") + "</span> V " + esc(m.t2) + " <span style='color:#38bdf8'>" + (m.s2 && m.s2 !== "Upcoming" && m.s2 !== "Yet to bat" ? "(" + esc(m.s2) + ")" : "") + "</span></div>" +
-      "<small style='color:#f87171'>" + esc(m.st) + "</small></div>";
-  }).join('') || "<div class='card'>No matches in this category</div>";
-}
-
-function loadMatches() {
-  var custom = (db.m || []).map(function(m) { return { id: "", t1: m.t1, t2: m.t2, s1: "Live", s2: "In-Play", st: "Admin Live Match", tv: m.tv || "", ms: "live", sr: "BATFLOW SPECIAL" }; });
-  var fallback = [
-    { id: "", t1: "Bangladesh [BAN]", t2: "South Africa [RSA]", s1: "Yet to bat", s2: "269/4 (42.1)", st: "Bangladesh opt to bowl", tv: "", ms: "live", sr: "Bangladesh tour of South Africa" },
-    { id: "", t1: "Australia [AUS]", t2: "New Zealand [NZ]", s1: "Upcoming", s2: "Upcoming", st: "Starts Dec 12, 02:20 GMT", tv: "", ms: "fixture", sr: "Test Series 2026-27" }
-  ];
-  matchCache = custom.concat(fallback);
-  renderMatchCards();
-
-  fetch("https://cricapi.com" + CRIC_KEY)
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      if (res.data && res.data.length) {
-        autoSettleAPI(res.data);
-        var now = Date.now(), fourDays = 4 * 24 * 60 * 60 * 1000;
-        var filtered = res.data.filter(function(m) {
-          if (m.ms === "live") return true;
-          if (m.ms === "fixture" && m.dateTimeGMT) {
-            var t = new Date(m.dateTimeGMT + "Z").getTime();
-            return (t >= now - 86400000 && t <= now + fourDays);
-          }
-          return false;
-        });
-        var am = (filtered.length ? filtered : res.data.filter(function(m) { return m.ms !== "result"; })).slice(0, 25).map(function(m) {
-          return {
-            id: m.id, t1: m.t1 || "Team 1", t2: m.t2 || "Team 2",
-            s1: m.t1s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
-            s2: m.t2s || (m.ms === "live" ? "Yet to bat" : "Upcoming"),
-            st: m.status || "Scheduled", tv: "", ms: m.ms, sr: m.series || "Cricket"
-          };
-        });
-        if (am.length) {
-          matchCache = custom.concat(am);
-          renderMatchCards();
-        }
-      }
-    }).catch(function() {});
-}
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
   document.getElementById('slipSel').innerText = sel;
@@ -876,16 +871,15 @@ function renderU() {
   refCount.innerText = Object.values(db.u).filter(function(x) { return x && x.refBy === me; }).length;
   refEarned.innerText = u.refEarn || 0;
 
-  var p = db.pay || { upi: "", bank: "", qr: "" };
-  var hasPayment = p.qr || p.upi || p.bank;
+  var p = db.pay || { upi: "", bank: "" };
+  var hasPayment = p.upi || p.bank;
   if (!hasPayment) {
-    userPayInfo.innerHTML = '<div style="color:#f87171;font-weight:bold;padding:12px">⚠️ Payment QR / UPI is currently being updated by Admin.<br><small style="color:#94a3b8">Please check back shortly or contact WhatsApp Support.</small></div>';
+    userPayInfo.innerHTML = '<div style="color:#f87171;font-weight:bold;padding:10px;text-align:center">⚠️ Bank & UPI details are currently being updated by Admin.<br><small style="color:#94a3b8">Please check back shortly or contact WhatsApp Support.</small></div>';
   } else {
-    var qImg = p.qr || (p.upi ? "https://qrserver.com" + encodeURIComponent("upi://pay?pa=" + p.upi + "&pn=Batflow&cu=INR") : "");
     userPayInfo.innerHTML =
-      (qImg ? '<img src="' + qImg + '" style="width:165px;height:165px;border:2px solid #22c55e;border-radius:8px;margin-bottom:6px;background:#fff;padding:4px"><br>' : '') +
-      (p.upi ? '<b>UPI ID:</b> <span style="color:#4ade80;font-weight:bold">' + esc(p.upi) + '</span> <button data-upi="' + esc(p.upi) + '" onclick="navigator.clipboard.writeText(this.dataset.upi);toast(\'UPI Copied!\')" style="background:#facc15;color:#000;border:none;padding:3px 8px;border-radius:4px;font-weight:bold">Copy</button>' : '') +
-      (p.bank ? '<div style="margin-top:6px;font-size:12px;background:#1e293b;padding:6px;border-radius:4px"><b>Bank Details:</b> ' + esc(p.bank) + '</div>' : '');
+      '<div style="font-size:11px;color:#facc15;font-weight:800;margin-bottom:8px;text-transform:uppercase">💳 Official Deposit Account Details</div>' +
+      (p.upi ? '<div style="background:#1e293b;padding:8px 10px;border-radius:6px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><small style="color:#94a3b8;display:block;font-size:10px">UPI ID</small><b style="color:#4ade80;font-size:13px">' + esc(p.upi) + '</b></div><button data-upi="' + esc(p.upi) + '" onclick="navigator.clipboard.writeText(this.dataset.upi);toast(\'UPI ID Copied!\')" style="background:#facc15;color:#000;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:11px">Copy UPI</button></div>' : '') +
+      (p.bank ? '<div style="background:#1e293b;padding:8px 10px;border-radius:6px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center"><div><small style="color:#94a3b8;display:block;font-size:10px">BANK ACCOUNT DETAILS</small><b style="color:#38bdf8;font-size:12px">' + esc(p.bank) + '</b></div><button data-bank="' + esc(p.bank) + '" onclick="navigator.clipboard.writeText(this.dataset.bank);toast(\'Bank Details Copied!\')" style="background:#38bdf8;color:#000;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:11px">Copy</button></div>' : '');
   }
 
   bankCnt.innerText = u.banks.length;
@@ -919,6 +913,7 @@ function renderU() {
   }).join('');
   uExp.innerText = exp;
 }
+
 async function subDep() {
   var utr = dUtr.value.trim(), amt = Number(dAmt.value);
   if (!/^\d{12}$/.test(utr)) return toast("Enter a valid 12-digit UTR number!", true);
@@ -946,60 +941,26 @@ function subWith() {
   sync(1);
   toast("✅ Withdrawal Request Submitted!");
 }
-
-function uploadQrFile(inp) {
-  if (!inp.files || !inp.files[0]) return;
-  var r = new FileReader();
-  r.onload = function(e) {
-    var img = new Image();
-    img.onload = function() {
-      var c = document.createElement('canvas'), s = 200 / Math.max(img.width, img.height);
-      c.width = img.width * s;
-      c.height = img.height * s;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      tempQr = c.toDataURL('image/jpeg', 0.65);
-      qrPreview.innerHTML = '<img src="' + tempQr + '" style="width:140px;border:2px solid #22c55e;border-radius:6px"><br><small style="color:#4ade80">QR Ready! Click SAVE below.</small>';
-    };
-    img.src = e.target.result;
-  };
-  r.readAsDataURL(inp.files[0]);
-}
-
 async function savePayInfo() {
   db.pay = {
     upi: pUpi.value.trim(),
-    bank: pBank.value.trim(),
-    qr: tempQr || (db.pay ? db.pay.qr : "")
+    bank: pBank.value.trim()
   };
-  tempQr = "";
   renderA();
-  await fetch(PAY_CLOUD, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(db.pay)
-  });
+  if (!PAY_CLOUD.includes("YOUR-PROJECT-ID")) {
+    await fetch(PAY_CLOUD, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db.pay)
+    });
+  }
   await sync(1);
-  toast("✅ Payment & QR Saved to Cloud!");
-}
-
-async function clearQrCode() {
-  if (!confirm("Remove uploaded QR image?")) return;
-  tempQr = "";
-  if (db.pay) db.pay.qr = "";
-  qrPreview.innerHTML = "";
-  renderA();
-  await fetch(PAY_CLOUD, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(db.pay)
-  });
-  await sync(1);
-  toast("QR Code Removed!");
+  toast("✅ Bank & UPI Details Saved!");
 }
 
 function saveNews() {
   var txt = document.getElementById('aNewsInp').value.trim();
-  db.news = txt || "News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • AUTO CLOUD SYNC LIVE!";
+  db.news = txt || "News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • SPORTMONKS LIVE FEED ACTIVE!";
   renderA();
   sync(1);
   toast("✅ News Banner Updated!");
@@ -1045,6 +1006,7 @@ function resetUserPass(u) {
   sync(1);
   toast("✅ Password updated for " + u.toUpperCase());
 }
+
 function renderA() {
   var uKeys = Object.keys(db.u || {}).filter(function(u) { return u !== "_init"; });
   var totDep = (db.d || []).filter(function(x) { return x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
@@ -1066,11 +1028,6 @@ function renderA() {
   if (db.pay) {
     if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
     if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
-    if (db.pay.qr && !tempQr) {
-      qrPreview.innerHTML = '<img src="' + db.pay.qr + '" style="width:130px;border:1px solid #475569;border-radius:6px"><br><button onclick="clearQrCode()" style="margin-top:4px;background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px">Remove QR</button>';
-    } else if (!db.pay.qr && !tempQr) {
-      qrPreview.innerHTML = "";
-    }
   }
 
   document.getElementById('aMatches').innerHTML = (db.m || []).map(function(m, idx) {
