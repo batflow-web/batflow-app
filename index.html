@@ -562,6 +562,25 @@ function toggleTV() {
       : 'LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
   }
 }
+async function smFetch(endpoint) {
+  var fullUrl = SM_BASE + endpoint + (endpoint.includes("?") ? "&" : "?") + "api_token=" + SM_TOKEN;
+  var urls = [
+    fullUrl,
+    "https://corsproxy.io/?" + encodeURIComponent(fullUrl),
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(fullUrl)
+  ];
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var res = await fetch(urls.at(i));
+      if (res.ok) {
+        var json = await res.json();
+        if (json && json.data) return json;
+      }
+    } catch (e) {}
+  }
+  return { data: [] };
+}
+
 function autoSettleSportmonks(fixtures) {
   var settledAny = false;
   fixtures.forEach(function(f) {
@@ -624,9 +643,8 @@ function checkAutoHedge(sessions) {
   });
   if (triggered) { renderU(); sync(1); }
 }
-
 function openMatchByIdx(idx) {
-  var m = matchCache[idx];
+  var m = matchCache.at(idx);
   if (!m) return;
   matchId = m.id || "";
   tvUrl = m.tv || "";
@@ -682,54 +700,50 @@ function openMatchByIdx(idx) {
 
   function refScore() {
     if (!matchId) return;
-    fetch(SM_BASE + "/fixtures/" + matchId + "?api_token=" + SM_TOKEN + "&include=runs,batting,bowling,lineup,balls")
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        var d = res.data;
-        if (!d) return;
+    smFetch("/fixtures/" + matchId + "?include=runs,batting,bowling,lineup,balls").then(function(res) {
+      var d = res.data;
+      if (!d) return;
 
-        var pMap = {};
-        if (d.lineup && d.lineup.length) {
-          d.lineup.forEach(function(pl) {
-            pMap[pl.id] = pl.fullname || ("Player #" + pl.id);
-          });
-        }
+      var pMap = {};
+      if (d.lineup && d.lineup.length) {
+        d.lineup.forEach(function(pl) {
+          pMap[pl.id] = pl.fullname || ("Player #" + pl.id);
+        });
+      }
 
-        if (d.runs && d.runs.length) {
-          var firstRun = d.runs.at(0);
-          var secondRun = d.runs.at(1);
-          var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; }) || firstRun;
-          var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; }) || secondRun;
-          if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
-          if (r2 && r2 !== r1) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
-        }
+      if (d.runs && d.runs.length) {
+        var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; }) || d.runs.at(0);
+        var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; }) || d.runs.at(1);
+        if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
+        if (r2 && r2 !== r1) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
+      }
 
-        if (d.note || d.status) document.getElementById('mvSt').innerText = d.note || d.status;
+      if (d.note || d.status) document.getElementById('mvSt').innerText = d.note || d.status;
 
-        if (d.balls && d.balls.length) {
-          liveBalls = d.balls.slice(-6).map(function(bl) {
-            if (bl.score && bl.score.is_wicket) return "W";
-            if (bl.score && bl.score.four) return "4";
-            if (bl.score && bl.score.six) return "6";
-            return bl.score ? String(bl.score.runs) : "0";
-          });
-        }
+      if (d.balls && d.balls.length) {
+        liveBalls = d.balls.slice(-6).map(function(bl) {
+          if (bl.score && bl.score.is_wicket) return "W";
+          if (bl.score && bl.score.four) return "4";
+          if (bl.score && bl.score.six) return "6";
+          return bl.score ? String(bl.score.runs) : "0";
+        });
+      }
 
-        if (d.batting && d.batting.length) {
-          var activeBat = d.batting.filter(function(b) { return b.active || !b.fow_score; }).slice(-2);
-          if (!activeBat.length) activeBat = d.batting.slice(-2);
-          document.getElementById('battersBody').innerHTML = activeBat.map(function(b) {
-            var nm = pMap[b.player_id] || ("Batter " + b.player_id);
-            return "<tr><td><b>" + esc(nm) + "*</b></td><td>" + (b.score || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.four_x || 0) + "/" + (b.six_x || 0) + "</td><td>" + (b.rate || 0) + "</td></tr>";
-          }).join('');
-        }
+      if (d.batting && d.batting.length) {
+        var activeBat = d.batting.filter(function(b) { return b.active || !b.fow_score; }).slice(-2);
+        if (!activeBat.length) activeBat = d.batting.slice(-2);
+        document.getElementById('battersBody').innerHTML = activeBat.map(function(b) {
+          var nm = pMap[b.player_id] || ("Batter " + b.player_id);
+          return "<tr><td><b>" + esc(nm) + "*</b></td><td>" + (b.score || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.four_x || 0) + "/" + (b.six_x || 0) + "</td><td>" + (b.rate || 0) + "</td></tr>";
+        }).join('');
+      }
 
-        if (d.bowling && d.bowling.length) {
-          var bw = d.bowling.at(-1);
-          var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
-          document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.wickets || 0) + "</td></tr>";
-        }
-      }).catch(function() {});
+      if (d.bowling && d.bowling.length) {
+        var bw = d.bowling.at(-1);
+        var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
+        document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.wickets || 0) + "</td></tr>";
+      }
+    });
   }
 
   refFastLine();
@@ -792,19 +806,10 @@ function loadMatches() {
   var custom = (db.m || []).map(function(m) {
     return { id: "", t1: m.t1, t2: m.t2, s1: "Live", s2: "In-Play", st: "Admin Live Match", tv: m.tv || "", ms: "live", sr: "BATFLOW SPECIAL" };
   });
-  matchCache = custom.slice();
-  renderMatchCards();
+  document.getElementById('liveBox').innerHTML = "<div class='card' style='text-align:center;color:#fde047'>Loading live & upcoming matches...</div>";
 
-  var today = new Date().toISOString().split('T').at(0);
-  var next4 = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T').at(0);
-
-  var pLive = fetch(SM_BASE + "/livescores?api_token=" + SM_TOKEN + "&include=localteam,visitorteam,runs,league")
-    .then(function(r) { return r.json(); })
-    .catch(function() { return { data: [] }; });
-
-  var pFix = fetch(SM_BASE + "/fixtures?api_token=" + SM_TOKEN + "&filter[starts_between]=" + today + "," + next4 + "&include=localteam,visitorteam,runs,league")
-    .then(function(r) { return r.json(); })
-    .catch(function() { return { data: [] }; });
+  var pLive = smFetch("/livescores?include=localteam,visitorteam,runs,league");
+  var pFix = smFetch("/fixtures?filter[status]=NS&sort=starting_at&include=localteam,visitorteam,runs,league");
 
   Promise.all([pLive, pFix]).then(function(results) {
     var r0 = results.at(0);
@@ -827,12 +832,11 @@ function loadMatches() {
     fixArr.forEach(function(f) {
       if (f.status !== "Finished" && !seenIds[f.id]) {
         seenIds[f.id] = true;
-        var isLiveNow = !!f.live;
-        combined.push(formatSMFixture(f, isLiveNow));
+        combined.push(formatSMFixture(f, !!f.live));
       }
     });
 
-    matchCache = custom.concat(combined.slice(0, 35));
+    matchCache = custom.concat(combined.slice(0, 40));
     renderMatchCards();
   });
 }
