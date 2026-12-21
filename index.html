@@ -564,21 +564,42 @@ function toggleTV() {
 }
 async function smFetch(endpoint) {
   var fullUrl = SM_BASE + endpoint + (endpoint.includes("?") ? "&" : "?") + "api_token=" + SM_TOKEN;
-  var urls = [
-    fullUrl,
-    "https://corsproxy.io/?" + encodeURIComponent(fullUrl),
-    "https://api.allorigins.win/raw?url=" + encodeURIComponent(fullUrl)
+  var enc = encodeURIComponent(fullUrl);
+  var attempts = [
+    { url: fullUrl, wrap: false },
+    { url: "https://api.codetabs.com/v1/proxy?quest=" + enc, wrap: false },
+    { url: "https://api.allorigins.win/get?url=" + enc, wrap: true },
+    { url: "https://corsproxy.io/?url=" + enc, wrap: false }
   ];
-  for (var i = 0; i < urls.length; i++) {
-    try {
-      var res = await fetch(urls.at(i));
-      if (res.ok) {
-        var json = await res.json();
-        if (json && json.data) return json;
-      }
-    } catch (e) {}
+
+  var promises = attempts.map(function(item) {
+    return new Promise(function(resolve, reject) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function() { ctrl.abort(); reject("timeout"); }, 6500);
+      fetch(item.url, { signal: ctrl.signal })
+        .then(function(r) {
+          clearTimeout(timer);
+          if (!r.ok) return reject("http");
+          return r.json();
+        })
+        .then(function(j) {
+          var dataObj = item.wrap && j && j.contents ? JSON.parse(j.contents) : j;
+          if (dataObj && Array.isArray(dataObj.data)) resolve(dataObj);
+          else if (dataObj && dataObj.data && typeof dataObj.data === "object") resolve(dataObj);
+          else reject(dataObj && dataObj.message ? dataObj.message : "nodata");
+        })
+        .catch(function(err) {
+          clearTimeout(timer);
+          reject(err);
+        });
+    });
+  });
+
+  try {
+    return await Promise.any(promises);
+  } catch (e) {
+    return { data: [], err: (e && e.errors) ? String(e.errors.at(0)) : "Connection timeout" };
   }
-  return { data: [] };
 }
 
 function autoSettleSportmonks(fixtures) {
