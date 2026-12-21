@@ -829,14 +829,17 @@ function loadMatches() {
   });
   document.getElementById('liveBox').innerHTML = "<div class='card' style='text-align:center;color:#fde047'>Loading live & upcoming matches...</div>";
 
+  var dStart = new Date(Date.now() - 86400000).toISOString().split('T').at(0);
+  var dEnd = new Date(Date.now() + 4 * 86400000).toISOString().split('T').at(0);
+
   var pLive = smFetch("/livescores?include=localteam,visitorteam,runs,league");
-  var pFix = smFetch("/fixtures?filter[status]=NS&sort=starting_at&include=localteam,visitorteam,runs,league");
+  var pFix = smFetch("/fixtures?filter[starts_between]=" + dStart + "," + dEnd + "&include=localteam,visitorteam,runs,league");
 
   Promise.all([pLive, pFix]).then(function(results) {
     var r0 = results.at(0);
     var r1 = results.at(1);
-    var liveArr = (r0 && r0.data) ? r0.data : [];
-    var fixArr = (r1 && r1.data) ? r1.data : [];
+    var liveArr = (r0 && Array.isArray(r0.data)) ? r0.data : [];
+    var fixArr = (r1 && Array.isArray(r1.data)) ? r1.data : [];
 
     autoSettleSportmonks(liveArr.concat(fixArr));
 
@@ -858,6 +861,10 @@ function loadMatches() {
     });
 
     matchCache = custom.concat(combined.slice(0, 40));
+    if (!matchCache.length && ((r0 && r0.err) || (r1 && r1.err))) {
+      document.getElementById('liveBox').innerHTML = "<div class='card' style='color:#f87171;text-align:center'>API Notice: " + esc(r0.err || r1.err) + "<br><button onclick='loadMatches()' style='margin-top:8px;background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:5px;font-weight:bold'>Retry</button></div>";
+      return;
+    }
     renderMatchCards();
   });
 }
