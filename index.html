@@ -23,7 +23,7 @@
   .news { background: #172554; color: #fde047; padding: 6px 12px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #1e3a8a; }
   .card, .ubox { background: #1e293b; color: #f8fafc; margin: 10px; padding: 14px; border-radius: 10px; border: 1px solid #334155; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
   .stadium { background: linear-gradient(135deg, #06182c, #064e3b); color: #fff; padding: 12px; border-bottom: 3px solid #facc15; }
-  .sc-tbl { width: 100%; font-size: 11px; margin-top: 10px; border-collapse: collapse; background: rgba(0,0,0,0.55); border-radius: 6px; overflow: hidden; }
+  .sc-tbl { width: 100%; font-size: 11px; margin-top: 8px; border-collapse: collapse; background: rgba(0,0,0,0.55); border-radius: 6px; overflow: hidden; }
   .sc-tbl th { color: #facc15; text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); }
   .sc-tbl td { padding: 6px 8px; color: #f8fafc; border-bottom: 1px solid rgba(255,255,255,0.05); }
   .ball { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; font-size: 10px; font-weight: 800; margin: 0 2px; background: #334155; color: #fff; }
@@ -51,6 +51,7 @@
   #betSlip { width: 100%; background: #1e293b; border-top: 3px solid #facc15; border-radius: 18px 18px 0 0; padding: 16px; color: #fff; box-shadow: 0 -8px 25px rgba(0,0,0,0.6); }
   .qchips { display: flex; gap: 6px; margin: 8px 0; }
   .qchip { flex: 1; background: #0f172a; border: 1px solid #475569; color: #facc15; padding: 7px 4px; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .pship-bar { display: flex; justify-content: space-between; background: rgba(0,0,0,0.45); padding: 6px 8px; border-radius: 6px; font-size: 11px; color: #fde047; margin-top: 8px; border: 1px solid rgba(255,255,255,0.1); }
 </style>
 </head>
 <body>
@@ -71,7 +72,6 @@
     <button class="tbtn" style="width:100%;margin-top:10px;background:#0284c7;font-size:12px" onclick="installApp()">📲 ADD TO HOME SCREEN</button>
   </div>
 </div>
-
 <div id="app" class="hide">
   <div class="hdr">
     <div class="logo" onclick="go('home')">batflow <span>Let's Play</span></div>
@@ -115,9 +115,14 @@
         <div style="background:rgba(0,0,0,0.55);padding:6px 8px;border-radius:6px;font-size:10px"><div id="recentBalls" style="margin-bottom:4px"></div><span id="mvSt" style="color:#fde047">In Play</span></div>
         <div style="flex:1"><b id="mvT2" style="font-size:13px">TEAM 2</b><br><span style="font-size:16px;font-weight:800;color:#38bdf8" id="mvS2">Yet to bat</span></div>
       </div>
+      <div class="pship-bar"><span id="mvPship">Partnership: --</span><span id="mvLastWkt">Last Wkt: --</span></div>
       <table class="sc-tbl">
-        <thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s/6s</th><th>SR</th></tr></thead><tbody id="battersBody"></tbody>
-        <thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th></tr></thead><tbody id="bowlerBody"></tbody>
+        <thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s/6s</th><th>SR</th></tr></thead>
+        <tbody id="battersBody"></tbody>
+      </table>
+      <table class="sc-tbl" style="margin-top:4px">
+        <thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th></tr></thead>
+        <tbody id="bowlerBody"></tbody>
       </table>
     </div>
     <div class="sec-hdr"><span>Match Odds (Min 100 - Max 50k)</span><span>Lay / Back</span></div><div id="oddsBox"></div>
@@ -222,7 +227,7 @@
     <div class="card"><div id="bList" style="font-size:12px"></div></div>
   </div>
 
-  <a href="https://wa.me/919315739194?text=Hello%20Admin,%20I%20need%20help%20with%20Batflow" target="_blank" style="position:fixed;right:14px;bottom:68px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95">💬 Support</a>
+  <a href="https://wa.me" target="_blank" style="position:fixed;right:14px;bottom:68px;background:#16a34a;color:#fff;padding:10px 14px;border-radius:25px;text-decoration:none;font-size:11px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95">💬 Support</a>
 
   <div class="nav">
     <div onclick="go('home')">🏆<br>Sports</div>
@@ -232,6 +237,7 @@
     <div onclick="go('prof')">🎁<br>Refer/Pass</div>
   </div>
 </div>
+
 <div id="adm" class="hide" style="padding-bottom:30px">
   <div class="hdr">
     <b style="color:#facc15;font-size:16px">MASTER ADMIN</b>
@@ -271,8 +277,8 @@
 </div>
 
 <script>
-const CLOUD = "https://batflow-e63b7-default-rtdb.firebaseio.com/batflow_db.json";
-const PAY_CLOUD = "https://batflow-e63b7-default-rtdb.firebaseio.com/batflow_pay.json";
+const CLOUD = "https://firebaseio.com";
+const PAY_CLOUD = "https://firebaseio.com";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || {
   u: { _init: true }, d: new Array(), w: new Array(), b: new Array(), m: new Array(),
@@ -455,6 +461,7 @@ window.onload = async function() {
     localStorage.removeItem('bf_session');
   }
 };
+
 function doLogout() {
   if (confirm("Are you sure you want to Logout?")) {
     clearInterval(cloudTimer);
@@ -521,7 +528,6 @@ async function enterApp() {
   loadMatches();
   startCloudLoop();
 }
-
 function copyRef() {
   navigator.clipboard.writeText(me.toUpperCase());
   toast("Referral Code Copied: " + me.toUpperCase());
@@ -529,7 +535,7 @@ function copyRef() {
 
 function shareWaRef() {
   var msg = "Join Batflow Cricket Exchange! Use my Referral Code: *" + me.toUpperCase() + "* while creating your account!";
-  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
 }
 
 function changeUserPass() {
@@ -560,6 +566,7 @@ function toggleTV() {
       : 'LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
   }
 }
+
 async function smFetch(endpoint) {
   try {
     var res = await fetch("/api/sm?path=" + encodeURIComponent(endpoint));
@@ -580,15 +587,20 @@ function autoSettleSportmonks(fixtures) {
       var noteLow = (f.note || "").toLowerCase();
 
       db.b.forEach(function(b) {
-        if (b.st === "UNSETTLED" && String(b.mid) === String(f.id) && (b.sel.includes("Back") || b.sel.includes("Lay"))) {
-          var cleanSel = b.sel.replace(/ (Back|Lay)$/, "");
+        if (b.st !== "UNSETTLED" || String(b.mid) !== String(f.id)) return;
+
+        // 1. Match Odds & Bookmaker & Tied Match
+        if (b.sel.endsWith(" Back") || b.sel.endsWith(" Lay")) {
+          var cleanSel = b.sel.replace(/ \[BM\]/, "").replace(/ (Back|Lay)$/, "");
           var bracketIdx = cleanSel.indexOf("[");
           if (bracketIdx !== -1) cleanSel = cleanSel.substring(0, bracketIdx);
           var team = cleanSel.trim().toLowerCase();
           var isBack = b.sel.endsWith("Back");
           var teamWon = false;
 
-          if (f.winner_team_id) {
+          if (team === "tied match") {
+            teamWon = noteLow.includes("tied") || noteLow.includes("tie");
+          } else if (f.winner_team_id) {
             if (f.localteam && f.winner_team_id === f.localteam.id && ltName.includes(team)) teamWon = true;
             if (f.visitorteam && f.winner_team_id === f.visitorteam.id && vtName.includes(team)) teamWon = true;
           } else if (noteLow.includes(team) && noteLow.includes("won")) {
@@ -599,6 +611,24 @@ function autoSettleSportmonks(fixtures) {
           b.st = won ? "WON" : "LOST";
           if (won && db.u[b.u]) db.u[b.u].bal += b.w;
           settledAny = true;
+        }
+
+        // 2. Last Digit Auto-Settle
+        var ldMatch = b.sel.match(/^Last Digit (\d) \((.*)\)$/);
+        if (ldMatch && f.runs && f.runs.length) {
+          var pickedDigit = Number(ldMatch[1]);
+          var targetTeam = ldMatch[2].toLowerCase();
+          var inn = f.runs.find(function(r) {
+            return (r.team_id === f.localteam_id && ltName.includes(targetTeam)) ||
+                   (r.team_id === f.visitorteam_id && vtName.includes(targetTeam));
+          });
+          if (inn) {
+            var actualDigit = Number(inn.score) % 10;
+            var ldWon = (pickedDigit === actualDigit);
+            b.st = ldWon ? "WON" : "LOST";
+            if (ldWon && db.u[b.u]) db.u[b.u].bal += b.w;
+            settledAny = true;
+          }
         }
       });
     }
@@ -645,47 +675,95 @@ function openMatchByIdx(idx) {
   document.getElementById('mvS1').innerText = m.s1;
   document.getElementById('mvS2').innerText = m.s2;
   document.getElementById('mvSt').innerText = m.st;
+  document.getElementById('mvPship').innerText = "Partnership: --";
+  document.getElementById('mvLastWkt').innerText = "Last Wkt: --";
   document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Loading live scorecard...</td></tr>';
   document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Loading live bowler data...</td></tr>';
 
   var t1Safe = esc(m.t1), t2Safe = esc(m.t2), prevO1 = "";
-  var liveBalls = ["1", "4", "0", "6", "2", "1"];
+  var liveBalls = [];
+  var liveState = {
+    o1: 1.88, o2: 2.08,
+    batTeam: m.t1,
+    runs: 0, wkts: 0, overs: 0, crr: 8.2,
+    batters: []
+  };
+
+  function buildFairdealMarkets() {
+    var st = liveState;
+    var r = st.runs, ov = st.overs, crr = st.crr || 8.0;
+    var proj20 = ov > 0 ? Math.round(r + (20 - Math.min(20, ov)) * crr) : 172;
+    var proj6 = ov < 6 ? Math.round(r + (6 - ov) * (crr * 1.05)) : 0;
+    var proj10 = ov < 10 ? Math.round(r + (10 - ov) * crr) : 0;
+    var proj15 = ov < 15 ? Math.round(r + (15 - ov) * crr) : 0;
+    var fowNext = r + Math.floor(18 + Math.random() * 6);
+
+    var list = [];
+    if (proj6 > 0) list.push({ name: "6 Over Runs " + st.batTeam, no: proj6, yes: proj6 + 1 });
+    if (proj10 > 0) list.push({ name: "10 Over Runs " + st.batTeam, no: proj10, yes: proj10 + 2 });
+    if (proj15 > 0) list.push({ name: "15 Over Runs " + st.batTeam, no: proj15, yes: proj15 + 2 });
+    list.push({ name: "20 Over Runs " + st.batTeam, no: proj20, yes: proj20 + 2 });
+    list.push({ name: "Fall of " + (st.wkts + 1) + " Wkt Runs " + st.batTeam, no: fowNext, yes: fowNext + 1 });
+
+    st.batters.forEach(function(b) {
+      var pProj = b.runs + Math.floor(16 + Math.random() * 8);
+      list.push({ name: b.name + " Runs", no: pProj, yes: pProj + 1 });
+    });
+
+    list.push({ name: "20 Over Odd/Even Runs " + st.batTeam, no: "EVEN", yes: "ODD", noRate: 1.96, yesRate: 1.96 });
+    return list;
+  }
 
   function renderMarkets(o1, o2, sessions, ballsArr) {
-    document.getElementById('recentBalls').innerHTML = (ballsArr || liveBalls).slice(-6).map(function(v) {
-      var s = String(v).toUpperCase();
-      return '<span class="ball ' + (s.includes('4') ? 'b4' : s.includes('6') ? 'b6' : s.includes('W') ? 'bw' : '') + '">' + esc(s) + '</span>';
-    }).join('');
+    if (!ballsArr || !ballsArr.length) {
+      document.getElementById('recentBalls').innerHTML = '<span style="color:#94a3b8;font-size:10px">Waiting for 1st ball</span>';
+    } else {
+      document.getElementById('recentBalls').innerHTML = ballsArr.slice(-6).map(function(v) {
+        var s = String(v).toUpperCase();
+        return '<span class="ball ' + (s.includes('4') ? 'b4' : s.includes('6') ? 'b6' : s.includes('W') ? 'bw' : '') + '">' + esc(s) + '</span>';
+      }).join('');
+    }
 
     var fl = (prevO1 && prevO1 !== o1) ? " flash" : "";
     prevO1 = o1;
     var lay1 = (Number(o1) + 0.02).toFixed(2);
     var lay2 = (Number(o2) + 0.03).toFixed(2);
 
-    document.getElementById('oddsBox').innerHTML =
-      "<div class='orow'><b>" + t1Safe + "</b><div><button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<br><small>Lay</small></button> <button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>Back</small></button></div></div>" +
-      "<div class='orow'><b>" + t2Safe + "</b><div><button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<br><small>Lay</small></button> <button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>Back</small></button></div></div>";
+    var bm1Back = Math.max(10, Math.round((Number(o1) - 1) * 100));
+    var bm1Lay = bm1Back + 2;
+    var bm2Back = Math.max(10, Math.round((Number(o2) - 1) * 100));
+    var bm2Lay = bm2Back + 3;
 
-    document.getElementById('fancyBox').innerHTML = sessions.map(function(x) {
-      return "<div class='orow'><div><b>" + esc(x.name) + "</b><br><small style='color:#94a3b8'>Min 100 - Max 25k</small></div><div><button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button> <button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button></div></div>";
+    var oddsHtml =
+      "<div class='orow'><b>" + t1Safe + "</b><div><button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<br><small>Lay</small></button> <button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>Back</small></button></div></div>" +
+      "<div class='orow'><b>" + t2Safe + "</b><div><button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<br><small>Lay</small></button> <button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>Back</small></button></div></div>" +
+      "<div class='sec-hdr' style='background:#0f172a;margin-top:4px'><span>📘 BOOKMAKER (0% Comm)</span><span>Lay / Back</span></div>" +
+      "<div class='orow'><b>" + t1Safe + "</b><div><button class='lay' data-sel='" + t1Safe + " [BM] Lay' data-odd='" + (1 + bm1Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Lay + "<br><small>Lay</small></button> <button class='back' data-sel='" + t1Safe + " [BM] Back' data-odd='" + (1 + bm1Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Back + "<br><small>Back</small></button></div></div>" +
+      "<div class='orow'><b>" + t2Safe + "</b><div><button class='lay' data-sel='" + t2Safe + " [BM] Lay' data-odd='" + (1 + bm2Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Lay + "<br><small>Lay</small></button> <button class='back' data-sel='" + t2Safe + " [BM] Back' data-odd='" + (1 + bm2Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Back + "<br><small>Back</small></button></div></div>" +
+      "<div class='sec-hdr' style='background:#172554;margin-top:4px'><span>🤝 TIED MATCH</span><span>Lay / Back</span></div>" +
+      "<div class='orow'><b>Match Tied (Yes)</b><div><button class='lay' data-sel='Tied Match Lay' data-odd='65' onclick='openSlip(this.dataset.sel, 65)'>65<br><small>Lay</small></button> <button class='back' data-sel='Tied Match Back' data-odd='60' onclick='openSlip(this.dataset.sel, 60)'>60<br><small>Back</small></button></div></div>";
+
+    document.getElementById('oddsBox').innerHTML = oddsHtml;
+
+    var fancyHtml = sessions.map(function(x) {
+      return "<div class='orow'><div><b>" + esc(x.name) + "</b><br><small style='color:#94a3b8'>Min 100 - Max 50k</small></div><div><button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button> <button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button></div></div>";
     }).join('');
 
+    fancyHtml += "<div class='sec-hdr' style='background:#064e3b;margin-top:4px'><span>🔢 20 OVER LAST DIGIT (" + esc(liveState.batTeam) + ")</span><span>Back (9.80)</span></div><div style='display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;background:#0f172a'>";
+    for (var d = 0; d <= 9; d++) {
+      fancyHtml += "<button class='back' style='display:flex;justify-content:space-between;align-items:center;padding:8px 10px' data-sel='Last Digit " + d + " (" + esc(liveState.batTeam) + ")' data-odd='9.80' onclick='openSlip(this.dataset.sel, 9.80)'><span>" + d + " Number</span><b>9.80</b></button>";
+    }
+    fancyHtml += "</div>";
+
+    document.getElementById('fancyBox').innerHTML = fancyHtml;
     checkAutoHedge(sessions);
   }
 
-  let o1 = 1.88, o2 = 2.08, ses1 = 175, ses2 = 52;
-
   function refFastLine() {
-    let d = Math.random() > 0.5 ? 0.02 : -0.02;
-    o1 = Math.max(1.10, Number((o1 + d).toFixed(2)));
-    o2 = Math.max(1.10, Number((o2 - d).toFixed(2)));
-    if (Math.random() > 0.6) ses1 += (Math.random() > 0.5 ? 1 : -1);
-    if (Math.random() > 0.6) ses2 += (Math.random() > 0.5 ? 1 : -1);
-    renderMarkets(o1.toFixed(2), o2.toFixed(2), [
-      { name: "20 Over Runs " + m.t1, no: ses1, yes: ses1 + 2 },
-      { name: "Fall of Next Wkt", no: 93, yes: 94 },
-      { name: "6 Over Powerplay", no: ses2, yes: ses2 + 1 }
-    ], liveBalls);
+    let d = Math.random() > 0.5 ? 0.01 : -0.01;
+    liveState.o1 = Math.max(1.05, Number((liveState.o1 + d).toFixed(2)));
+    liveState.o2 = Math.max(1.05, Number((liveState.o2 - d).toFixed(2)));
+    renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
   }
 
   function refScore() {
@@ -696,19 +774,36 @@ function openMatchByIdx(idx) {
 
       var pMap = {};
       if (d.lineup && d.lineup.length) {
-        d.lineup.forEach(function(pl) {
-          pMap[pl.id] = pl.fullname || ("Player #" + pl.id);
-        });
+        d.lineup.forEach(function(pl) { pMap[pl.id] = pl.fullname || ("Player #" + pl.id); });
       }
 
       if (d.runs && d.runs.length) {
-        var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; }) || d.runs.at(0);
-        var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; }) || d.runs.at(1);
+        var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; });
+        var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; });
         if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
-        if (r2 && r2 !== r1) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
+        if (r2) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
+
+        var curInn = d.runs.at(-1);
+        if (curInn) {
+          liveState.runs = Number(curInn.score || 0);
+          liveState.wkts = Number(curInn.wickets || 0);
+          liveState.overs = Number(curInn.overs || 0);
+          liveState.crr = liveState.overs > 0 ? Number((liveState.runs / liveState.overs).toFixed(2)) : 8.2;
+          liveState.batTeam = (curInn.team_id === d.localteam_id) ? m.t1 : m.t2;
+
+          if (d.runs.length >= 2 && r1 && r2) {
+            var target = (curInn.team_id === r2.team_id ? r1.score : r2.score) + 1;
+            var remRuns = Math.max(1, target - liveState.runs);
+            var remBalls = Math.max(1, Math.round((20 - liveState.overs) * 6));
+            var reqRR = (remRuns / remBalls) * 6;
+            if (reqRR > 12) { liveState.o1 = 1.25; liveState.o2 = 4.20; }
+            else if (reqRR < 7) { liveState.o1 = 3.80; liveState.o2 = 1.32; }
+          }
+        }
       }
 
-      if (d.note || d.status) document.getElementById('mvSt').innerText = d.note || d.status;
+      var crrBadge = liveState.overs > 0 ? " | CRR: " + liveState.crr : "";
+      if (d.note || d.status) document.getElementById('mvSt').innerText = (d.note || d.status) + crrBadge;
 
       if (d.balls && d.balls.length) {
         liveBalls = d.balls.slice(-6).map(function(bl) {
@@ -720,19 +815,37 @@ function openMatchByIdx(idx) {
       }
 
       if (d.batting && d.batting.length) {
+        var outBats = d.batting.filter(function(b) { return b.fow_score; });
+        var lastOut = outBats.at(-1);
+        var lastFow = lastOut ? Number(lastOut.fow_score || 0) : 0;
+        var pRuns = Math.max(0, liveState.runs - lastFow);
+        document.getElementById('mvPship').innerText = "Partnership: " + pRuns + " runs";
+        document.getElementById('mvLastWkt').innerText = lastOut
+          ? ("Last Wkt: " + (pMap[lastOut.player_id] || "Batter") + " (" + lastOut.score + ")")
+          : "Last Wkt: None";
+
         var activeBat = d.batting.filter(function(b) { return b.active || !b.fow_score; }).slice(-2);
         if (!activeBat.length) activeBat = d.batting.slice(-2);
+        liveState.batters = activeBat.map(function(b) {
+          return { name: pMap[b.player_id] || ("Batter " + b.player_id), runs: Number(b.score || 0) };
+        });
         document.getElementById('battersBody').innerHTML = activeBat.map(function(b) {
           var nm = pMap[b.player_id] || ("Batter " + b.player_id);
           return "<tr><td><b>" + esc(nm) + "*</b></td><td>" + (b.score || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.four_x || 0) + "/" + (b.six_x || 0) + "</td><td>" + (b.rate || 0) + "</td></tr>";
         }).join('');
+      } else {
+        document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Match has not started yet</td></tr>';
       }
 
       if (d.bowling && d.bowling.length) {
         var bw = d.bowling.at(-1);
         var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
         document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.wickets || 0) + "</td></tr>";
+      } else {
+        document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for innings to begin</td></tr>';
       }
+
+      renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
     });
   }
 
@@ -744,6 +857,7 @@ function openMatchByIdx(idx) {
   scoreTimer = setInterval(refScore, 15000);
   go('matchView');
 }
+
 function setFilter(f, btn) {
   matchFilter = f;
   document.querySelectorAll('.ftab').forEach(function(b) { b.classList.remove('act'); });
@@ -902,7 +1016,6 @@ function confirmBet() {
   sync(1);
   toast(hedgeCfg ? "Bet + Auto-Hedge Active!" : "Bet Placed!");
 }
-
 function cancelHedge(betId) {
   var b = db.b.find(function(x) { return x.id === betId; });
   if (b && b.hedge) {
@@ -912,6 +1025,7 @@ function cancelHedge(betId) {
     toast("Auto-Hedge Cancelled!");
   }
 }
+
 function saveUserBank() {
   var u = db.u[me];
   if (!u.banks) u.banks = new Array();
@@ -1043,6 +1157,7 @@ function saveNews() {
   sync(1);
   toast("News Banner Updated!");
 }
+
 function addMatch() {
   if (mT1.value.trim() && mT2.value.trim()) {
     if (!db.m) db.m = new Array();
