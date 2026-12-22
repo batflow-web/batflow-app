@@ -686,10 +686,28 @@ function openMatchByIdx(idx) {
 
   var t1Safe = esc(m.t1), t2Safe = esc(m.t2), prevO1 = "", fancyTab = "all";
   var liveBalls = [];
+
+  function getTeamPower(name) {
+    var n = String(name || "").toLowerCase();
+    if (n.includes("india") && !n.includes("west")) return 94;
+    if (n.includes("australia") || n.includes("england") || n.includes("south africa")) return 90;
+    if (n.includes("new zealand") || n.includes("pakistan") || n.includes("west indies")) return 85;
+    if (n.includes("sri lanka") || n.includes("bangladesh") || n.includes("afghanistan")) return 76;
+    if (n.includes("ireland") || n.includes("zimbabwe") || n.includes("scotland") || n.includes("netherlands")) return 68;
+    return 82;
+  }
+
+  var p1 = getTeamPower(m.t1), p2 = getTeamPower(m.t2);
+  var initProb1 = Math.min(0.86, Math.max(0.16, 0.50 + (p1 - p2) * 0.017));
+  var initO1 = Number((1 / initProb1).toFixed(2));
+  var initO2 = Number((1 / (1 - initProb1)).toFixed(2));
+
   var liveState = {
-    o1: 1.90, o2: 2.04,
+    started: false,
+    o1: initO1, o2: initO2,
+    p1: p1, p2: p2,
     batTeam: m.t1, isSecondInn: false, target: 0,
-    runs: 0, wkts: 0, overs: 0, crr: 8.2, rrr: 0, remBalls: 120,
+    runs: 0, wkts: 0, overs: 0, crr: 8.5, rrr: 0, remBalls: 120,
     batters: []
   };
 
@@ -700,13 +718,15 @@ function openMatchByIdx(idx) {
 
   function calcSmartOdds() {
     var st = liveState;
+    if (!st.started) return;
+
     if (!st.isSecondInn || st.target <= 0) {
-      var proj = st.overs > 0 ? (st.runs + (20 - st.overs) * st.crr) : 170;
-      var pBat = Math.min(0.82, Math.max(0.22, 0.50 + (proj - 170) * 0.008 - st.wkts * 0.03));
-      var batOdd = Number((1 / pBat).toFixed(2));
-      var bowlOdd = Number((1 / (1 - pBat)).toFixed(2));
-      if (st.batTeam === m.t1) { st.o1 = batOdd; st.o2 = bowlOdd; }
-      else { st.o2 = batOdd; st.o1 = bowlOdd; }
+      var basePar = st.batTeam === m.t1 ? (145 + st.p1 * 0.65) : (145 + st.p2 * 0.65);
+      var proj = st.overs > 0 ? (st.runs + (20 - st.overs) * st.crr) : basePar;
+      var pBat = Math.min(0.88, Math.max(0.15, initProb1 + (proj - basePar) * 0.008 - st.wkts * 0.032));
+      if (st.batTeam !== m.t1) pBat = 1 - pBat;
+      st.o1 = Number((1 / pBat).toFixed(2));
+      st.o2 = Number((1 / (1 - pBat)).toFixed(2));
       return;
     }
 
@@ -717,9 +737,9 @@ function openMatchByIdx(idx) {
 
     var diff = rrr - 8.8;
     var pChase = 0.52 - (diff * 0.095) - (st.wkts * 0.038);
-    if (remRuns <= 12 && st.wkts <= 7) pChase = 0.88;
-    if (st.wkts >= 9 && remRuns > 20) pChase = 0.08;
-    pChase = Math.min(0.94, Math.max(0.06, pChase));
+    if (remRuns <= 12 && st.wkts <= 7) pChase = 0.90;
+    if (st.wkts >= 9 && remRuns > 20) pChase = 0.06;
+    pChase = Math.min(0.95, Math.max(0.05, pChase));
 
     var chaseOdd = Number((1 / pChase).toFixed(2));
     var defendOdd = Number((1 / (1 - pChase)).toFixed(2));
@@ -729,19 +749,46 @@ function openMatchByIdx(idx) {
 
   function buildFairdealMarkets() {
     var st = liveState;
-    var r = st.runs, ov = st.overs, crr = st.crr || 8.0;
-    var innTag = st.isSecondInn ? "2nd Inn " : "";
-    var proj20 = ov > 0 ? Math.round(r + (20 - Math.min(20, ov)) * (crr * 0.96)) : 172;
-    var proj6 = ov < 6 ? Math.round(r + (6 - ov) * (crr * 1.02)) : 0;
-    var proj10 = ov < 10 ? Math.round(r + (10 - ov) * (crr * 0.96)) : 0;
-    var proj15 = ov < 15 ? Math.round(r + (15 - ov) * (crr * 0.96)) : 0;
-    var fowNext = r + 16;
-
     var list = [];
-    if (proj6 > 0) list.push({ cat: "sessions", name: innTag + "6 Overs Line (" + st.batTeam + ")", no: proj6, yes: proj6 + 1 });
-    if (proj10 > 0) list.push({ cat: "sessions", name: innTag + "10 Overs Line (" + st.batTeam + ")", no: proj10, yes: proj10 + 1 });
-    if (proj15 > 0) list.push({ cat: "sessions", name: innTag + "15 Overs Line (" + st.batTeam + ")", no: proj15, yes: proj15 + 2 });
-    list.push({ cat: "sessions", name: innTag + "20 Overs Line (" + st.batTeam + ")", no: proj20, yes: proj20 + 2 });
+
+    if (!st.started) {
+      var t1_20 = Math.round(115 + st.p1 * 1.08);
+      var t2_20 = Math.round(115 + st.p2 * 1.08);
+      var t1_6 = Math.round(t1_20 * 0.305);
+      var t2_6 = Math.round(t2_20 * 0.305);
+      var t1_10 = Math.round(t1_20 * 0.49);
+      var t2_10 = Math.round(t2_20 * 0.49);
+      var t1_15 = Math.round(t1_20 * 0.72);
+      var t2_15 = Math.round(t2_20 * 0.72);
+
+      list.push({ cat: "sessions", name: "6 Over Runs " + m.t1 + " Adv", no: t1_6, yes: t1_6 + 2 });
+      list.push({ cat: "sessions", name: "6 Over Runs " + m.t2 + " Adv", no: t2_6, yes: t2_6 + 2 });
+      list.push({ cat: "sessions", name: "10 Over Runs " + m.t1 + " Adv", no: t1_10, yes: t1_10 + 2 });
+      list.push({ cat: "sessions", name: "10 Over Runs " + m.t2 + " Adv", no: t2_10, yes: t2_10 + 2 });
+      list.push({ cat: "sessions", name: "15 Over Runs " + m.t1 + " Adv", no: t1_15, yes: t1_15 + 2 });
+      list.push({ cat: "sessions", name: "15 Over Runs " + m.t2 + " Adv", no: t2_15, yes: t2_15 + 2 });
+      list.push({ cat: "sessions", name: "20 Over Runs " + m.t1 + " Adv", no: t1_20, yes: t1_20 + 3 });
+      list.push({ cat: "sessions", name: "20 Over Runs " + m.t2 + " Adv", no: t2_20, yes: t2_20 + 3 });
+      list.push({ cat: "sessions", name: "1 Over Runs " + m.t1 + " Adv", no: st.p1 > 88 ? 8 : 6, yes: st.p1 > 88 ? 9 : 7 });
+      list.push({ cat: "sessions", name: "1 Over Runs " + m.t2 + " Adv", no: st.p2 > 88 ? 8 : 6, yes: st.p2 > 88 ? 9 : 7 });
+      list.push({ cat: "sessions", name: "Fall of 1st Wkt Runs " + m.t1 + " Adv", no: st.p1 > 88 ? 28 : 22, yes: st.p1 > 88 ? 29 : 23 });
+      list.push({ cat: "sessions", name: "Fall of 1st Wkt Runs " + m.t2 + " Adv", no: st.p2 > 88 ? 28 : 22, yes: st.p2 > 88 ? 29 : 23 });
+      list.push({ cat: "oddeven", name: "20 Over Odd/Even (" + m.t1 + ")", no: "EVEN", yes: "ODD", noRate: 1.96, yesRate: 1.96 });
+      return list;
+    }
+
+    var r = st.runs, ov = st.overs, crr = st.crr || 8.5;
+    var innTag = st.isSecondInn ? "2nd Inn " : "";
+    var proj20 = ov > 0 ? Math.round(r + (20 - Math.min(20, ov)) * (crr * 0.98)) : 185;
+    var proj6 = ov < 6 ? Math.round(r + (6 - ov) * (crr * 1.02)) : 0;
+    var proj10 = ov < 10 ? Math.round(r + (10 - ov) * (crr * 0.98)) : 0;
+    var proj15 = ov < 15 ? Math.round(r + (15 - ov) * (crr * 0.98)) : 0;
+    var fowNext = r + 18;
+
+    if (proj6 > 0) list.push({ cat: "sessions", name: innTag + "6 Over Runs (" + st.batTeam + ")", no: proj6, yes: proj6 + 2 });
+    if (proj10 > 0) list.push({ cat: "sessions", name: innTag + "10 Over Runs (" + st.batTeam + ")", no: proj10, yes: proj10 + 2 });
+    if (proj15 > 0) list.push({ cat: "sessions", name: innTag + "15 Over Runs (" + st.batTeam + ")", no: proj15, yes: proj15 + 2 });
+    list.push({ cat: "sessions", name: innTag + "20 Over Runs (" + st.batTeam + ")", no: proj20, yes: proj20 + 2 });
     list.push({ cat: "sessions", name: "Fall of " + (st.wkts + 1) + " Wkt (" + st.batTeam + ")", no: fowNext, yes: fowNext + 1 });
 
     st.batters.forEach(function(b) {
@@ -752,10 +799,9 @@ function openMatchByIdx(idx) {
     list.push({ cat: "oddeven", name: "20 Over Odd/Even (" + st.batTeam + ")", no: "EVEN", yes: "ODD", noRate: 1.96, yesRate: 1.96 });
     return list;
   }
-
   function renderMarkets(o1, o2, sessions, ballsArr) {
     if (!ballsArr || !ballsArr.length) {
-      document.getElementById('recentBalls').innerHTML = '<span style="color:#94a3b8;font-size:10px">Waiting for ball</span>';
+      document.getElementById('recentBalls').innerHTML = '<span style="color:#94a3b8;font-size:10px">Pre-Match Active</span>';
     } else {
       document.getElementById('recentBalls').innerHTML = ballsArr.slice(-6).map(function(v) {
         var s = String(v).toUpperCase();
@@ -766,27 +812,36 @@ function openMatchByIdx(idx) {
     var fl = (prevO1 && prevO1 !== o1) ? " flash" : "";
     prevO1 = o1;
     var n1 = Number(o1), n2 = Number(o2);
-    var lay1 = (n1 + (n1 > 3 ? 0.05 : 0.02)).toFixed(2);
-    var lay2 = (n2 + (n2 > 3 ? 0.05 : 0.02)).toFixed(2);
+    var lay1 = (n1 + (n1 > 3 ? 0.10 : 0.01)).toFixed(2);
+    var lay2 = (n2 + (n2 > 3 ? 0.10 : 0.01)).toFixed(2);
 
     var bm1Back = Math.max(5, Math.round((n1 - 1) * 100));
-    var bm1Lay = bm1Back + (bm1Back > 150 ? 15 : 2);
+    var bm1Lay = bm1Back + (bm1Back > 150 ? 35 : 4);
     var bm2Back = Math.max(5, Math.round((n2 - 1) * 100));
-    var bm2Lay = bm2Back + (bm2Back > 150 ? 15 : 2);
+    var bm2Lay = bm2Back + (bm2Back > 150 ? 35 : 4);
 
     var oddsHtml =
-      "<div class='sec-hdr' style='background:#0f172a;border-top:1px solid #334155'><span>🏆 MATCH ODDS <small style='color:#4ade80'>Min 100 - Max 100k</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
+      "<div class='sec-hdr' style='background:#0f172a;border-top:1px solid #334155'><span>🏆 MATCH ODDS <small style='color:#4ade80'>Min 100 - Max 10k</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
       "<div class='orow'><div class='orow-lbl'><b>" + t1Safe + "</b></div><div class='orow-btns'><button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>Back</small></button><button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<br><small>Lay</small></button></div></div>" +
       "<div class='orow'><div class='orow-lbl'><b>" + t2Safe + "</b></div><div class='orow-btns'><button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>Back</small></button><button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<br><small>Lay</small></button></div></div>" +
 
-      "<div class='sec-hdr' style='background:#0f172a;margin-top:4px'><span>📘 BOOKMAKER <small style='color:#facc15'>0% Comm</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
+      "<div class='sec-hdr' style='background:#0f172a;margin-top:4px'><span>📘 BOOKMAKER <small style='color:#facc15'>Min 100 - Max 50k</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
       "<div class='orow'><div class='orow-lbl'><b>" + t1Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='" + t1Safe + " [BM] Back' data-odd='" + (1 + bm1Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Back + "<br><small>Back</small></button><button class='lay' data-sel='" + t1Safe + " [BM] Lay' data-odd='" + (1 + bm1Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Lay + "<br><small>Lay</small></button></div></div>" +
-      "<div class='orow'><div class='orow-lbl'><b>" + t2Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='" + t2Safe + " [BM] Back' data-odd='" + (1 + bm2Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Back + "<br><small>Back</small></button><button class='lay' data-sel='" + t2Safe + " [BM] Lay' data-odd='" + (1 + bm2Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Lay + "<br><small>Lay</small></button></div></div>" +
+      "<div class='orow'><div class='orow-lbl'><b>" + t2Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='" + t2Safe + " [BM] Back' data-odd='" + (1 + bm2Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Back + "<br><small>Back</small></button><button class='lay' data-sel='" + t2Safe + " [BM] Lay' data-odd='" + (1 + bm2Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Lay + "<br><small>Lay</small></button></div></div>";
 
+    if (!liveState.started) {
+      oddsHtml +=
+        "<div class='sec-hdr' style='background:#1e293b;margin-top:4px'><span>🪙 TOSS <small style='color:#38bdf8'>Min 100 - Max 50k</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
+        "<div class='orow'><div class='orow-lbl'><b>" + t1Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='Toss " + t1Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>" +
+        "<div class='orow'><div class='orow-lbl'><b>" + t2Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='Toss " + t2Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>";
+    }
+
+    oddsHtml +=
       "<div class='sec-hdr' style='background:#172554;margin-top:4px'><span>🎯 WHO WILL WIN THE MATCH?</span><span>Back</span></div>" +
       "<div style='display:flex;gap:8px;padding:8px;background:#1e293b'><button class='back' style='flex:1;padding:9px' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t1Safe + "<br><b>" + o1 + "</b></button><button class='back' style='flex:1;padding:9px' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t2Safe + "<br><b>" + o2 + "</b></button></div>";
 
     document.getElementById('oddsBox').innerHTML = oddsHtml;
+
     var tabsHtml =
       "<div class='fd-tabs'>" +
       "<button class='fd-tab " + (fancyTab === 'all' ? 'act' : '') + "' onclick=\"setFancyTab('all')\">All</button>" +
@@ -798,7 +853,7 @@ function openMatchByIdx(idx) {
 
     var filtered = sessions.filter(function(x) { return fancyTab === 'all' || x.cat === fancyTab; });
     var fancyHtml = tabsHtml + filtered.map(function(x) {
-      return "<div class='orow'><div class='orow-lbl'><b>" + esc(x.name) + "</b><br><small style='color:#94a3b8'>Min 100 - Max 100k</small></div><div class='orow-btns'><button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button><button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button></div></div>";
+      return "<div class='orow'><div class='orow-lbl'><b>" + esc(x.name) + "</b><br><small style='color:#94a3b8'>Min 100 - Max 25k</small></div><div class='orow-btns'><button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button><button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button></div></div>";
     }).join('');
 
     if (fancyTab === 'all' || fancyTab === 'digit') {
@@ -822,9 +877,22 @@ function openMatchByIdx(idx) {
 
   function refScore() {
     if (!matchId) return;
-    smFetch("/fixtures/" + matchId + "?include=runs,batting,bowling,lineup,balls").then(function(res) {
+    smFetch("/fixtures/" + matchId + "?include=runs,batting,bowling,lineup,balls,odds").then(function(res) {
       var d = res.data;
       if (!d) return;
+
+      if (d.odds && d.odds.length) {
+        var mw = d.odds.find(function(o) { return String(o.market_id) === "1" || (o.name && o.name.toLowerCase().includes("match winner")); });
+        if (mw && mw.bookmaker && mw.bookmaker.length && mw.bookmaker.odds) {
+          var oArr = mw.bookmaker.odds;
+          var oddHome = oArr.find(function(x) { return x.label === "1" || x.label === m.t1; });
+          var oddAway = oArr.find(function(x) { return x.label === "2" || x.label === m.t2; });
+          if (oddHome && oddAway) {
+            liveState.o1 = Number(oddHome.value);
+            liveState.o2 = Number(oddAway.value);
+          }
+        }
+      }
 
       var pMap = {};
       if (d.lineup && d.lineup.length) {
@@ -832,6 +900,7 @@ function openMatchByIdx(idx) {
       }
 
       if (d.runs && d.runs.length) {
+        liveState.started = true;
         var r1 = d.runs.find(function(x) { return x.team_id === d.localteam_id; });
         var r2 = d.runs.find(function(x) { return x.team_id === d.visitorteam_id; });
         if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
@@ -843,79 +912,7 @@ function openMatchByIdx(idx) {
           liveState.wkts = Number(curInn.wickets || 0);
           liveState.overs = Number(curInn.overs || 0);
           var wholeOv = Math.floor(liveState.overs);
-          var ballsPart = Math.round((liveState.overs - wholeOv) * 10);
-          var bowledBalls = wholeOv * 6 + ballsPart;
-          liveState.remBalls = Math.max(0, 120 - bowledBalls);
-          liveState.crr = bowledBalls > 0 ? Number(((liveState.runs / bowledBalls) * 6).toFixed(2)) : 8.2;
-          liveState.batTeam = (curInn.team_id === d.localteam_id) ? m.t1 : m.t2;
 
-          if (d.runs.length >= 2 && r1 && r2) {
-            liveState.isSecondInn = true;
-            var firstInnRuns = (curInn.team_id === r2.team_id) ? Number(r1.score) : Number(r2.score);
-            liveState.target = firstInnRuns + 1;
-          }
-          calcSmartOdds();
-        }
-      }
-
-      var statusLine = d.note || d.status || "In Play";
-      if (liveState.overs > 0) {
-        statusLine = "CRR: " + liveState.crr + (liveState.isSecondInn ? " | RRR: " + liveState.rrr : "") + "<br>" + statusLine;
-      }
-      document.getElementById('mvSt').innerHTML = statusLine;
-
-      if (d.balls && d.balls.length) {
-        liveBalls = d.balls.slice(-6).map(function(bl) {
-          if (bl.score && bl.score.is_wicket) return "W";
-          if (bl.score && bl.score.four) return "4";
-          if (bl.score && bl.score.six) return "6";
-          return bl.score ? String(bl.score.runs) : "0";
-        });
-      }
-
-      if (d.batting && d.batting.length) {
-        var outBats = d.batting.filter(function(b) { return b.fow_score; });
-        var lastOut = outBats.at(-1);
-        var lastFow = lastOut ? Number(lastOut.fow_score || 0) : 0;
-        var pRuns = Math.max(0, liveState.runs - lastFow);
-        document.getElementById('mvPship').innerText = "Partnership: " + pRuns + " runs";
-        document.getElementById('mvLastWkt').innerText = lastOut
-          ? ("Last Wkt: " + (pMap[lastOut.player_id] || "Batter") + " (" + lastOut.score + ")")
-          : "Last Wkt: None";
-
-        var activeBat = d.batting.filter(function(b) { return b.active || !b.fow_score; }).slice(-2);
-        if (!activeBat.length) activeBat = d.batting.slice(-2);
-        liveState.batters = activeBat.map(function(b) {
-          return { name: pMap[b.player_id] || ("Batter " + b.player_id), runs: Number(b.score || 0) };
-        });
-        document.getElementById('battersBody').innerHTML = activeBat.map(function(b) {
-          var nm = pMap[b.player_id] || ("Batter " + b.player_id);
-          return "<tr><td><b>" + esc(nm) + "*</b></td><td>" + (b.score || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.four_x || 0) + "/" + (b.six_x || 0) + "</td><td>" + (b.rate || 0) + "</td></tr>";
-        }).join('');
-      } else {
-        document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Match has not started yet</td></tr>';
-      }
-
-      if (d.bowling && d.bowling.length) {
-        var bw = d.bowling.at(-1);
-        var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
-        document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.wickets || 0) + "</td></tr>";
-      } else {
-        document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for innings to begin</td></tr>';
-      }
-
-      renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
-    });
-  }
-
-  refFastLine();
-  refScore();
-  clearInterval(rateTimer);
-  clearInterval(scoreTimer);
-  rateTimer = setInterval(refFastLine, 2500);
-  scoreTimer = setInterval(refScore, 15000);
-  go('matchView');
-}
 function setFilter(f, btn) {
   matchFilter = f;
   document.querySelectorAll('.ftab').forEach(function(b) { b.classList.remove('act'); });
