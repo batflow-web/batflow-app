@@ -10,8 +10,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', 'Segoe UI', Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: #eef1f5; color: #1e293b; padding-bottom: 72px; overflow-x: hidden; font-size: 13px; }
   .hide { display: none !important; }
-
-  /* Header & Top Action Buttons */
   .hdr { background: linear-gradient(180deg, #06152d, #0f2c59); color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
   .logo { font-size: 23px; font-weight: 900; font-style: italic; letter-spacing: -0.5px; cursor: pointer; color: #fff; line-height: 1; }
   .logo span { display: block; font-size: 9px; color: #4ade80; font-style: italic; font-weight: 700; margin-top: 2px; }
@@ -19,7 +17,6 @@
   .bal-box { text-align: right; font-size: 11px; line-height: 1.25; }
   .bal-box b { color: #facc15; font-size: 12px; }
   .exp-txt { color: #fca5a5; font-weight: 700; }
-
   .top-actions { display: flex; gap: 8px; padding: 8px 10px; background: #091a36; }
   .tbtn { flex: 1; padding: 10px 8px; border: none; border-radius: 24px; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; text-align: center; letter-spacing: 0.3px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
   .tbtn:active { transform: scale(0.97); }
@@ -27,21 +24,15 @@
   .r { background: linear-gradient(180deg, #ef4444, #991b1b); }
   .b { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
   .y { background: linear-gradient(180deg, #facc15, #ca8a04); color: #000; }
-
-  /* News & Back Bars */
   .news { background: #132a4e; color: #fff; padding: 6px 10px; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid rgba(255,255,255,0.1); }
   .back-bar { background: #1e293b; color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; position: sticky; top: 48px; z-index: 90; }
   .back-btn { background: #334155; color: #fff; border: 1px solid #475569; padding: 5px 12px; border-radius: 4px; font-weight: 800; font-size: 11px; cursor: pointer; }
-
-  /* Cards & Match List */
   .card, .ubox { background: #ffffff; color: #1e293b; margin: 8px 10px; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
   .m-row { background: #fff; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-  .m-row:active { background: #f8fafc; }
   .m-tags { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; font-size: 10px; font-weight: 800; }
   .tag-pill { padding: 1px 5px; border-radius: 3px; color: #fff; font-size: 9px; }
   .b-live { background: #16a34a; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 800; }
   .b-up { background: #0284c7; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 800; }
-   /* Live Stadium Scorecard (Screenshot Style) */
   .stadium { background: linear-gradient(180deg, #0b2418, #071911); color: #fff; padding: 10px; border-bottom: 2px solid #16a34a; }
   .sc-tbl { width: 100%; font-size: 11px; margin-top: 6px; border-collapse: collapse; background: rgba(0,0,0,0.45); }
   .sc-tbl th { color: #86efac; text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,0.15); font-weight: 700; }
@@ -50,47 +41,33 @@
   .ball { display: inline-block; width: 19px; height: 19px; line-height: 19px; text-align: center; border-radius: 50%; font-size: 10px; font-weight: 800; margin: 0 1px; background: #334155; color: #fff; }
   .b4 { background: #16a34a; } .b6 { background: #2563eb; } .bw { background: #dc2626; }
   .pship-bar { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); }
-
-  /* Market Headers & Back/Lay Rows (Screenshot Light Theme) */
   .sec-hdr { background: linear-gradient(90deg, #1b365d, #27497a); color: #fff; padding: 7px 10px; font-weight: 800; font-size: 12px; display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
   .sub-bar { background: #dbeafe; color: #1e3a8a; padding: 4px 10px; font-size: 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; }
   .cashout-btn { background: #475569; color: #fff; border: none; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 800; cursor: pointer; margin-left: 6px; }
   .cashout-btn.active { background: #16a34a; }
-
   .orow { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #ffffff; border-bottom: 1px solid #e2e8f0; color: #0f172a; gap: 6px; position: relative; }
   .orow-lbl { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
   .orow-lbl small { display: block; font-size: 10px; color: #2563eb; font-weight: 600; margin-top: 2px; }
   .pnl-tag { font-size: 11px; font-weight: 800; margin-top: 2px; display: inline-block; cursor: pointer; }
   .orow-btns { display: flex; gap: 4px; flex-shrink: 0; position: relative; }
-
   .back { background: #72bbef; color: #000; border: none; border-radius: 4px; padding: 5px 6px; font-weight: 800; min-width: 68px; cursor: pointer; font-size: 13px; line-height: 1.1; text-align: center; }
   .lay { background: #faa9ba; color: #000; border: none; border-radius: 4px; padding: 5px 6px; font-weight: 800; min-width: 68px; cursor: pointer; font-size: 13px; line-height: 1.1; text-align: center; }
   .back small, .lay small { display: block; font-size: 9px; font-weight: 600; color: #1e293b; margin-top: 1px; }
-
-  /* Suspended Overlay (Screenshot Style) */
-  .susp-mask { position: absolute; inset: 0; background: rgba(71, 85, 105, 0.86); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; border-radius: 4px; letter-spacing: 0.5px; z-index: 5; backdrop-filter: blur(1px); }
-
+  .susp-mask { position: absolute; inset: 0; background: rgba(71, 85, 105, 0.88); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; border-radius: 4px; letter-spacing: 0.5px; z-index: 5; }
   @keyframes blinkOdds { 0% { filter: brightness(1.25); transform: scale(1.03); } 100% { filter: brightness(1); transform: scale(1); } }
   .flash { animation: blinkOdds 0.4s ease; }
-
-  /* Tabs, Inputs & Bottom Navigation */
   input, select, textarea { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-size: 13px; }
   .ftabs, .fd-tabs, .adm-tabs { display: flex; gap: 5px; padding: 7px 8px; background: #e2e8f0; overflow-x: auto; border-bottom: 1px solid #cbd5e1; }
   .ftab, .fd-tab, .admtab { padding: 6px 12px; border-radius: 4px; border: 1px solid #94a3b8; background: #fff; color: #1e293b; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
   .ftab.act, .fd-tab.act, .admtab.act { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
-
   .nav { position: fixed; bottom: 0; width: 100%; background: #0b1d3a; color: #cbd5e1; display: flex; justify-content: space-around; padding: 6px 0; font-size: 10px; font-weight: 700; z-index: 100; border-top: 2px solid #1e3a8a; }
   .nav div { text-align: center; cursor: pointer; flex: 1; }
-
-  /* Toast, Bet Slip & Run Book Modal */
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 9px 18px; border-radius: 6px; font-size: 12px; font-weight: 800; z-index: 9999; box-shadow: 0 4px 15px rgba(0,0,0,0.35); max-width: 92%; text-align: center; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
   .sheet { width: 100%; max-width: 480px; background: #fff; border-top: 4px solid #1e3a8a; border-radius: 14px 14px 0 0; padding: 14px; color: #0f172a; box-shadow: 0 -6px 20px rgba(0,0,0,0.4); }
   .qchips { display: flex; gap: 5px; margin: 6px 0; }
   .qchip { flex: 1; background: #e2e8f0; border: 1px solid #94a3b8; color: #0f172a; padding: 7px 4px; border-radius: 5px; font-weight: 800; font-size: 12px; cursor: pointer; }
-
-  /* In-App Support Chat */
-  .chat-box { height: 310px; overflow-y: auto; background: #f1f5f9; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 8px; }
+  .chat-box { height: 290px; overflow-y: auto; background: #f1f5f9; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 8px; }
   .msg-u { align-self: flex-end; background: #1e3a8a; color: #fff; padding: 8px 11px; border-radius: 12px 12px 2px 12px; max-width: 80%; font-size: 12px; }
   .msg-a { align-self: flex-start; background: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 11px; border-radius: 12px 12px 12px 2px; max-width: 80%; font-size: 12px; }
   .msg-time { display: block; font-size: 9px; opacity: 0.7; margin-top: 3px; text-align: right; }
@@ -99,7 +76,6 @@
 <body>
 <div id="toast" class="hide"></div>
 
-<!-- AUTH SCREEN -->
 <div id="auth" style="background:linear-gradient(180deg,#06152d,#0f2c59);min-height:100vh;padding:35px 16px;color:#fff;text-align:center">
   <div class="logo" style="font-size:38px">batflow <span>Let's Play</span></div>
   <p style="font-size:11px;margin:8px 0 18px;color:#93c5fd;letter-spacing:1px;font-weight:700">CRICKET EXCHANGE & SPORTSBOOK</p>
@@ -118,7 +94,6 @@
   </div>
 </div>
 
-<!-- MAIN USER APP -->
 <div id="app" class="hide">
   <div class="hdr">
     <div class="logo" onclick="go('home')">batflow <span>Let's Play</span></div>
@@ -136,7 +111,6 @@
 
   <div class="news" id="newsTicker">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • LIVE EXCHANGE ACTIVE!</div>
 
-  <!-- HOME / MATCHES -->
   <div id="home">
     <div class="sec-hdr" style="margin-top:0">
       <span>🏏 CRICKET EXCHANGE</span>
@@ -150,7 +124,6 @@
     <div id="liveBox"></div>
   </div>
 
-  <!-- LIVE MATCH VIEW -->
   <div id="matchView" class="hide">
     <div class="back-bar">
       <button class="back-btn" onclick="goBack()">← BACK</button>
@@ -194,7 +167,7 @@
     <div id="oddsBox"></div>
     <div id="fancyBox"></div>
   </div>
-  <!-- BET SLIP MODAL (Auto-Hedge Removed) -->
+
   <div id="slipOverlay" class="modal-bg hide" onclick="if(event.target===this)closeSlip()">
     <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px">
@@ -221,7 +194,6 @@
     </div>
   </div>
 
-  <!-- FANCY RUN BOOK POPUP (Screenshot Style) -->
   <div id="bookOverlay" class="modal-bg hide" style="align-items:center" onclick="if(event.target===this)closeBook()">
     <div class="sheet" style="border-radius:10px;max-width:340px;margin:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;color:#fff;padding:8px 12px;margin:-14px -14px 10px;border-radius:6px 6px 0 0">
@@ -235,7 +207,6 @@
     </div>
   </div>
 
-  <!-- ACCOUNT / PROFILE -->
   <div id="prof" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>MY ACCOUNT & REFER</b><span></span></div>
     <div class="card" style="border-left:4px solid #16a34a">
@@ -262,7 +233,6 @@
     </div>
   </div>
 
-  <!-- DEPOSIT -->
   <div id="dep" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>DEPOSIT POINTS</b><button onclick="loadPayCloud();sync(0)" style="background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:800">↻ REFRESH</button></div>
     <div class="card">
@@ -275,7 +245,6 @@
     </div>
   </div>
 
-  <!-- WITHDRAWAL -->
   <div id="with" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>WITHDRAWAL</b><span></span></div>
     <div class="card">
@@ -299,13 +268,11 @@
     <div class="card"><b>✅ Saved Payout Accounts</b><div id="savedAccList" style="font-size:12px;margin-top:6px"></div></div>
   </div>
 
-  <!-- MY BETS HISTORY -->
   <div id="bets" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>MY BETS HISTORY</b><span></span></div>
     <div class="card"><div id="bList" style="font-size:12px"></div></div>
   </div>
 
-  <!-- IN-APP SUPPORT CHAT (User <-> Admin) -->
   <div id="chat" class="hide">
     <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>24x7 ADMIN SUPPORT CHAT</b><button onclick="sync(0)" style="background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:800">↻ Refresh</button></div>
     <div class="card">
@@ -317,7 +284,6 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
   <div class="nav">
     <div onclick="go('home')">🏆<br>Sports</div>
     <div onclick="go('home');setFilter('live',null)">⏱️<br>In-Play</div>
@@ -327,7 +293,6 @@
   </div>
 </div>
 
-<!-- MASTER ADMIN PANEL (Section-Wise Tabs) -->
 <div id="adm" class="hide" style="padding-bottom:30px">
   <div class="hdr">
     <b style="color:#facc15;font-size:15px">MASTER ADMIN PANEL</b>
@@ -337,7 +302,6 @@
     </div>
   </div>
 
-  <!-- Admin Category Tabs -->
   <div class="adm-tabs">
     <button class="admtab act" onclick="setAdmTab('ov', this)">📊 Overview</button>
     <button class="admtab" onclick="setAdmTab('pay', this)">💳 Payments</button>
@@ -346,7 +310,6 @@
     <button class="admtab" onclick="setAdmTab('sup', this)">💬 Support Chat</button>
   </div>
 
-  <!-- SECTION 1: OVERVIEW & SETTINGS -->
   <div id="adm_ov">
     <div id="aStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px"></div>
     <div class="card">
@@ -361,7 +324,6 @@
     </div>
   </div>
 
-  <!-- SECTION 2: PAYMENTS (Bank/UPI + Pending Deposits & Withdrawals) -->
   <div id="adm_pay" class="hide">
     <div class="card">
       <b style="color:#1e3a8a">🏦 Official Deposit Bank & UPI Settings</b>
@@ -375,7 +337,6 @@
     <div id="aW"></div>
   </div>
 
-  <!-- SECTION 3: MARKETS, MANUAL SUSPEND & BET SETTLEMENT -->
   <div id="adm_mkt" class="hide">
     <div class="card">
       <b style="color:#1e3a8a">⏸️ Manual Session / Market Suspend Control</b>
@@ -401,7 +362,6 @@
     <div id="aB"></div>
   </div>
 
-  <!-- SECTION 4: ALL USERS LIST -->
   <div id="adm_usr" class="hide">
     <div class="card" style="padding:8px 10px">
       <input id="usrSearchInp" style="margin:0" placeholder="🔍 Search user by username..." oninput="renderA()">
@@ -409,7 +369,6 @@
     <div id="aUsers"></div>
   </div>
 
-  <!-- SECTION 5: IN-APP SUPPORT CHAT INBOX -->
   <div id="adm_sup" class="hide">
     <div class="card">
       <b style="color:#1e3a8a">💬 User Support Inbox</b>
@@ -425,7 +384,8 @@
   </div>
 </div>
 
- <script>
+
+<script>
 const CLOUD = "https://firebaseio.com";
 const PAY_CLOUD = "https://firebaseio.com";
 
@@ -541,7 +501,6 @@ function go(s) {
   if (s !== curSec) history.pushState({ sec: s }, "", "#" + s);
   showSec(s);
 }
-
 async function loadPayCloud() {
   if (PAY_CLOUD === "https://firebaseio.com") return;
   try {
@@ -600,7 +559,8 @@ async function sync(push) {
   if (me && db.u[me]) renderU();
   else if (!document.getElementById('adm').classList.contains('hide')) renderA();
 }
-  function startCloudLoop() {
+
+function startCloudLoop() {
   clearInterval(cloudTimer);
   cloudTimer = setInterval(function() {
     if (!document.hidden) sync(0);
@@ -724,7 +684,6 @@ function copyRef() {
   toast("Referral Code Copied: " + me.toUpperCase());
 }
 
-/* IN-APP SUPPORT CHAT FUNCTIONS */
 function nowTimeStr() {
   return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 }
@@ -811,7 +770,6 @@ async function smFetch(endpoint) {
   }
 }
 
-/* FANCY POSITION & RUN BOOK P&L CALCULATOR */
 function parseFancyBet(sel) {
   var m = String(sel || "").match(/^(.*) (YES|NO) \((\d+)\)$/);
   if (!m) return null;
@@ -868,7 +826,6 @@ function closeBook() {
   document.getElementById('bookOverlay').classList.add('hide');
 }
 
-/* MATCH ODDS CASHOUT / LOSS CUT AT PRESENT RATE */
 function getMatchOddsPosition(mid, t1, t2, o1, o2) {
   var bets = (db.b || []).filter(function(b) {
     if (b.u !== me || b.st !== "UNSETTLED" || String(b.mid) !== String(mid)) return false;
@@ -930,7 +887,7 @@ function doMatchCashout(t1, t2, o1, o2) {
   if (curLiveRef) curLiveRef.refresh();
 }
 
-/* 2-SECOND FAST SESSION AUTO-SETTLEMENT */
+
 var sessionSettleTimers = {};
 function scheduleFastSessionSettle(mid, mktName, actualRuns) {
   var key = String(mid) + "_" + mktName;
@@ -952,7 +909,7 @@ function scheduleFastSessionSettle(mid, mktName, actualRuns) {
       sync(1);
       toast("⚡ Session Settled (" + mktName + ": " + actualRuns + " Runs)!");
     }
-  }, 1800); // Settles within 2 seconds
+  }, 1800);
 }
 
 function autoSettleSportmonks(fixtures) {
@@ -1011,8 +968,7 @@ function autoSettleSportmonks(fixtures) {
   if (settledAny) sync(1);
 }
 
-
-  function isMarketSuspended(mktName, liveState) {
+function isMarketSuspended(mktName, liveState) {
   if (db.susp && db.susp.global) return "SUSPENDED";
   if (liveState && liveState.autoSuspReason) return liveState.autoSuspReason;
   var keys = (db.susp && db.susp.keys) ? db.susp.keys : [];
@@ -1175,117 +1131,8 @@ function openMatchByIdx(idx) {
     return list;
   }
 
-    function renderMarkets(o1, o2, sessions, ballsArr) {
-    if (!ballsArr || !ballsArr.length) {
-      document.getElementById('recentBalls').innerHTML = '<span style="color:#94a3b8;font-size:10px">Pre-Match Active</span>';
-    } else {
-      document.getElementById('recentBalls').innerHTML = '<span style="background:#16a34a;color:#fff;padding:2px 6px;border-radius:3px;font-weight:800">Recent</span>' +
-        ballsArr.slice(-6).map(function(v) {
-          var s = String(v).toUpperCase();
-          return '<span class="ball ' + (s.includes('4') ? 'b4' : s.includes('6') ? 'b6' : s.includes('W') ? 'bw' : '') + '">' + esc(s) + '</span>';
-        }).join('');
-    }
 
-    var fl = (prevO1 && prevO1 !== o1) ? " flash" : "";
-    prevO1 = o1;
-    var n1 = Number(o1), n2 = Number(o2);
-    var lay1 = (n1 + (n1 > 3 ? 0.10 : 0.01)).toFixed(2);
-    var lay2 = (n2 + (n2 > 3 ? 0.10 : 0.01)).toFixed(2);
-
-    var bm1Back = Math.max(5, Math.round((n1 - 1) * 100));
-    var bm1Lay = bm1Back + (bm1Back > 150 ? 35 : 4);
-    var bm2Back = Math.max(5, Math.round((n2 - 1) * 100));
-    var bm2Lay = bm2Back + (bm2Back > 150 ? 35 : 4);
-
-    var moSusp = isMarketSuspended("Match Odds", liveState);
-    var bmSusp = isMarketSuspended("Bookmaker", liveState);
-    var moPos = getMatchOddsPosition(matchId, m.t1, m.t2, o1, o2);
-
-    var cashoutHtml = moPos
-      ? "<button class='cashout-btn active' onclick=\"doMatchCashout('" + t1Safe + "','" + t2Safe + "'," + o1 + "," + o2 + ")\">CASHOUT (" + (moPos.cashoutPnl >= 0 ? "+" : "") + "₹" + moPos.cashoutPnl + ")</button>"
-      : "<button class='cashout-btn' onclick=\"toast('Place a Match Odds bet first to Cashout', true)\">CASHOUT</button>";
-
-    var t1PosTxt = moPos ? ("<small style='color:" + (moPos.pnl1 >= 0 ? "#16a34a" : "#dc2626") + "'>→ " + (moPos.pnl1 >= 0 ? "+" : "") + moPos.pnl1 + "</small>") : "";
-    var t2PosTxt = moPos ? ("<small style='color:" + (moPos.pnl2 >= 0 ? "#16a34a" : "#dc2626") + "'>→ " + (moPos.pnl2 >= 0 ? "+" : "") + moPos.pnl2 + "</small>") : "";
-
-    var oddsHtml =
-      "<div class='sec-hdr'><span>🏆 MATCH ODDS " + cashoutHtml + "</span><span style='font-size:10px;color:#fde047'>Min/Max 100-25k</span></div>" +
-      "<div class='sub-bar'><span>Market Exposure: " + (moPos ? "₹" + moPos.lockedExp : "₹0") + "</span><span style='display:flex;gap:42px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
-      "<div class='orow'><div class='orow-lbl'>" + t1Safe + t1PosTxt + "</div><div class='orow-btns'>" +
-        (moSusp ? "<div class='susp-mask'>" + esc(moSusp) + "</div>" : "") +
-        "<button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>10000</small></button>" +
-        "<button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<br><small>10000</small></button>" +
-      "</div></div>" +
-      "<div class='orow'><div class='orow-lbl'>" + t2Safe + t2PosTxt + "</div><div class='orow-btns'>" +
-        (moSusp ? "<div class='susp-mask'>" + esc(moSusp) + "</div>" : "") +
-        "<button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>10000</small></button>" +
-        "<button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<br><small>10000</small></button>" +
-      "</div></div>" +
-
-      "<div class='sec-hdr'><span>📘 BOOKMAKER</span><span style='font-size:10px;color:#fde047'>Min/Max 100-100k</span></div>" +
-      "<div class='sub-bar'><span>0% Commission • Fast Bet</span><span style='display:flex;gap:42px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
-      "<div class='orow'><div class='orow-lbl'>" + t1Safe + "</div><div class='orow-btns'>" +
-        (bmSusp ? "<div class='susp-mask'>" + esc(bmSusp) + "</div>" : "") +
-        "<button class='back' data-sel='" + t1Safe + " [BM] Back' data-odd='" + (1 + bm1Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Back + "<br><small>100000</small></button>" +
-        "<button class='lay' data-sel='" + t1Safe + " [BM] Lay' data-odd='" + (1 + bm1Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Lay + "<br><small>100000</small></button>" +
-      "</div></div>" +
-      "<div class='orow'><div class='orow-lbl'>" + t2Safe + "</div><div class='orow-btns'>" +
-        (bmSusp ? "<div class='susp-mask'>" + esc(bmSusp) + "</div>" : "") +
-        "<button class='back' data-sel='" + t2Safe + " [BM] Back' data-odd='" + (1 + bm2Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Back + "<br><small>100000</small></button>" +
-        "<button class='lay' data-sel='" + t2Safe + " [BM] Lay' data-odd='" + (1 + bm2Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Lay + "<br><small>100000</small></button>" +
-      "</div></div>";
-
-    if (!liveState.started) {
-      oddsHtml +=
-        "<div class='sec-hdr'><span>🪙 TOSS</span><span style='font-size:10px;color:#fde047'>Min/Max 100-50k</span></div>" +
-        "<div class='orow'><div class='orow-lbl'>" + t1Safe + "</div><div class='orow-btns'><button class='back' data-sel='Toss " + t1Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>" +
-        "<div class='orow'><div class='orow-lbl'>" + t2Safe + "</div><div class='orow-btns'><button class='back' data-sel='Toss " + t2Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>";
-    }
-
-    oddsHtml +=
-      "<div class='sec-hdr'><span>🎯 WHO WILL WIN THE MATCH?</span><span style='font-size:10px;color:#fde047'>Back</span></div>" +
-      "<div style='display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #cbd5e1;position:relative'>" +
-        (moSusp ? "<div class='susp-mask'>" + esc(moSusp) + "</div>" : "") +
-        "<button class='back' style='flex:1;padding:9px' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t1Safe + "<br><b>" + o1 + "</b></button>" +
-        "<button class='back' style='flex:1;padding:9px' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t2Safe + "<br><b>" + o2 + "</b></button>" +
-      "</div>";
-
-    document.getElementById('oddsBox').innerHTML = oddsHtml;
-
-    var tabsHtml =
-      "<div class='sec-hdr'><span>⚡ Fancy Bet</span><span style='display:flex;gap:42px;padding-right:18px;font-size:11px'><span>No</span><span>Yes</span></span></div>" +
-      "<div class='fd-tabs'>" +
-      "<button class='fd-tab " + (fancyTab === 'all' ? 'act' : '') + "' onclick=\"setFancyTab('all')\">All</button>" +
-      "<button class='fd-tab " + (fancyTab === 'sessions' ? 'act' : '') + "' onclick=\"setFancyTab('sessions')\">Sessions</button>" +
-      "<button class='fd-tab " + (fancyTab === 'player' ? 'act' : '') + "' onclick=\"setFancyTab('player')\">W/P Market</button>" +
-      "<button class='fd-tab " + (fancyTab === 'oddeven' ? 'act' : '') + "' onclick=\"setFancyTab('oddeven')\">Odd/Even</button>" +
-      "<button class='fd-tab " + (fancyTab === 'xtra' ? 'act' : '') + "' onclick=\"setFancyTab('xtra')\">Xtra Market</button>" +
-      "<button class='fd-tab " + (fancyTab === 'digit' ? 'act' : '') + "' onclick=\"setFancyTab('digit')\">Last Digit</button>" +
-      "</div>";
-
-    var filtered = sessions.filter(function(x) { return fancyTab === 'all' || x.cat === fancyTab; });
-    var fancyHtml = tabsHtml + filtered.map(function(x) {
-      var sMask = isMarketSuspended(x.name, liveState);
-      var fStats = getFancyMarketStats(matchId, x.name);
-      var pnlLine = "";
-      if (fStats) {
-        var displayVal = fStats.minPnl >= 0 ? ("+" + fStats.minPnl) : fStats.minPnl;
-        var pCol = fStats.minPnl >= 0 ? "#16a34a" : "#dc2626";
-        pnlLine = "<span class='pnl-tag' style='color:" + pCol + "' data-mkt='" + esc(x.name) + "' onclick='openFancyBook(this.dataset.mkt)'>→ " + displayVal + " (Book)</span>";
-      }
-      return "<div class='orow'><div class='orow-lbl'>" + esc(x.name) + (pnlLine ? "<br>" + pnlLine : "") + "<small>Min Max 100-50k</small></div><div class='orow-btns'>" +
-        (sMask ? "<div class='susp-mask'>" + esc(sMask) + "</div>" : "") +
-        "<button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button>" +
-        "<button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button>" +
-      "</div></div>";
-    }).join('');
-
-    if (fancyTab === 'all' || fancyTab === 'digit') {
-      var dMask = isMarketSuspended("Last Digit", liveState);
-      fancyHtml += "<div class='sec-hdr'><span>🔢 20 OVER LAST DIGIT (" + esc(liveState.batTeam) + ")</span><span>Back (9.80)</span></div><div style='display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;background:#fff;position:relative'>";
-      if (dMask) fancyHtml += "<div class='susp-mask'>" + esc(dMask) + "</div>";
-      for (var d = 0; d <= 9; d++) {
-         function renderMarkets(o1, o2, sessions, ballsArr) {
+  function renderMarkets(o1, o2, sessions, ballsArr) {
     if (!ballsArr || !ballsArr.length) {
       document.getElementById('recentBalls').innerHTML = '<span style="color:#94a3b8;font-size:10px">Pre-Match Active</span>';
     } else {
@@ -1382,7 +1229,7 @@ function openMatchByIdx(idx) {
   }
 
   function refFastLine() {
-     function refScore() {
+  function refScore() {
     if (!matchId) return;
     smFetch("/fixtures/" + matchId + "?include=runs,batting,bowling,lineup,balls,odds").then(function(res) {
       var d = res.data;
@@ -1437,7 +1284,6 @@ function openMatchByIdx(idx) {
             liveState.target = firstInnRuns + 1;
           }
 
-          /* Track over completion for 2-second session auto-settlement */
           var innPrefix = liveState.isSecondInn ? "2nd Inn " : "";
           if (ballsPart === 0 && wholeOv > 0) {
             liveState.overScores[wholeOv] = liveState.runs;
@@ -1575,6 +1421,30 @@ function loadMatches() {
 
   Promise.all([pLive, pFix]).then(function(results) {
     var r0 = results[0], r1 = results[1];
+    var liveArr = (r0 && Array.isArray(r0.data)) ? r0.data : [];
+    var fixArr = (r1 && Array.isArray(r1.data)) ? r1.data : [];
+
+    autoSettleSportmonks(liveArr.concat(fixArr));
+
+    var seenIds = {}, combined = [];
+    liveArr.forEach(function(f) {
+      if (f.status !== "Finished" && !seenIds[f.id]) { seenIds[f.id] = true; combined.push(formatSMFixture(f, true)); }
+    });
+    fixArr.forEach(function(f) {
+      if (f.status !== "Finished" && !seenIds[f.id]) { seenIds[f.id] = true; combined.push(formatSMFixture(f, !!f.live)); }
+    });
+
+    if (!custom.length && !combined.length) {
+      combined = [
+        { id: "demo_1", t1: "India", t2: "Australia", s1: "Yet to bat", s2: "Yet to bat", st: "Advance Match & Session Bets Open", tv: "", ms: "live", sr: "T20 INTERNATIONAL" },
+        { id: "demo_2", t1: "South Africa W", t2: "India W", s1: "Yet to bat", s2: "Yet to bat", st: "In-Play Session Active", tv: "", ms: "live", sr: "WOMENS T20 SERIES" }
+      ];
+    }
+
+    matchCache = custom.concat(combined.slice(0, 40));
+    renderMatchCards();
+  });
+}
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
   document.getElementById('slipSel').innerText = sel;
@@ -1665,7 +1535,6 @@ function confirmBet() {
   };
 
   if (p) {
-    /* Temporarily push to calculate net exposure after hedging */
     db.b.push(newBetObj);
     var nextStats = getFancyMarketStats(matchId, p.market);
     var nextExp = nextStats ? nextStats.exposure : a;
@@ -1675,7 +1544,7 @@ function confirmBet() {
       db.b.pop();
       return toast("Insufficient Balance!", true);
     }
-    db.u[me].bal -= deltaExp; // If deltaExp < 0 (hedged), wallet balance increases immediately!
+    db.u[me].bal -= deltaExp;
     closeSlip();
     renderU();
     sync(1);
@@ -1718,7 +1587,6 @@ function saveUserUpi() {
   sync(1);
   toast("UPI ID Saved!");
 }
-
 function renderU() {
   var u = db.u[me];
   if (!u) return;
@@ -1762,7 +1630,6 @@ function renderU() {
   selPayMethod.innerHTML = opts;
   savedAccList.innerHTML = sh || "<small style='color:#dc2626'>No account added yet. Add below first.</small>";
 
-  /* Calculate net exposure (accounting for hedged fancy markets) */
   var fancyMarketsSeen = {}, exp = 0;
   db.b.filter(function(x) { return x.u === me && x.st === "UNSETTLED"; }).forEach(function(x) {
     var p = parseFancyBet(x.sel);
@@ -1792,7 +1659,6 @@ function renderU() {
     return "<div style='padding:6px 0;border-bottom:1px solid #e2e8f0'><b>" + esc(x.sel) + "</b><br>Stake: ₹" + x.s + " → Return: ₹" + x.w + " • <b style='color:" + stCol + "'>" + x.st + "</b></div>";
   }).join('') || "<div style='text-align:center;color:#64748b;padding:12px'>No bets placed yet</div>";
 
-  /* Render User Chat Box */
   var uChat = document.getElementById('uChatBox');
   if (uChat) {
     var msgs = (db.chat && db.chat[me]) ? db.chat[me] : [];
@@ -1980,7 +1846,7 @@ function renderA() {
     return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>' + esc(u.toUpperCase()) + '</b><div><button onclick="adjBal(\'' + esc(u) + '\',1)" style="background:#16a34a;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">+₹</button> <button onclick="adjBal(\'' + esc(u) + '\',-1)" style="background:#dc2626;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">-₹</button> <button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:800">Pass</button></div></div><div style="font-size:11px;color:#334155;margin:3px 0">Pass: <b style="color:#d97706">' + esc(o.pass || o.p) + '</b> | Bal: <b style="color:#16a34a">₹' + o.bal + '</b></div><small style="color:#64748b">Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#1d4ed8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
   }).join('') || "<div class='card'>No users found</div>";
 
-    var chatSel = document.getElementById('admChatUserSel');
+  var chatSel = document.getElementById('admChatUserSel');
   if (chatSel) {
     var prevVal = chatSel.value;
     var chatUsers = Array.from(new Set(Object.keys(db.chat || {}).concat(uKeys)));
@@ -2055,10 +1921,6 @@ function setB(id, r) {
   sync(1);
   toast("Bet Settled as " + r);
 }
-   window.onerror = function(msg, url, line) {
-  alert("JS Error on Line " + line + ":\n" + msg);
-};
-
 </script>
 </body>
 </html>
