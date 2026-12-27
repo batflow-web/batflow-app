@@ -3,303 +3,458 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#08152b">
+<meta name="theme-color" content="#0b1d3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Batflow - Pro Cricket Exchange</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #0b1120; color: #f8fafc; padding-bottom: 75px; overflow-x: hidden; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', 'Segoe UI', Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #eef1f5; color: #1e293b; padding-bottom: 72px; overflow-x: hidden; font-size: 13px; }
   .hide { display: none !important; }
-  .hdr { background: linear-gradient(90deg, #060d1f, #172554); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #1e293b; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
-  .logo { font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: -0.5px; cursor: pointer; color: #fff; }
-  .logo span { display: block; font-size: 9px; color: #facc15; font-style: normal; font-weight: 700; }
-  .tbtn { flex: 1; padding: 11px; border: none; border-radius: 25px; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; text-align: center; }
+
+  /* Header & Top Action Buttons */
+  .hdr { background: linear-gradient(180deg, #06152d, #0f2c59); color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .logo { font-size: 23px; font-weight: 900; font-style: italic; letter-spacing: -0.5px; cursor: pointer; color: #fff; line-height: 1; }
+  .logo span { display: block; font-size: 9px; color: #4ade80; font-style: italic; font-weight: 700; margin-top: 2px; }
+  .user-pill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #fff; }
+  .bal-box { text-align: right; font-size: 11px; line-height: 1.25; }
+  .bal-box b { color: #facc15; font-size: 12px; }
+  .exp-txt { color: #fca5a5; font-weight: 700; }
+
+  .top-actions { display: flex; gap: 8px; padding: 8px 10px; background: #091a36; }
+  .tbtn { flex: 1; padding: 10px 8px; border: none; border-radius: 24px; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; text-align: center; letter-spacing: 0.3px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
   .tbtn:active { transform: scale(0.97); }
-  .g { background: linear-gradient(180deg, #22c55e, #15803d); }
-  .r { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+  .g { background: linear-gradient(180deg, #34d399, #15803d); }
+  .r { background: linear-gradient(180deg, #ef4444, #991b1b); }
   .b { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
-  .back-bar { background: #1e293b; color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; position: sticky; top: 52px; z-index: 90; }
-  .back-btn { background: #facc15; color: #000; border: none; padding: 5px 12px; border-radius: 5px; font-weight: 800; font-size: 12px; cursor: pointer; }
-  .news { background: #172554; color: #fde047; padding: 6px 12px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #1e3a8a; }
-  .card, .ubox { background: #1e293b; color: #f8fafc; margin: 10px; padding: 14px; border-radius: 10px; border: 1px solid #334155; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
-  .stadium { background: linear-gradient(135deg, #06182c, #064e3b); color: #fff; padding: 12px; border-bottom: 3px solid #facc15; }
-  .sc-tbl { width: 100%; font-size: 11px; margin-top: 8px; border-collapse: collapse; background: rgba(0,0,0,0.55); border-radius: 6px; overflow: hidden; }
-  .sc-tbl th { color: #facc15; text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); }
-  .sc-tbl td { padding: 6px 8px; color: #f8fafc; border-bottom: 1px solid rgba(255,255,255,0.05); }
-  .ball { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; font-size: 10px; font-weight: 800; margin: 0 2px; background: #334155; color: #fff; }
+  .y { background: linear-gradient(180deg, #facc15, #ca8a04); color: #000; }
+
+  /* News & Back Bars */
+  .news { background: #132a4e; color: #fff; padding: 6px 10px; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid rgba(255,255,255,0.1); }
+  .back-bar { background: #1e293b; color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; position: sticky; top: 48px; z-index: 90; }
+  .back-btn { background: #334155; color: #fff; border: 1px solid #475569; padding: 5px 12px; border-radius: 4px; font-weight: 800; font-size: 11px; cursor: pointer; }
+
+  /* Cards & Match List */
+  .card, .ubox { background: #ffffff; color: #1e293b; margin: 8px 10px; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .m-row { background: #fff; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .m-row:active { background: #f8fafc; }
+  .m-tags { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; font-size: 10px; font-weight: 800; }
+  .tag-pill { padding: 1px 5px; border-radius: 3px; color: #fff; font-size: 9px; }
+  .b-live { background: #16a34a; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 800; }
+  .b-up { background: #0284c7; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 800; }
+   /* Live Stadium Scorecard (Screenshot Style) */
+  .stadium { background: linear-gradient(180deg, #0b2418, #071911); color: #fff; padding: 10px; border-bottom: 2px solid #16a34a; }
+  .sc-tbl { width: 100%; font-size: 11px; margin-top: 6px; border-collapse: collapse; background: rgba(0,0,0,0.45); }
+  .sc-tbl th { color: #86efac; text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,0.15); font-weight: 700; }
+  .sc-tbl td { padding: 5px 6px; color: #f8fafc; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .over-strip { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 2px; font-size: 10px; align-items: center; }
+  .ball { display: inline-block; width: 19px; height: 19px; line-height: 19px; text-align: center; border-radius: 50%; font-size: 10px; font-weight: 800; margin: 0 1px; background: #334155; color: #fff; }
   .b4 { background: #16a34a; } .b6 { background: #2563eb; } .bw { background: #dc2626; }
-  .sec-hdr { background: linear-gradient(90deg, #0284c7, #0369a1); color: #fff; padding: 9px 12px; font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .orow { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #1e293b; border-bottom: 1px solid #334155; color: #fff; gap: 8px; }
-  .orow-lbl { flex: 1; min-width: 0; font-size: 13px; }
-  .orow-btns { display: flex; gap: 5px; flex-shrink: 0; }
-  .back { background: #72bbef; color: #000; border: none; border-radius: 5px; padding: 6px 8px; font-weight: 800; min-width: 66px; cursor: pointer; font-size: 13px; line-height: 1.15; transition: 0.2s; }
-  .lay { background: #faa9ba; color: #000; border: none; border-radius: 5px; padding: 6px 8px; font-weight: 800; min-width: 66px; cursor: pointer; font-size: 13px; line-height: 1.15; transition: 0.2s; }
-  .back small, .lay small { font-size: 9px; font-weight: 600; opacity: 0.85; }
-  @keyframes blinkOdds { 0% { transform: scale(1.06); filter: brightness(1.3); } 100% { transform: scale(1); filter: brightness(1); } }
-  .flash { animation: blinkOdds 0.45s ease; }
-  input, select { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #475569; border-radius: 8px; background: #0f172a; color: #fff; font-size: 13px; }
-  input::placeholder { color: #94a3b8; }
-  .nav { position: fixed; bottom: 0; width: 100%; background: #060d1f; color: #cbd5e1; display: flex; justify-content: space-around; padding: 8px 0; font-size: 11px; z-index: 100; border-top: 1px solid #1e293b; }
+  .pship-bar { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+  /* Market Headers & Back/Lay Rows (Screenshot Light Theme) */
+  .sec-hdr { background: linear-gradient(90deg, #1b365d, #27497a); color: #fff; padding: 7px 10px; font-weight: 800; font-size: 12px; display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .sub-bar { background: #dbeafe; color: #1e3a8a; padding: 4px 10px; font-size: 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; }
+  .cashout-btn { background: #475569; color: #fff; border: none; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 800; cursor: pointer; margin-left: 6px; }
+  .cashout-btn.active { background: #16a34a; }
+
+  .orow { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #ffffff; border-bottom: 1px solid #e2e8f0; color: #0f172a; gap: 6px; position: relative; }
+  .orow-lbl { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+  .orow-lbl small { display: block; font-size: 10px; color: #2563eb; font-weight: 600; margin-top: 2px; }
+  .pnl-tag { font-size: 11px; font-weight: 800; margin-top: 2px; display: inline-block; cursor: pointer; }
+  .orow-btns { display: flex; gap: 4px; flex-shrink: 0; position: relative; }
+
+  .back { background: #72bbef; color: #000; border: none; border-radius: 4px; padding: 5px 6px; font-weight: 800; min-width: 68px; cursor: pointer; font-size: 13px; line-height: 1.1; text-align: center; }
+  .lay { background: #faa9ba; color: #000; border: none; border-radius: 4px; padding: 5px 6px; font-weight: 800; min-width: 68px; cursor: pointer; font-size: 13px; line-height: 1.1; text-align: center; }
+  .back small, .lay small { display: block; font-size: 9px; font-weight: 600; color: #1e293b; margin-top: 1px; }
+
+  /* Suspended Overlay (Screenshot Style) */
+  .susp-mask { position: absolute; inset: 0; background: rgba(71, 85, 105, 0.86); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; border-radius: 4px; letter-spacing: 0.5px; z-index: 5; backdrop-filter: blur(1px); }
+
+  @keyframes blinkOdds { 0% { filter: brightness(1.25); transform: scale(1.03); } 100% { filter: brightness(1); transform: scale(1); } }
+  .flash { animation: blinkOdds 0.4s ease; }
+
+  /* Tabs, Inputs & Bottom Navigation */
+  input, select, textarea { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-size: 13px; }
+  .ftabs, .fd-tabs, .adm-tabs { display: flex; gap: 5px; padding: 7px 8px; background: #e2e8f0; overflow-x: auto; border-bottom: 1px solid #cbd5e1; }
+  .ftab, .fd-tab, .admtab { padding: 6px 12px; border-radius: 4px; border: 1px solid #94a3b8; background: #fff; color: #1e293b; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .ftab.act, .fd-tab.act, .admtab.act { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+
+  .nav { position: fixed; bottom: 0; width: 100%; background: #0b1d3a; color: #cbd5e1; display: flex; justify-content: space-around; padding: 6px 0; font-size: 10px; font-weight: 700; z-index: 100; border-top: 2px solid #1e3a8a; }
   .nav div { text-align: center; cursor: pointer; flex: 1; }
-  .b-live { background: #dc2626; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; }
-  .b-up { background: #0284c7; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; }
-  .auth-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .atab { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #cbd5e1; font-weight: 800; font-size: 12px; cursor: pointer; }
-  .atab.act { background: #facc15; color: #000; border-color: #facc15; }
-  .ftabs { display: flex; gap: 6px; padding: 8px 10px; background: #0f172a; overflow-x: auto; }
-  .ftab { padding: 5px 12px; border-radius: 15px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .ftab.act { background: #facc15; color: #000; border-color: #facc15; }
-  .fd-tabs { display: flex; gap: 5px; padding: 7px 8px; background: #06182c; overflow-x: auto; border-bottom: 1px solid #334155; }
-  .fd-tab { padding: 5px 11px; border-radius: 4px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .fd-tab.act { background: #facc15; color: #000; border-color: #facc15; }
-  #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 25px; font-size: 12px; font-weight: 800; z-index: 9999; box-shadow: 0 6px 20px rgba(0,0,0,0.5); transition: 0.25s; max-width: 90%; text-align: center; }
-  #slipOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; display: flex; align-items: flex-end; }
-  #betSlip { width: 100%; background: #1e293b; border-top: 3px solid #facc15; border-radius: 18px 18px 0 0; padding: 16px; color: #fff; box-shadow: 0 -8px 25px rgba(0,0,0,0.6); }
-  .qchips { display: flex; gap: 6px; margin: 8px 0; }
-  .qchip { flex: 1; background: #0f172a; border: 1px solid #475569; color: #facc15; padding: 7px 4px; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; }
-  .pship-bar { display: flex; justify-content: space-between; background: rgba(0,0,0,0.45); padding: 6px 8px; border-radius: 6px; font-size: 11px; color: #fde047; margin-top: 8px; border: 1px solid rgba(255,255,255,0.1); }
+
+  /* Toast, Bet Slip & Run Book Modal */
+  #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 9px 18px; border-radius: 6px; font-size: 12px; font-weight: 800; z-index: 9999; box-shadow: 0 4px 15px rgba(0,0,0,0.35); max-width: 92%; text-align: center; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: 100%; max-width: 480px; background: #fff; border-top: 4px solid #1e3a8a; border-radius: 14px 14px 0 0; padding: 14px; color: #0f172a; box-shadow: 0 -6px 20px rgba(0,0,0,0.4); }
+  .qchips { display: flex; gap: 5px; margin: 6px 0; }
+  .qchip { flex: 1; background: #e2e8f0; border: 1px solid #94a3b8; color: #0f172a; padding: 7px 4px; border-radius: 5px; font-weight: 800; font-size: 12px; cursor: pointer; }
+
+  /* In-App Support Chat */
+  .chat-box { height: 310px; overflow-y: auto; background: #f1f5f9; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 8px; }
+  .msg-u { align-self: flex-end; background: #1e3a8a; color: #fff; padding: 8px 11px; border-radius: 12px 12px 2px 12px; max-width: 80%; font-size: 12px; }
+  .msg-a { align-self: flex-start; background: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 11px; border-radius: 12px 12px 12px 2px; max-width: 80%; font-size: 12px; }
+  .msg-time { display: block; font-size: 9px; opacity: 0.7; margin-top: 3px; text-align: right; }
 </style>
 </head>
 <body>
 <div id="toast" class="hide"></div>
-<div id="auth" style="background:linear-gradient(180deg,#060d1f,#0f172a);min-height:100vh;padding:35px 16px;color:#fff;text-align:center">
+
+<!-- AUTH SCREEN -->
+<div id="auth" style="background:linear-gradient(180deg,#06152d,#0f2c59);min-height:100vh;padding:35px 16px;color:#fff;text-align:center">
   <div class="logo" style="font-size:38px">batflow <span>Let's Play</span></div>
-  <p style="font-size:11px;margin:8px 0 18px;color:#94a3b8;letter-spacing:1px">CRICKET EXCHANGE & SPORTSBOOK</p>
-  <div style="background:#1e293b;padding:20px;border-radius:14px;border:1px solid #facc15;max-width:360px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,0.5)">
-    <div class="auth-tabs">
-      <button id="tabLogin" class="atab act" onclick="setAuthMode('login')">🔑 LOGIN</button>
-      <button id="tabReg" class="atab" onclick="setAuthMode('reg')">✨ CREATE ACCOUNT</button>
+  <p style="font-size:11px;margin:8px 0 18px;color:#93c5fd;letter-spacing:1px;font-weight:700">CRICKET EXCHANGE & SPORTSBOOK</p>
+  <div style="background:#ffffff;padding:20px;border-radius:12px;max-width:360px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,0.4);color:#0f172a">
+    <div style="display:flex;gap:6px;margin-bottom:12px">
+      <button id="tabLogin" class="ftab act" style="flex:1;padding:9px;font-size:12px" onclick="setAuthMode('login')">LOGIN</button>
+      <button id="tabReg" class="ftab" style="flex:1;padding:9px;font-size:12px" onclick="setAuthMode('reg')">CREATE ACCOUNT</button>
     </div>
     <input id="lUser" placeholder="Username (e.g. rahul99 or admin)">
     <input id="lPass" type="password" placeholder="Password (e.g. Veer@1684)">
     <input id="lRef" class="hide" placeholder="Referral Code (Optional)">
-    <p id="passHint" class="hide" style="font-size:10px;color:#cbd5e1;text-align:left;margin:4px 0 8px">* Password: 1 Capital, 1 Small, 1 Number & 1 Symbol (e.g. Veer@1684)</p>
-    <button id="loginBtn" class="tbtn g" style="width:100%;font-size:14px;margin-top:4px" onclick="enterApp()">LOGIN TO BATFLOW</button>
-    <button class="tbtn" style="width:100%;margin-top:10px;background:#0284c7;font-size:12px" onclick="installApp()">📲 ADD TO HOME SCREEN</button>
+    <p id="passHint" class="hide" style="font-size:10px;color:#475569;text-align:left;margin:4px 0 8px">* Password: 1 Capital, 1 Small, 1 Number & 1 Symbol (e.g. Veer@1684)</p>
+    <button id="loginBtn" class="tbtn g" style="width:100%;font-size:14px;margin-top:6px;border-radius:6px" onclick="enterApp()">LOG IN</button>
+    <button class="tbtn b" style="width:100%;margin-top:8px;font-size:12px;border-radius:6px" onclick="demoLogin()">LOG IN WITH DEMO ID</button>
+    <button class="tbtn" style="width:100%;margin-top:8px;background:#334155;font-size:12px;border-radius:6px" onclick="installApp()">📲 ADD TO HOME SCREEN</button>
   </div>
 </div>
+
+<!-- MAIN USER APP -->
 <div id="app" class="hide">
   <div class="hdr">
     <div class="logo" onclick="go('home')">batflow <span>Let's Play</span></div>
-    <div style="text-align:center">
-      <div style="font-size:11px;color:#fde047">👤 <b id="uName"></b></div>
-      <div style="font-size:11px">Bal: <b id="uBal" style="color:#4ade80">0</b> | Exp: <b id="uExp" style="color:#f87171">0</b></div>
-    </div>
-    <div style="display:flex;gap:4px">
-      <button onclick="sync(0)" style="background:#38bdf8;color:#000;border:none;padding:6px 7px;border-radius:5px;font-size:10px;font-weight:bold">↻ Sync</button>
-      <button onclick="go('prof')" style="background:#facc15;color:#000;border:none;padding:6px 7px;border-radius:5px;font-size:10px;font-weight:bold">👤 Profile</button>
-      <button onclick="doLogout()" style="background:#dc2626;color:#fff;border:none;padding:6px 7px;border-radius:5px;font-size:10px;font-weight:bold">Logout</button>
+    <div class="user-pill">👤 <span id="uName"></span></div>
+    <div class="bal-box">
+      <div>Bal <b id="uBal">0</b></div>
+      <div>Exp <span class="exp-txt">(<span id="uExp">0</span>)</span></div>
     </div>
   </div>
-  <div style="display:flex;gap:10px;padding:10px;background:#0f172a;border-bottom:1px solid #1e293b">
+
+  <div class="top-actions">
     <button class="tbtn g" onclick="go('dep')">💰 DEPOSIT</button>
     <button class="tbtn r" onclick="go('with')">📈 WITHDRAWAL</button>
   </div>
-  <div class="news">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • SPORTMONKS LIVE FEED ACTIVE!</div>
 
+  <div class="news" id="newsTicker">🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • LIVE EXCHANGE ACTIVE!</div>
+
+  <!-- HOME / MATCHES -->
   <div id="home">
-    <div class="sec-hdr"><span>🏏 LIVE & UPCOMING (NEXT 4 DAYS)</span><span onclick="sync(0);loadMatches()" style="cursor:pointer;background:rgba(0,0,0,0.25);padding:3px 8px;border-radius:4px">↻ Refresh</span></div>
+    <div class="sec-hdr" style="margin-top:0">
+      <span>🏏 CRICKET EXCHANGE</span>
+      <span onclick="sync(0);loadMatches()" style="cursor:pointer;background:rgba(255,255,255,0.18);padding:3px 8px;border-radius:4px;font-size:10px">↻ REFRESH</span>
+    </div>
     <div class="ftabs">
-      <button class="ftab act" onclick="setFilter('all', this)">🔥 All Matches</button>
-      <button class="ftab" onclick="setFilter('live', this)">🔴 Live Now</button>
-      <button class="ftab" onclick="setFilter('fixture', this)">📅 Upcoming</button>
+      <button class="ftab act" onclick="setFilter('all', this)">All Matches</button>
+      <button class="ftab" onclick="setFilter('live', this)">In-Play (Live)</button>
+      <button class="ftab" onclick="setFilter('fixture', this)">Upcoming</button>
     </div>
     <div id="liveBox"></div>
   </div>
 
+  <!-- LIVE MATCH VIEW -->
   <div id="matchView" class="hide">
     <div class="back-bar">
-      <button class="back-btn" onclick="goBack()">← Back</button>
+      <button class="back-btn" onclick="goBack()">← BACK</button>
       <b id="mvTitle" style="font-size:12px">Match</b>
-      <button onclick="toggleTV()" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:5px;font-weight:bold;font-size:11px">📺 TV</button>
-    </div>
-    <div id="tvBox" class="hide" style="background:#000;color:#4ade80;padding:12px;text-align:center;font-size:12px;border-bottom:2px solid #facc15"><div id="tvFrame">📡 LIVE STREAMING SERVER CONNECTED (HD)</div></div>
-    <div class="stadium">
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:#fde047;margin-bottom:8px"><span id="mvSeries">LIVE SCORECARD</span><span style="color:#4ade80;font-weight:bold">● AUTO-SETTLE ACTIVE</span></div>
-      <div style="display:flex;justify-content:space-around;align-items:center;text-align:center">
-        <div style="flex:1"><b id="mvT1" style="font-size:13px">TEAM 1</b><br><span style="font-size:16px;font-weight:800;color:#facc15" id="mvS1">Yet to bat</span></div>
-        <div style="background:rgba(0,0,0,0.55);padding:6px 8px;border-radius:6px;font-size:10px"><div id="recentBalls" style="margin-bottom:4px"></div><span id="mvSt" style="color:#fde047">In Play</span></div>
-        <div style="flex:1"><b id="mvT2" style="font-size:13px">TEAM 2</b><br><span style="font-size:16px;font-weight:800;color:#38bdf8" id="mvS2">Yet to bat</span></div>
+      <div style="display:flex;gap:5px">
+        <button onclick="go('bets')" style="background:#0284c7;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:800;font-size:10px">BETS</button>
+        <button onclick="toggleTV()" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-weight:800;font-size:10px">📺 TV</button>
       </div>
-      <div class="pship-bar"><span id="mvPship">Partnership: --</span><span id="mvLastWkt">Last Wkt: --</span></div>
+    </div>
+    <div id="tvBox" class="hide" style="background:#000;color:#4ade80;padding:10px;text-align:center;font-size:12px;border-bottom:2px solid #facc15">
+      <div id="tvFrame">📡 LIVE STREAMING SERVER CONNECTED (HD)</div>
+    </div>
+
+    <div class="stadium">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#86efac;margin-bottom:6px">
+        <span id="mvSeries">LIVE SCORECARD</span>
+        <span id="mvStatusBadge" style="background:#16a34a;color:#fff;padding:1px 6px;border-radius:3px;font-weight:800">In Play</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;text-align:center;gap:6px">
+        <div style="flex:1;text-align:left"><b id="mvT1" style="font-size:13px">TEAM 1</b><br><span style="font-size:15px;font-weight:900;color:#facc15" id="mvS1">0/0 (0.0)</span></div>
+        <div style="background:rgba(0,0,0,0.45);padding:5px 8px;border-radius:5px;font-size:10px;max-width:46%">
+          <div id="mvSt" style="color:#fde047;font-weight:700">CRR: 0.00</div>
+        </div>
+        <div style="flex:1;text-align:right"><b id="mvT2" style="font-size:13px">TEAM 2</b><br><span style="font-size:15px;font-weight:900;color:#38bdf8" id="mvS2">Yet to bat</span></div>
+      </div>
+      <div class="pship-bar">
+        <span id="mvPship">Partnership: 0 (0)</span>
+        <span id="mvLastWkt">Last Wicket: --</span>
+      </div>
+      <div class="over-strip" id="recentBalls"></div>
       <table class="sc-tbl">
-        <thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s/6s</th><th>SR</th></tr></thead>
+        <thead><tr><th>Batsmen</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
         <tbody id="battersBody"></tbody>
       </table>
       <table class="sc-tbl" style="margin-top:4px">
-        <thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th></tr></thead>
+        <thead><tr><th>Bowler</th><th>O</th><th>R</th><th>M</th><th>W</th><th>Eco</th></tr></thead>
         <tbody id="bowlerBody"></tbody>
       </table>
     </div>
+
     <div id="oddsBox"></div>
-    <div class="sec-hdr" style="background:#0f172a;margin-top:4px"><span>⚡ FANCY & SESSIONS <small style="color:#facc15">Min 100 - Max 25k</small></span><span style="display:flex;gap:38px;padding-right:20px"><span>No</span><span>Yes</span></span></div>
     <div id="fancyBox"></div>
   </div>
-  <div id="slipOverlay" class="hide" onclick="if(event.target===this)closeSlip()">
-    <div id="betSlip">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div><span style="font-size:10px;color:#facc15;font-weight:800">PLACE BET</span><br><b id="slipSel" style="font-size:15px">Team</b> @ <b id="slipOdd" style="color:#4ade80">1.90</b></div>
-        <button onclick="closeSlip()" style="background:#334155;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold">✕</button>
+  <!-- BET SLIP MODAL (Auto-Hedge Removed) -->
+  <div id="slipOverlay" class="modal-bg hide" onclick="if(event.target===this)closeSlip()">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px">
+        <div>
+          <span id="slipSideTag" style="font-size:10px;padding:2px 6px;border-radius:3px;font-weight:800;background:#72bbef;color:#000">BACK / YES</span>
+          <div style="margin-top:3px"><b id="slipSel" style="font-size:14px">Team</b> @ <b id="slipOdd" style="color:#16a34a;font-size:14px">1.90</b></div>
+        </div>
+        <button onclick="closeSlip()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 10px;border-radius:5px;font-weight:800">✕</button>
       </div>
-      <input id="slipAmt" type="number" min="100" max="50000" placeholder="Enter Stake (Min 100)" oninput="updSlipWin()">
+      <input id="slipAmt" type="number" min="100" max="50000" placeholder="Enter Stake (Min 100 - Max 50,000)" oninput="updSlipWin()">
       <div class="qchips">
         <button class="qchip" onclick="addChip(100)">+100</button>
         <button class="qchip" onclick="addChip(500)">+500</button>
         <button class="qchip" onclick="addChip(1000)">+1K</button>
         <button class="qchip" onclick="addChip(5000)">+5K</button>
+        <button class="qchip" onclick="addChip(10000)">+10K</button>
       </div>
-      <div id="autoHedgeBox" class="hide" style="background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #334155;margin:8px 0;font-size:12px">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#fde047;font-weight:700">
-          <input type="checkbox" id="hedgeChk" style="width:16px;height:16px;margin:0" onchange="document.getElementById('hedgeGapRow').classList.toggle('hide', !this.checked)">
-          <span>⚡ Auto Hedge (5-7 Runs par Opposite Bet)</span>
-        </label>
-        <div id="hedgeGapRow" class="hide" style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;color:#cbd5e1">
-          <span>Run Difference:</span>
-          <select id="hedgeGap" style="width:110px;padding:5px;margin:0">
-            <option value="5">5 Runs</option>
-            <option value="6" selected>6 Runs</option>
-            <option value="7">7 Runs</option>
-          </select>
-        </div>
+      <div id="hedgeNote" class="hide" style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:6px 8px;border-radius:5px;font-size:11px;font-weight:700;margin:6px 0"></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin:8px 0;color:#334155;font-weight:700">
+        <span>Total Return: <b id="slipRet" style="color:#16a34a">₹0</b></span>
+        <span>Profit: <b id="slipProf" style="color:#1d4ed8">₹0</b></span>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin:8px 0;color:#cbd5e1">
-        <span>Total Return: <b id="slipRet" style="color:#4ade80">₹0</b></span>
-        <span>Profit: <b id="slipProf" style="color:#facc15">₹0</b></span>
-      </div>
-      <button class="tbtn g" style="width:100%;font-size:14px" onclick="confirmBet()">CONFIRM BET</button>
+      <button class="tbtn g" style="width:100%;font-size:14px;border-radius:6px" onclick="confirmBet()">PLACE BET</button>
     </div>
   </div>
 
-  <div id="prof" class="hide">
-    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY PROFILE & REFERRAL</b><span></span></div>
-    <div class="card" style="border:2px solid #eab308;background:#1e293b">
-      <h4 style="color:#facc15;margin-bottom:6px">🎁 Refer & Earn (2% Deposit Commission)</h4>
-      <p style="font-size:12px;color:#cbd5e1;margin-bottom:8px">Share your code! Earn <b>2% instant commission</b> on every friend's deposit (up to <b>₹5,000</b> max).</p>
-      <div style="background:#0f172a;padding:10px;border-radius:6px;border:1px dashed #eab308;display:flex;justify-content:space-between;align-items:center">
-        <span>Your Code: <b id="myRefCode" style="font-size:16px;color:#4ade80"></b></span>
-        <div style="display:flex;gap:5px">
-          <button onclick="copyRef()" style="background:#15803d;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">Copy</button>
-          <button onclick="shareWaRef()" style="background:#25d366;color:#000;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">WhatsApp</button>
-        </div>
+  <!-- FANCY RUN BOOK POPUP (Screenshot Style) -->
+  <div id="bookOverlay" class="modal-bg hide" style="align-items:center" onclick="if(event.target===this)closeBook()">
+    <div class="sheet" style="border-radius:10px;max-width:340px;margin:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;color:#fff;padding:8px 12px;margin:-14px -14px 10px;border-radius:6px 6px 0 0">
+        <b id="bookTitle" style="font-size:13px">Book</b>
+        <button onclick="closeBook()" style="background:transparent;color:#fff;border:none;font-size:16px;font-weight:bold;cursor:pointer">✕</button>
       </div>
-      <div style="margin-top:8px;font-size:12px;display:flex;justify-content:space-between">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center">
+        <thead><tr style="background:#e2e8f0;color:#0f172a"><th style="padding:6px;border:1px solid #cbd5e1">Run</th><th style="padding:6px;border:1px solid #cbd5e1">Amount</th></tr></thead>
+        <tbody id="bookBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ACCOUNT / PROFILE -->
+  <div id="prof" class="hide">
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>MY ACCOUNT & REFER</b><span></span></div>
+    <div class="card" style="border-left:4px solid #16a34a">
+      <h4 style="color:#15803d;margin-bottom:4px">🎁 Refer & Earn (2% Deposit Commission)</h4>
+      <p style="font-size:11px;color:#475569;margin-bottom:8px">Share your code! Earn <b>2% instant commission</b> on every friend's deposit (up to <b>₹5,000</b> max).</p>
+      <div style="background:#f1f5f9;padding:8px 10px;border-radius:6px;border:1px dashed #16a34a;display:flex;justify-content:space-between;align-items:center">
+        <span>Code: <b id="myRefCode" style="font-size:15px;color:#15803d"></b></span>
+        <button onclick="copyRef()" style="background:#15803d;color:#fff;border:none;padding:5px 12px;border-radius:4px;font-weight:800;font-size:11px">COPY CODE</button>
+      </div>
+      <div style="margin-top:8px;font-size:12px;display:flex;justify-content:space-between;font-weight:700">
         <span>Invited Friends: <b id="refCount">0</b></span>
-        <span>Commission Earned: <b style="color:#4ade80">₹<span id="refEarned">0</span> / ₹5000</b></span>
+        <span>Commission Earned: <b style="color:#16a34a">₹<span id="refEarned">0</span> / ₹5000</b></span>
       </div>
     </div>
     <div class="card">
-      <h4 style="color:#facc15;margin-bottom:6px">🔑 Change Password</h4>
+      <h4 style="color:#1e3a8a;margin-bottom:6px">🔑 Change Password</h4>
       <input id="uOldPass" type="password" placeholder="Current Password *">
       <input id="uNewPass" type="password" placeholder="New Password (e.g. Veer@1684) *">
-      <button class="tbtn b" style="width:100%" onclick="changeUserPass()">UPDATE PASSWORD</button>
+      <button class="tbtn b" style="width:100%;border-radius:6px" onclick="changeUserPass()">UPDATE PASSWORD</button>
     </div>
-    <div class="card"><button class="tbtn" style="width:100%;background:#0284c7" onclick="installApp()">📲 ADD BATFLOW TO HOME SCREEN</button></div>
+    <div class="card" style="display:flex;gap:8px">
+      <button class="tbtn" style="background:#0284c7;border-radius:6px" onclick="installApp()">📲 INSTALL APP</button>
+      <button class="tbtn r" style="border-radius:6px" onclick="doLogout()">🚪 LOGOUT</button>
+    </div>
   </div>
 
+  <!-- DEPOSIT -->
   <div id="dep" class="hide">
-    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>DEPOSIT POINTS</b><button onclick="loadPayCloud();sync(0)" style="background:#38bdf8;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">↻ Refresh</button></div>
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>DEPOSIT POINTS</b><button onclick="loadPayCloud();sync(0)" style="background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:800">↻ REFRESH</button></div>
     <div class="card">
-      <div id="userPayInfo" style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #334155;text-align:left;margin-bottom:12px"></div>
+      <div id="userPayInfo" style="background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #cbd5e1;margin-bottom:10px"></div>
       <input id="dUtr" maxlength="12" placeholder="Enter 12-Digit UTR Number *">
       <input id="dAmt" type="number" min="300" placeholder="Amount Paid (Min 300) *">
-      <button class="tbtn g" style="width:100%" onclick="subDep()">SUBMIT DEPOSIT REQUEST</button>
-      <div id="dList" style="font-size:12px;margin-top:12px"></div>
+      <button class="tbtn g" style="width:100%;border-radius:6px" onclick="subDep()">SUBMIT DEPOSIT REQUEST</button>
+      <div style="margin-top:12px;font-weight:800;font-size:12px;color:#1e3a8a">RECENT DEPOSITS</div>
+      <div id="dList" style="font-size:12px;margin-top:6px"></div>
     </div>
   </div>
 
+  <!-- WITHDRAWAL -->
   <div id="with" class="hide">
-    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>WITHDRAWAL</b><span></span></div>
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>WITHDRAWAL</b><span></span></div>
     <div class="card">
       <select id="selPayMethod"><option value="">-- Select Saved Bank / UPI --</option></select>
       <input id="wAmt" type="number" min="500" placeholder="Withdraw Amount (Min 500) *">
-      <button class="tbtn r" style="width:100%" onclick="subWith()">SUBMIT WITHDRAWAL</button>
-      <div id="wList" style="font-size:12px;margin-top:10px"></div>
+      <button class="tbtn r" style="width:100%;border-radius:6px" onclick="subWith()">SUBMIT WITHDRAWAL</button>
+      <div style="margin-top:12px;font-weight:800;font-size:12px;color:#1e3a8a">WITHDRAWAL HISTORY</div>
+      <div id="wList" style="font-size:12px;margin-top:6px"></div>
     </div>
     <div class="card" id="addBankBox">
-      <b style="color:#38bdf8">🏦 Add Bank Account (<span id="bankCnt">0</span>/2 Added)</b>
+      <b style="color:#1d4ed8">🏦 Add Bank Account (<span id="bankCnt">0</span>/2 Added)</b>
       <input id="bHolder" placeholder="Account Holder Name *"><input id="bName" placeholder="Bank Name *">
       <input id="bAcc" placeholder="Account Number *"><input id="bIfsc" placeholder="IFSC Code *">
-      <button class="tbtn b" style="width:100%" onclick="saveUserBank()">+ SAVE BANK ACCOUNT</button>
+      <button class="tbtn b" style="width:100%;border-radius:6px" onclick="saveUserBank()">+ SAVE BANK ACCOUNT</button>
     </div>
     <div class="card" id="addUpiBox">
-      <b style="color:#4ade80">📲 Add UPI ID (<span id="upiCnt">0</span>/1 Added)</b>
+      <b style="color:#15803d">📲 Add UPI ID (<span id="upiCnt">0</span>/1 Added)</b>
       <input id="uUpiId" placeholder="Enter Your UPI ID (e.g. name@ybl) *">
-      <button class="tbtn g" style="width:100%" onclick="saveUserUpi()">+ SAVE UPI ID</button>
+      <button class="tbtn g" style="width:100%;border-radius:6px" onclick="saveUserUpi()">+ SAVE UPI ID</button>
     </div>
-    <div class="card"><b>✅ Saved Payout Accounts</b><div id="savedAccList" style="font-size:12px;margin-top:8px"></div></div>
+    <div class="card"><b>✅ Saved Payout Accounts</b><div id="savedAccList" style="font-size:12px;margin-top:6px"></div></div>
   </div>
 
+  <!-- MY BETS HISTORY -->
   <div id="bets" class="hide">
-    <div class="back-bar"><button class="back-btn" onclick="goBack()">← Back</button><b>MY BETS HISTORY</b><span></span></div>
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>MY BETS HISTORY</b><span></span></div>
     <div class="card"><div id="bList" style="font-size:12px"></div></div>
   </div>
 
-  <a href="https://wa.me" target="_blank" style="position:fixed;left:10px;bottom:62px;background:#16a34a;color:#fff;padding:6px 10px;border-radius:20px;text-decoration:none;font-size:10px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:95;opacity:0.92">💬 Support</a>
-
-  <div class="nav">
-    <div onclick="go('home')">🏆<br>Sports</div>
-    <div onclick="go('dep')">➕<br>Deposit</div>
-    <div onclick="go('home')" style="color:#facc15">🏠<br>Home</div>
-    <div onclick="go('bets')">📌<br>My Bets</div>
-    <div onclick="go('prof')">🎁<br>Refer/Pass</div>
-  </div>
-</div>
-<div id="adm" class="hide" style="padding-bottom:30px">
-  <div class="hdr">
-    <b style="color:#facc15;font-size:16px">MASTER ADMIN</b>
-    <div style="display:flex;gap:5px">
-      <button onclick="installApp()" style="background:#0284c7;color:#fff;border:none;padding:6px 8px;border-radius:5px;font-size:11px">📲 App</button>
-      <button onclick="loadPayCloud();sync(0)" style="background:#facc15;color:#000;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:11px">↻ Refresh</button>
-      <button onclick="doLogout()" class="r" style="border:none;padding:6px 10px;color:#fff;border-radius:5px;font-size:11px;font-weight:bold">Logout</button>
+  <!-- IN-APP SUPPORT CHAT (User <-> Admin) -->
+  <div id="chat" class="hide">
+    <div class="back-bar"><button class="back-btn" onclick="goBack()">← BACK</button><b>24x7 ADMIN SUPPORT CHAT</b><button onclick="sync(0)" style="background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:800">↻ Refresh</button></div>
+    <div class="card">
+      <div id="uChatBox" class="chat-box"></div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <input id="uChatInp" style="margin:0" placeholder="Type your message to Admin..." onkeydown="if(event.key==='Enter')sendUserChat()">
+        <button class="tbtn g" style="flex:0 0 80px;border-radius:6px" onclick="sendUserChat()">SEND</button>
+      </div>
     </div>
   </div>
-  <div id="aStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px"></div>
-  <div class="card">
-    <b>📢 Update Live News Banner</b>
-    <input id="aNewsInp" placeholder="Enter scrolling news text for users...">
-    <button class="tbtn g" style="width:100%" onclick="saveNews()">UPDATE NEWS TICKER</button>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="nav">
+    <div onclick="go('home')">🏆<br>Sports</div>
+    <div onclick="go('home');setFilter('live',null)">⏱️<br>In-Play</div>
+    <div onclick="go('bets')">📌<br>My Bets</div>
+    <div onclick="go('chat')">💬<br>Support</div>
+    <div onclick="go('prof')">👤<br>Account</div>
   </div>
-  <div class="card">
-    <b>🔑 Change Admin Password</b>
-    <input id="aNewPass" type="password" placeholder="New Admin Password (e.g. Veer@1684)">
-    <button class="tbtn b" style="width:100%" onclick="changeAdminPass()">UPDATE ADMIN PASSWORD</button>
-  </div>
-  <div class="card">
-    <b>💳 Update Bank & UPI Payment Details</b>
-    <input id="pUpi" placeholder="Enter Admin UPI ID (e.g. name@ybl)">
-    <input id="pBank" placeholder="Bank Details (Name, Bank, A/C No, IFSC)">
-    <button class="tbtn g" style="width:100%" onclick="savePayInfo()">SAVE PAYMENT DETAILS</button>
-  </div>
-  <div class="card">
-    <b>➕ Add Custom Live Match & TV Link</b>
-    <input id="mT1" placeholder="Team 1 Name"><input id="mT2" placeholder="Team 2 Name"><input id="mTv" placeholder="Live TV Stream URL">
-    <button class="tbtn b" style="width:100%" onclick="addMatch()">PUBLISH MATCH</button>
-    <div id="aMatches" style="margin-top:10px;font-size:12px"></div>
-  </div>
-  <h4 style="margin:12px 10px 4px;color:#facc15">📥 Pending Deposits (Auto 2% Referral Bonus)</h4><div id="aD"></div>
-  <h4 style="margin:12px 10px 4px;color:#facc15">📤 Pending Withdraws</h4><div id="aW"></div>
-  <h4 style="margin:12px 10px 4px;color:#facc15">🏆 Unsettled Bets (Manual Override)</h4><div id="aB"></div>
-  <h4 style="margin:12px 10px 4px;color:#facc15">👥 All Users (Balance, Passwords & Reset)</h4><div id="aUsers"></div>
 </div>
 
-<script>
+<!-- MASTER ADMIN PANEL (Section-Wise Tabs) -->
+<div id="adm" class="hide" style="padding-bottom:30px">
+  <div class="hdr">
+    <b style="color:#facc15;font-size:15px">MASTER ADMIN PANEL</b>
+    <div style="display:flex;gap:5px">
+      <button onclick="loadPayCloud();sync(0)" style="background:#facc15;color:#000;border:none;padding:5px 9px;border-radius:4px;font-weight:800;font-size:10px">↻ REFRESH</button>
+      <button onclick="doLogout()" class="r" style="border:none;padding:5px 9px;color:#fff;border-radius:4px;font-size:10px;font-weight:800">LOGOUT</button>
+    </div>
+  </div>
+
+  <!-- Admin Category Tabs -->
+  <div class="adm-tabs">
+    <button class="admtab act" onclick="setAdmTab('ov', this)">📊 Overview</button>
+    <button class="admtab" onclick="setAdmTab('pay', this)">💳 Payments</button>
+    <button class="admtab" onclick="setAdmTab('mkt', this)">🏏 Markets & Bets</button>
+    <button class="admtab" onclick="setAdmTab('usr', this)">👥 Users</button>
+    <button class="admtab" onclick="setAdmTab('sup', this)">💬 Support Chat</button>
+  </div>
+
+  <!-- SECTION 1: OVERVIEW & SETTINGS -->
+  <div id="adm_ov">
+    <div id="aStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px"></div>
+    <div class="card">
+      <b style="color:#1e3a8a">📢 Update Live News Ticker</b>
+      <input id="aNewsInp" placeholder="Enter scrolling news text for users...">
+      <button class="tbtn g" style="width:100%;border-radius:6px" onclick="saveNews()">UPDATE NEWS TICKER</button>
+    </div>
+    <div class="card">
+      <b style="color:#1e3a8a">🔑 Change Admin Password</b>
+      <input id="aNewPass" type="password" placeholder="New Admin Password (e.g. Veer@1684)">
+      <button class="tbtn b" style="width:100%;border-radius:6px" onclick="changeAdminPass()">UPDATE ADMIN PASSWORD</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: PAYMENTS (Bank/UPI + Pending Deposits & Withdrawals) -->
+  <div id="adm_pay" class="hide">
+    <div class="card">
+      <b style="color:#1e3a8a">🏦 Official Deposit Bank & UPI Settings</b>
+      <input id="pUpi" placeholder="Enter Admin UPI ID (e.g. name@ybl)">
+      <input id="pBank" placeholder="Bank Details (Name, Bank, A/C No, IFSC)">
+      <button class="tbtn g" style="width:100%;border-radius:6px" onclick="savePayInfo()">SAVE PAYMENT DETAILS</button>
+    </div>
+    <h4 style="margin:10px 10px 4px;color:#1e3a8a;font-size:12px">📥 PENDING DEPOSITS (Auto 2% Referral Bonus)</h4>
+    <div id="aD"></div>
+    <h4 style="margin:12px 10px 4px;color:#1e3a8a;font-size:12px">📤 PENDING WITHDRAWALS</h4>
+    <div id="aW"></div>
+  </div>
+
+  <!-- SECTION 3: MARKETS, MANUAL SUSPEND & BET SETTLEMENT -->
+  <div id="adm_mkt" class="hide">
+    <div class="card">
+      <b style="color:#1e3a8a">⏸️ Manual Session / Market Suspend Control</b>
+      <p style="font-size:11px;color:#475569;margin:3px 0 6px">Lock all live sessions/odds instantly or suspend any specific session keyword.</p>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <button id="btnGlobalSusp" class="tbtn r" style="border-radius:6px;font-size:12px" onclick="toggleGlobalSuspend()">🔒 SUSPEND ALL MARKETS</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <input id="suspKeyInp" style="margin:0" placeholder="Session name keyword (e.g. 6 Over, 10 Over, Match Odds)">
+        <button class="tbtn y" style="flex:0 0 95px;border-radius:6px;font-size:11px" onclick="addManualSusp()">+ SUSPEND</button>
+      </div>
+      <div id="aSuspList" style="margin-top:8px;font-size:11px"></div>
+    </div>
+
+    <div class="card">
+      <b style="color:#1e3a8a">➕ Add Custom Live Match & TV Link</b>
+      <input id="mT1" placeholder="Team 1 Name"><input id="mT2" placeholder="Team 2 Name"><input id="mTv" placeholder="Live TV Stream URL">
+      <button class="tbtn b" style="width:100%;border-radius:6px" onclick="addMatch()">PUBLISH MATCH</button>
+      <div id="aMatches" style="margin-top:8px;font-size:12px"></div>
+    </div>
+
+    <h4 style="margin:10px 10px 4px;color:#1e3a8a;font-size:12px">🏆 UNSETTLED BETS (Manual Result Override)</h4>
+    <div id="aB"></div>
+  </div>
+
+  <!-- SECTION 4: ALL USERS LIST -->
+  <div id="adm_usr" class="hide">
+    <div class="card" style="padding:8px 10px">
+      <input id="usrSearchInp" style="margin:0" placeholder="🔍 Search user by username..." oninput="renderA()">
+    </div>
+    <div id="aUsers"></div>
+  </div>
+
+  <!-- SECTION 5: IN-APP SUPPORT CHAT INBOX -->
+  <div id="adm_sup" class="hide">
+    <div class="card">
+      <b style="color:#1e3a8a">💬 User Support Inbox</b>
+      <select id="admChatUserSel" onchange="renderAdmChat()" style="margin-top:6px">
+        <option value="">-- Select User Conversation --</option>
+      </select>
+      <div id="aChatBox" class="chat-box" style="margin-top:8px"></div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <input id="aChatInp" style="margin:0" placeholder="Reply to user..." onkeydown="if(event.key==='Enter')sendAdminChat()">
+        <button class="tbtn g" style="flex:0 0 80px;border-radius:6px" onclick="sendAdminChat()">REPLY</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+ <script>
 const CLOUD = "https://firebaseio.com";
 const PAY_CLOUD = "https://firebaseio.com";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || {
-  u: { _init: true }, d: new Array(), w: new Array(), b: new Array(), m: new Array(),
+  u: { _init: true }, d: [], w: [], b: [], m: [], chat: {},
+  susp: { global: false, keys: [] },
   adminPass: "Veer@1990",
   pay: { upi: "", bank: "" },
   news: ""
 };
-if (!db.u) db.u = { _init: true };
-if (!db.adminPass) db.adminPass = "Veer@1990";
-if (!db.pay) db.pay = { upi: "", bank: "" };
+function ensureDbShape() {
+  if (!db.u) db.u = { _init: true };
+  if (!db.d) db.d = [];
+  if (!db.w) db.w = [];
+  if (!db.b) db.b = [];
+  if (!db.m) db.m = [];
+  if (!db.chat) db.chat = {};
+  if (!db.susp) db.susp = { global: false, keys: [] };
+  if (!db.susp.keys) db.susp.keys = [];
+  if (!db.adminPass) db.adminPass = "Veer@1990";
+  if (!db.pay) db.pay = { upi: "", bank: "" };
+}
+ensureDbShape();
 
-var me = "", authMode = "login", matchFilter = "all";
+var me = "", authMode = "login", matchFilter = "all", admTab = "ov";
 var rateTimer = null, scoreTimer = null, cloudTimer = null;
 var tvUrl = "", matchId = "", deferredPrompt = null;
-var curSec = "home", isPushing = false, matchCache = new Array(), slipData = null;
+var curSec = "home", isPushing = false, matchCache = [], slipData = null;
+var curLiveRef = null;
 
 function toast(msg, isErr) {
   var t = document.getElementById('toast');
@@ -307,7 +462,7 @@ function toast(msg, isErr) {
   t.style.background = isErr ? "#dc2626" : "#16a34a";
   t.classList.remove('hide');
   clearTimeout(t._tm);
-  t._tm = setTimeout(function() { t.classList.add('hide'); }, 3000);
+  t._tm = setTimeout(function() { t.classList.add('hide'); }, 2800);
 }
 
 function esc(s) {
@@ -326,8 +481,19 @@ function setAuthMode(mode) {
   document.getElementById('tabReg').classList.toggle('act', mode === 'reg');
   document.getElementById('lRef').classList.toggle('hide', mode === 'login');
   document.getElementById('passHint').classList.toggle('hide', mode === 'login');
-  document.getElementById('loginBtn').innerText = mode === 'login' ? 'LOGIN TO BATFLOW' : 'CREATE NEW ACCOUNT';
+  document.getElementById('loginBtn').innerText = mode === 'login' ? 'LOG IN' : 'CREATE ACCOUNT';
 }
+
+function setAdmTab(tab, btn) {
+  admTab = tab;
+  document.querySelectorAll('.admtab').forEach(function(b) { b.classList.remove('act'); });
+  if (btn) btn.classList.add('act');
+  ['ov', 'pay', 'mkt', 'usr', 'sup'].forEach(function(x) {
+    document.getElementById('adm_' + x).classList.toggle('hide', x !== tab);
+  });
+  renderA();
+}
+
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   deferredPrompt = e;
@@ -338,7 +504,7 @@ function installApp() {
     deferredPrompt.prompt();
     deferredPrompt = null;
   } else {
-    alert("Add to Home Screen:\n1. Tap Chrome Menu at top right\n2. Tap Add to Home screen or Install App");
+    alert("Add to Home Screen:\n1. Tap Browser Menu (3 dots)\n2. Tap 'Add to Home screen' or 'Install App'");
   }
 }
 
@@ -356,15 +522,16 @@ function showSec(s) {
   if (s !== 'matchView') {
     clearInterval(rateTimer);
     clearInterval(scoreTimer);
+    curLiveRef = null;
     document.getElementById('tvBox').classList.add('hide');
     closeSlip();
+    closeBook();
   }
-  var secs = ['home', 'matchView', 'prof', 'dep', 'with', 'bets'];
-  secs.forEach(function(x) {
+  ['home', 'matchView', 'prof', 'dep', 'with', 'bets', 'chat'].forEach(function(x) {
     document.getElementById(x).classList.toggle('hide', x !== s);
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (s === 'dep' || s === 'with' || s === 'bets' || s === 'prof') {
+  if (s === 'dep' || s === 'with' || s === 'bets' || s === 'prof' || s === 'chat') {
     loadPayCloud();
     sync(0);
   }
@@ -376,6 +543,7 @@ function go(s) {
 }
 
 async function loadPayCloud() {
+  if (PAY_CLOUD === "https://firebaseio.com") return;
   try {
     let r = await fetch(PAY_CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -391,7 +559,7 @@ async function loadPayCloud() {
 }
 
 async function fetchCloud() {
-  if (isPushing) return false;
+  if (isPushing || CLOUD === "https://firebaseio.com") return false;
   try {
     let r = await fetch(CLOUD + "?t=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -399,13 +567,8 @@ async function fetchCloud() {
       if (j && typeof j === "object") {
         var savedPay = db.pay;
         db = j;
-        if (!db.u) db.u = { _init: true };
-        if (!db.adminPass) db.adminPass = "Veer@1990";
-        if (!db.pay) db.pay = savedPay || { upi: "", bank: "" };
-        if (!db.d) db.d = new Array();
-        if (!db.w) db.w = new Array();
-        if (!db.b) db.b = new Array();
-        if (!db.m) db.m = new Array();
+        ensureDbShape();
+        if (!db.pay.upi && !db.pay.bank && savedPay) db.pay = savedPay;
         localStorage.setItem('bf_db', JSON.stringify(db));
         return true;
       }
@@ -415,34 +578,33 @@ async function fetchCloud() {
 }
 
 async function sync(push) {
-  if (!db.u) db.u = { _init: true };
+  ensureDbShape();
   localStorage.setItem('bf_db', JSON.stringify(db));
-  try {
-    if (push) {
-      isPushing = true;
-      let res = await fetch(CLOUD, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(db)
-      });
-      isPushing = false;
-      if (!res.ok) toast("Firebase Sync Error! Check Rules.", true);
-    } else {
-      await fetchCloud();
-      await loadPayCloud();
-    }
-  } catch (e) {
-    isPushing = false;
+  if (CLOUD !== "https://firebaseio.com") {
+    try {
+      if (push) {
+        isPushing = true;
+        let res = await fetch(CLOUD, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(db)
+        });
+        isPushing = false;
+        if (!res.ok) toast("Firebase Sync Error! Check Rules.", true);
+      } else {
+        await fetchCloud();
+        await loadPayCloud();
+      }
+    } catch (e) { isPushing = false; }
   }
   if (me && db.u[me]) renderU();
   else if (!document.getElementById('adm').classList.contains('hide')) renderA();
 }
-
-function startCloudLoop() {
+  function startCloudLoop() {
   clearInterval(cloudTimer);
   cloudTimer = setInterval(function() {
     if (!document.hidden) sync(0);
-  }, 15000);
+  }, 12000);
 }
 
 window.onload = async function() {
@@ -471,9 +633,30 @@ window.onload = async function() {
 function doLogout() {
   if (confirm("Are you sure you want to Logout?")) {
     clearInterval(cloudTimer);
+    clearInterval(rateTimer);
+    clearInterval(scoreTimer);
     localStorage.removeItem('bf_session');
     location.reload();
   }
+}
+
+function demoLogin() {
+  ensureDbShape();
+  if (!db.u["demo_user"]) {
+    db.u["demo_user"] = { pass: "Demo@123", bal: 25000, refBy: "", refEarn: 0, banks: [], upi: "" };
+  } else if (db.u["demo_user"].bal < 5000) {
+    db.u["demo_user"].bal = 25000;
+  }
+  me = "demo_user";
+  localStorage.setItem('bf_session', me);
+  document.getElementById('uName').innerText = "DEMO_USER";
+  document.getElementById('auth').classList.add('hide');
+  document.getElementById('app').classList.remove('hide');
+  history.replaceState({ sec: "home" }, "", "#home");
+  renderU();
+  loadMatches();
+  startCloudLoop();
+  toast("Logged in with Demo ID (₹25,000)!");
 }
 
 async function enterApp() {
@@ -505,7 +688,7 @@ async function enterApp() {
     return toast("Username must be 3-15 letters/numbers only!", true);
   }
 
-  if (!db.u) db.u = { _init: true };
+  ensureDbShape();
 
   if (authMode === "reg") {
     var existingUsers = Object.keys(db.u).map(function(k) { return k.toLowerCase(); });
@@ -516,7 +699,7 @@ async function enterApp() {
       return toast("Password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
     }
     var validRef = (ref && ref !== u && ref !== "_init" && db.u[ref]) ? ref : "";
-    db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: new Array(), upi: "" };
+    db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: [], upi: "" };
     await sync(1);
     toast("Account created successfully!");
   } else {
@@ -535,14 +718,56 @@ async function enterApp() {
   loadMatches();
   startCloudLoop();
 }
+
 function copyRef() {
   navigator.clipboard.writeText(me.toUpperCase());
   toast("Referral Code Copied: " + me.toUpperCase());
 }
 
-function shareWaRef() {
-  var msg = "Join Batflow Cricket Exchange! Use my Referral Code: *" + me.toUpperCase() + "* while creating your account!";
-  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+/* IN-APP SUPPORT CHAT FUNCTIONS */
+function nowTimeStr() {
+  return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+}
+
+function sendUserChat() {
+  var inp = document.getElementById('uChatInp');
+  var txt = inp.value.trim();
+  if (!txt || !me) return;
+  if (!db.chat[me]) db.chat[me] = [];
+  db.chat[me].push({ from: "u", txt: txt, t: nowTimeStr() });
+  inp.value = "";
+  renderU();
+  sync(1);
+}
+
+function renderAdmChat() {
+  var sel = document.getElementById('admChatUserSel');
+  var box = document.getElementById('aChatBox');
+  if (!sel || !box) return;
+  var target = sel.value;
+  if (!target || !db.chat[target] || !db.chat[target].length) {
+    box.innerHTML = "<div style='text-align:center;color:#64748b;margin:auto'>Select a user above to view or reply to messages.</div>";
+    return;
+  }
+  box.innerHTML = db.chat[target].map(function(m) {
+    return "<div class='" + (m.from === 'a' ? 'msg-u' : 'msg-a') + "'>" + esc(m.txt) + "<span class='msg-time'>" + (m.from === 'a' ? 'Admin' : target.toUpperCase()) + " • " + esc(m.t || '') + "</span></div>";
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendAdminChat() {
+  var sel = document.getElementById('admChatUserSel');
+  var inp = document.getElementById('aChatInp');
+  var target = sel ? sel.value : "";
+  var txt = inp.value.trim();
+  if (!target) return toast("Select a user first!", true);
+  if (!txt) return;
+  if (!db.chat[target]) db.chat[target] = [];
+  db.chat[target].push({ from: "a", txt: txt, t: nowTimeStr() });
+  inp.value = "";
+  renderAdmChat();
+  sync(1);
+  toast("Reply sent to " + target.toUpperCase());
 }
 
 function changeUserPass() {
@@ -571,7 +796,7 @@ function toggleTV() {
   if (!box.classList.contains('hide')) {
     document.getElementById('tvFrame').innerHTML = tvUrl
       ? '<iframe src="' + esc(tvUrl) + '" style="width:100%;height:200px;border:none;border-radius:6px" allowfullscreen></iframe>'
-      : 'LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
+      : '📡 LIVE STREAMING SERVER CONNECTED (HD)<br><small style="color:#94a3b8">Live broadcast feed will appear once match stream starts.</small>';
   }
 }
 
@@ -580,10 +805,154 @@ async function smFetch(endpoint) {
     var res = await fetch("/api/sm?path=" + encodeURIComponent(endpoint));
     var json = await res.json();
     if (json && json.data) return json;
-    return { data: new Array(), err: (json && json.message) ? json.message : "No data" };
+    return { data: [], err: (json && json.message) ? json.message : "No data" };
   } catch (e) {
-    return { data: new Array(), err: String(e) };
+    return { data: [], err: String(e) };
   }
+}
+
+/* FANCY POSITION & RUN BOOK P&L CALCULATOR */
+function parseFancyBet(sel) {
+  var m = String(sel || "").match(/^(.*) (YES|NO) \((\d+)\)$/);
+  if (!m) return null;
+  return { market: m[1].trim(), side: m[2], line: Number(m[3]) };
+}
+
+function getFancyMarketStats(mid, mktName) {
+  var bets = (db.b || []).filter(function(b) {
+    if (b.u !== me || b.st !== "UNSETTLED" || String(b.mid) !== String(mid)) return false;
+    var p = parseFancyBet(b.sel);
+    return p && p.market === mktName;
+  });
+  if (!bets.length) return null;
+
+  var lines = bets.map(function(b) { return parseFancyBet(b.sel).line; });
+  var minR = Math.max(0, Math.min.apply(null, lines) - 4);
+  var maxR = Math.max.apply(null, lines) + 4;
+  var rows = [];
+  var worstLoss = 0;
+
+  for (var r = minR; r <= maxR; r++) {
+    var net = 0;
+    bets.forEach(function(b) {
+      var p = parseFancyBet(b.sel);
+      var prof = (b.w && b.w > b.s) ? (b.w - b.s) : b.s;
+      var won = (p.side === "YES") ? (r >= p.line) : (r < p.line);
+      net += won ? prof : -b.s;
+    });
+    if (net < worstLoss) worstLoss = net;
+    rows.push({ run: r, pnl: Math.round(net) });
+  }
+  return {
+    bets: bets,
+    rows: rows,
+    exposure: Math.abs(Math.round(worstLoss)),
+    minPnl: Math.min.apply(null, rows.map(function(x) { return x.pnl; })),
+    maxPnl: Math.max.apply(null, rows.map(function(x) { return x.pnl; }))
+  };
+}
+
+function openFancyBook(mktName) {
+  var st = getFancyMarketStats(matchId, mktName);
+  if (!st) return;
+  document.getElementById('bookTitle').innerText = mktName + " - Book";
+  document.getElementById('bookBody').innerHTML = st.rows.map(function(r) {
+    var col = r.pnl >= 0 ? "#16a34a" : "#dc2626";
+    return "<tr><td style='padding:6px;border:1px solid #cbd5e1;font-weight:800'>" + r.run + "</td>" +
+           "<td style='padding:6px;border:1px solid #cbd5e1;font-weight:800;color:" + col + "'>" + r.pnl + "</td></tr>";
+  }).join('');
+  document.getElementById('bookOverlay').classList.remove('hide');
+}
+
+function closeBook() {
+  document.getElementById('bookOverlay').classList.add('hide');
+}
+
+/* MATCH ODDS CASHOUT / LOSS CUT AT PRESENT RATE */
+function getMatchOddsPosition(mid, t1, t2, o1, o2) {
+  var bets = (db.b || []).filter(function(b) {
+    if (b.u !== me || b.st !== "UNSETTLED" || String(b.mid) !== String(mid)) return false;
+    return !b.sel.includes("[BM]") && !b.sel.startsWith("Toss ") &&
+           (b.sel.endsWith(" Back") || b.sel.endsWith(" Lay")) &&
+           (b.sel.startsWith(t1) || b.sel.startsWith(t2));
+  });
+  if (!bets.length) return null;
+
+  var pnl1 = 0, pnl2 = 0, lockedExp = 0;
+  bets.forEach(function(b) {
+    var isBack = b.sel.endsWith(" Back");
+    var isT1 = b.sel.startsWith(t1);
+    var prof = b.w - b.s;
+    lockedExp += b.s;
+    if (isT1) {
+      pnl1 += isBack ? prof : -b.s;
+      pnl2 += isBack ? -b.s : prof;
+    } else {
+      pnl2 += isBack ? prof : -b.s;
+      pnl1 += isBack ? -b.s : prof;
+    }
+  });
+
+  var p1 = 1 / Math.max(1.01, Number(o1));
+  var p2 = 1 / Math.max(1.01, Number(o2));
+  var sumP = p1 + p2;
+  p1 = p1 / sumP;
+  p2 = p2 / sumP;
+
+  var cashoutPnl = Math.round(pnl1 * p1 + pnl2 * p2);
+  var cashoutPayout = Math.max(0, Math.round(lockedExp + cashoutPnl));
+  return {
+    bets: bets,
+    pnl1: Math.round(pnl1),
+    pnl2: Math.round(pnl2),
+    lockedExp: Math.round(lockedExp),
+    cashoutPnl: cashoutPnl,
+    cashoutPayout: cashoutPayout
+  };
+}
+
+function doMatchCashout(t1, t2, o1, o2) {
+  var pos = getMatchOddsPosition(matchId, t1, t2, o1, o2);
+  if (!pos) return toast("No active Match Odds position to cashout!", true);
+  var label = pos.cashoutPnl >= 0 ? ("Profit +₹" + pos.cashoutPnl) : ("Loss ₹" + pos.cashoutPnl);
+  if (!confirm("Cashout / Cut Position at live rate?\n" + label + "\nWallet Credit: ₹" + pos.cashoutPayout)) return;
+
+  pos.bets.forEach(function(b) { b.st = "CASHOUT"; });
+  db.u[me].bal += pos.cashoutPayout;
+  db.b.push({
+    id: Date.now(), mid: matchId, u: me,
+    sel: "Match Odds Cashout (" + label + ")",
+    s: pos.lockedExp, w: pos.cashoutPayout, st: "WON"
+  });
+  renderU();
+  sync(1);
+  toast("Cashed Out! ₹" + pos.cashoutPayout + " added to wallet.");
+  if (curLiveRef) curLiveRef.refresh();
+}
+
+/* 2-SECOND FAST SESSION AUTO-SETTLEMENT */
+var sessionSettleTimers = {};
+function scheduleFastSessionSettle(mid, mktName, actualRuns) {
+  var key = String(mid) + "_" + mktName;
+  if (sessionSettleTimers[key]) return;
+  sessionSettleTimers[key] = setTimeout(function() {
+    var settled = false;
+    (db.b || []).forEach(function(b) {
+      if (b.st !== "UNSETTLED" || String(b.mid) !== String(mid)) return;
+      var p = parseFancyBet(b.sel);
+      if (p && p.market === mktName) {
+        var won = (p.side === "YES") ? (actualRuns >= p.line) : (actualRuns < p.line);
+        b.st = won ? "WON" : "LOST";
+        if (won && db.u[b.u]) db.u[b.u].bal += b.w;
+        settled = true;
+      }
+    });
+    if (settled) {
+      renderU();
+      sync(1);
+      toast("⚡ Session Settled (" + mktName + ": " + actualRuns + " Runs)!");
+    }
+  }, 1800); // Settles within 2 seconds
 }
 
 function autoSettleSportmonks(fixtures) {
@@ -642,35 +1011,20 @@ function autoSettleSportmonks(fixtures) {
   if (settledAny) sync(1);
 }
 
-function checkAutoHedge(sessions) {
-  var triggered = false;
-  db.b.forEach(function(b) {
-    if (b.st === "UNSETTLED" && b.u === me && String(b.mid) === String(matchId) && b.hedge && !b.hedge.done) {
-      var liveS = sessions.find(function(s) { return s.name === b.hedge.market; });
-      if (!liveS) return;
-      var curVal = b.hedge.oppSide === "NO" ? Number(liveS.no) : Number(liveS.yes);
-      var hit = (b.hedge.oppSide === "NO" && curVal >= b.hedge.targetRun) ||
-                (b.hedge.oppSide === "YES" && curVal <= b.hedge.targetRun);
 
-      if (hit && db.u[me].bal >= b.s) {
-        b.hedge.done = true;
-        db.u[me].bal -= b.s;
-        var oppOdd = b.hedge.oppSide === "NO" ? (liveS.noRate || 2.0) : (liveS.yesRate || 2.0);
-        db.b.push({
-          id: Date.now() + Math.floor(Math.random() * 99),
-          mid: matchId, u: me,
-          sel: b.hedge.market + " " + b.hedge.oppSide + " (" + curVal + ") [AUTO]",
-          s: b.s, w: Math.round(b.s * oppOdd), st: "UNSETTLED"
-        });
-        triggered = true;
-        toast("Auto-Hedge Triggered: " + b.hedge.oppSide + " @ " + curVal);
-      }
-    }
-  });
-  if (triggered) { renderU(); sync(1); }
+  function isMarketSuspended(mktName, liveState) {
+  if (db.susp && db.susp.global) return "SUSPENDED";
+  if (liveState && liveState.autoSuspReason) return liveState.autoSuspReason;
+  var keys = (db.susp && db.susp.keys) ? db.susp.keys : [];
+  var low = String(mktName || "").toLowerCase();
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i] && low.includes(String(keys[i]).toLowerCase())) return "SUSPENDED";
+  }
+  return "";
 }
+
 function openMatchByIdx(idx) {
-  var m = matchCache.at(idx);
+  var m = matchCache[idx];
   if (!m) return;
   matchId = m.id || "";
   tvUrl = m.tv || "";
@@ -681,13 +1035,13 @@ function openMatchByIdx(idx) {
   document.getElementById('mvS1').innerText = m.s1;
   document.getElementById('mvS2').innerText = m.s2;
   document.getElementById('mvSt').innerText = m.st;
-  document.getElementById('mvPship').innerText = "Partnership: --";
-  document.getElementById('mvLastWkt').innerText = "Last Wkt: --";
-  document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Loading live scorecard...</td></tr>';
-  document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Loading live bowler data...</td></tr>';
+  document.getElementById('mvPship').innerText = "Partnership: 0 (0)";
+  document.getElementById('mvLastWkt').innerText = "Last Wicket: --";
+  document.getElementById('battersBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8">Loading live scorecard...</td></tr>';
+  document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8">Loading live bowler data...</td></tr>';
 
   var t1Safe = esc(m.t1), t2Safe = esc(m.t2), prevO1 = "", fancyTab = "all";
-  var liveBalls = [];
+  var liveBalls = [], lastWktCount = -1, autoSuspTimer = null;
 
   function getTeamPower(name) {
     var n = String(name || "").toLowerCase();
@@ -710,7 +1064,25 @@ function openMatchByIdx(idx) {
     p1: p1, p2: p2,
     batTeam: m.t1, isSecondInn: false, target: 0,
     runs: 0, wkts: 0, overs: 0, crr: 8.5, rrr: 0, remBalls: 120,
-    batters: []
+    batters: [],
+    overScores: {},
+    autoSuspReason: ""
+  };
+
+  function triggerTempSuspend(reason, ms) {
+    liveState.autoSuspReason = reason;
+    clearTimeout(autoSuspTimer);
+    renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
+    autoSuspTimer = setTimeout(function() {
+      liveState.autoSuspReason = "";
+      renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
+    }, ms || 4500);
+  }
+
+  curLiveRef = {
+    refresh: function() {
+      renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
+    }
   };
 
   window.setFancyTab = function(tab) {
@@ -771,10 +1143,10 @@ function openMatchByIdx(idx) {
       list.push({ cat: "sessions", name: "15 Over Runs " + m.t2 + " Adv", no: t2_15, yes: t2_15 + 2 });
       list.push({ cat: "sessions", name: "20 Over Runs " + m.t1 + " Adv", no: t1_20, yes: t1_20 + 3 });
       list.push({ cat: "sessions", name: "20 Over Runs " + m.t2 + " Adv", no: t2_20, yes: t2_20 + 3 });
-      list.push({ cat: "sessions", name: "1 Over Runs " + m.t1 + " Adv", no: st.p1 > 88 ? 8 : 6, yes: st.p1 > 88 ? 9 : 7 });
-      list.push({ cat: "sessions", name: "1 Over Runs " + m.t2 + " Adv", no: st.p2 > 88 ? 8 : 6, yes: st.p2 > 88 ? 9 : 7 });
-      list.push({ cat: "sessions", name: "Fall of 1st Wkt Runs " + m.t1 + " Adv", no: st.p1 > 88 ? 28 : 22, yes: st.p1 > 88 ? 29 : 23 });
-      list.push({ cat: "sessions", name: "Fall of 1st Wkt Runs " + m.t2 + " Adv", no: st.p2 > 88 ? 28 : 22, yes: st.p2 > 88 ? 29 : 23 });
+      list.push({ cat: "xtra", name: "1 Over Runs " + m.t1 + " Adv", no: st.p1 > 88 ? 8 : 6, yes: st.p1 > 88 ? 9 : 7 });
+      list.push({ cat: "xtra", name: "1 Over Runs " + m.t2 + " Adv", no: st.p2 > 88 ? 8 : 6, yes: st.p2 > 88 ? 9 : 7 });
+      list.push({ cat: "xtra", name: "Fall of 1st Wkt Runs " + m.t1 + " Adv", no: st.p1 > 88 ? 28 : 22, yes: st.p1 > 88 ? 29 : 23 });
+      list.push({ cat: "xtra", name: "Fall of 1st Wkt Runs " + m.t2 + " Adv", no: st.p2 > 88 ? 28 : 22, yes: st.p2 > 88 ? 29 : 23 });
       list.push({ cat: "oddeven", name: "20 Over Odd/Even (" + m.t1 + ")", no: "EVEN", yes: "ODD", noRate: 1.96, yesRate: 1.96 });
       return list;
     }
@@ -791,7 +1163,8 @@ function openMatchByIdx(idx) {
     if (proj10 > 0) list.push({ cat: "sessions", name: innTag + "10 Over Runs (" + st.batTeam + ")", no: proj10, yes: proj10 + 2 });
     if (proj15 > 0) list.push({ cat: "sessions", name: innTag + "15 Over Runs (" + st.batTeam + ")", no: proj15, yes: proj15 + 2 });
     list.push({ cat: "sessions", name: innTag + "20 Over Runs (" + st.batTeam + ")", no: proj20, yes: proj20 + 2 });
-    list.push({ cat: "sessions", name: "Fall of " + (st.wkts + 1) + " Wkt (" + st.batTeam + ")", no: fowNext, yes: fowNext + 1 });
+    list.push({ cat: "xtra", name: "Fall of " + (st.wkts + 1) + " Wkt (" + st.batTeam + ")", no: fowNext, yes: fowNext + 1 });
+    list.push({ cat: "xtra", name: "0.1 Ball Run (" + st.batTeam + ")", no: 1, yes: 1 });
 
     st.batters.forEach(function(b) {
       var pProj = b.runs + 18;
@@ -801,11 +1174,122 @@ function openMatchByIdx(idx) {
     list.push({ cat: "oddeven", name: "20 Over Odd/Even (" + st.batTeam + ")", no: "EVEN", yes: "ODD", noRate: 1.96, yesRate: 1.96 });
     return list;
   }
-  function renderMarkets(o1, o2, sessions, ballsArr) {
+
+    function renderMarkets(o1, o2, sessions, ballsArr) {
     if (!ballsArr || !ballsArr.length) {
       document.getElementById('recentBalls').innerHTML = '<span style="color:#94a3b8;font-size:10px">Pre-Match Active</span>';
     } else {
-      document.getElementById('recentBalls').innerHTML = ballsArr.slice(-6).map(function(v) {
+      document.getElementById('recentBalls').innerHTML = '<span style="background:#16a34a;color:#fff;padding:2px 6px;border-radius:3px;font-weight:800">Recent</span>' +
+        ballsArr.slice(-6).map(function(v) {
+          var s = String(v).toUpperCase();
+          return '<span class="ball ' + (s.includes('4') ? 'b4' : s.includes('6') ? 'b6' : s.includes('W') ? 'bw' : '') + '">' + esc(s) + '</span>';
+        }).join('');
+    }
+
+    var fl = (prevO1 && prevO1 !== o1) ? " flash" : "";
+    prevO1 = o1;
+    var n1 = Number(o1), n2 = Number(o2);
+    var lay1 = (n1 + (n1 > 3 ? 0.10 : 0.01)).toFixed(2);
+    var lay2 = (n2 + (n2 > 3 ? 0.10 : 0.01)).toFixed(2);
+
+    var bm1Back = Math.max(5, Math.round((n1 - 1) * 100));
+    var bm1Lay = bm1Back + (bm1Back > 150 ? 35 : 4);
+    var bm2Back = Math.max(5, Math.round((n2 - 1) * 100));
+    var bm2Lay = bm2Back + (bm2Back > 150 ? 35 : 4);
+
+    var moSusp = isMarketSuspended("Match Odds", liveState);
+    var bmSusp = isMarketSuspended("Bookmaker", liveState);
+    var moPos = getMatchOddsPosition(matchId, m.t1, m.t2, o1, o2);
+
+    var cashoutHtml = moPos
+      ? "<button class='cashout-btn active' onclick=\"doMatchCashout('" + t1Safe + "','" + t2Safe + "'," + o1 + "," + o2 + ")\">CASHOUT (" + (moPos.cashoutPnl >= 0 ? "+" : "") + "₹" + moPos.cashoutPnl + ")</button>"
+      : "<button class='cashout-btn' onclick=\"toast('Place a Match Odds bet first to Cashout', true)\">CASHOUT</button>";
+
+    var t1PosTxt = moPos ? ("<small style='color:" + (moPos.pnl1 >= 0 ? "#16a34a" : "#dc2626") + "'>→ " + (moPos.pnl1 >= 0 ? "+" : "") + moPos.pnl1 + "</small>") : "";
+    var t2PosTxt = moPos ? ("<small style='color:" + (moPos.pnl2 >= 0 ? "#16a34a" : "#dc2626") + "'>→ " + (moPos.pnl2 >= 0 ? "+" : "") + moPos.pnl2 + "</small>") : "";
+
+    var oddsHtml =
+      "<div class='sec-hdr'><span>🏆 MATCH ODDS " + cashoutHtml + "</span><span style='font-size:10px;color:#fde047'>Min/Max 100-25k</span></div>" +
+      "<div class='sub-bar'><span>Market Exposure: " + (moPos ? "₹" + moPos.lockedExp : "₹0") + "</span><span style='display:flex;gap:42px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t1Safe + t1PosTxt + "</div><div class='orow-btns'>" +
+        (moSusp ? "<div class='susp-mask'>" + esc(moSusp) + "</div>" : "") +
+        "<button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>10000</small></button>" +
+        "<button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<br><small>10000</small></button>" +
+      "</div></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t2Safe + t2PosTxt + "</div><div class='orow-btns'>" +
+        (moSusp ? "<div class='susp-mask'>" + esc(moSusp) + "</div>" : "") +
+        "<button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>10000</small></button>" +
+        "<button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<br><small>10000</small></button>" +
+      "</div></div>" +
+
+      "<div class='sec-hdr'><span>📘 BOOKMAKER</span><span style='font-size:10px;color:#fde047'>Min/Max 100-100k</span></div>" +
+      "<div class='sub-bar'><span>0% Commission • Fast Bet</span><span style='display:flex;gap:42px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t1Safe + "</div><div class='orow-btns'>" +
+        (bmSusp ? "<div class='susp-mask'>" + esc(bmSusp) + "</div>" : "") +
+        "<button class='back' data-sel='" + t1Safe + " [BM] Back' data-odd='" + (1 + bm1Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Back + "<br><small>100000</small></button>" +
+        "<button class='lay' data-sel='" + t1Safe + " [BM] Lay' data-odd='" + (1 + bm1Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Lay + "<br><small>100000</small></button>" +
+      "</div></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t2Safe + "</div><div class='orow-btns'>" +
+        (bmSusp ? "<div class='susp-mask'>" + esc(bmSusp) + "</div>" : "") +
+        "<button class='back' data-sel='" + t2Safe + " [BM] Back' data-odd='" + (1 + bm2Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Back + "<br><small>100000</small></button>" +
+        "<button class='lay' data-sel='" + t2Safe + " [BM] Lay' data-odd='" + (1 + bm2Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Lay + "<br><small>100000</small></button>" +
+      "</div></div>";
+
+    if (!liveState.started) {
+      oddsHtml +=
+        "<div class='sec-hdr'><span>🪙 TOSS</span><span style='font-size:10px;color:#fde047'>Min/Max 100-50k</span></div>" +
+        "<div class='orow'><div class='orow-lbl'>" + t1Safe + "</div><div class='orow-btns'><button class='back' data-sel='Toss " + t1Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>" +
+        "<div class='orow'><div class='orow-lbl'>" + t2Safe + "</div><div class='orow-btns'><button class='back' data-sel='Toss " + t2Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>";
+    }
+
+    oddsHtml +=
+      "<div class='sec-hdr'><span>🎯 WHO WILL WIN THE MATCH?</span><span style='font-size:10px;color:#fde047'>Back</span></div>" +
+      "<div style='display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #cbd5e1;position:relative'>" +
+        (moSusp ? "<div class='susp-mask'>" + esc(moSusp) + "</div>" : "") +
+        "<button class='back' style='flex:1;padding:9px' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t1Safe + "<br><b>" + o1 + "</b></button>" +
+        "<button class='back' style='flex:1;padding:9px' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t2Safe + "<br><b>" + o2 + "</b></button>" +
+      "</div>";
+
+    document.getElementById('oddsBox').innerHTML = oddsHtml;
+
+    var tabsHtml =
+      "<div class='sec-hdr'><span>⚡ Fancy Bet</span><span style='display:flex;gap:42px;padding-right:18px;font-size:11px'><span>No</span><span>Yes</span></span></div>" +
+      "<div class='fd-tabs'>" +
+      "<button class='fd-tab " + (fancyTab === 'all' ? 'act' : '') + "' onclick=\"setFancyTab('all')\">All</button>" +
+      "<button class='fd-tab " + (fancyTab === 'sessions' ? 'act' : '') + "' onclick=\"setFancyTab('sessions')\">Sessions</button>" +
+      "<button class='fd-tab " + (fancyTab === 'player' ? 'act' : '') + "' onclick=\"setFancyTab('player')\">W/P Market</button>" +
+      "<button class='fd-tab " + (fancyTab === 'oddeven' ? 'act' : '') + "' onclick=\"setFancyTab('oddeven')\">Odd/Even</button>" +
+      "<button class='fd-tab " + (fancyTab === 'xtra' ? 'act' : '') + "' onclick=\"setFancyTab('xtra')\">Xtra Market</button>" +
+      "<button class='fd-tab " + (fancyTab === 'digit' ? 'act' : '') + "' onclick=\"setFancyTab('digit')\">Last Digit</button>" +
+      "</div>";
+
+    var filtered = sessions.filter(function(x) { return fancyTab === 'all' || x.cat === fancyTab; });
+    var fancyHtml = tabsHtml + filtered.map(function(x) {
+      var sMask = isMarketSuspended(x.name, liveState);
+      var fStats = getFancyMarketStats(matchId, x.name);
+      var pnlLine = "";
+      if (fStats) {
+        var displayVal = fStats.minPnl >= 0 ? ("+" + fStats.minPnl) : fStats.minPnl;
+        var pCol = fStats.minPnl >= 0 ? "#16a34a" : "#dc2626";
+        pnlLine = "<span class='pnl-tag' style='color:" + pCol + "' data-mkt='" + esc(x.name) + "' onclick='openFancyBook(this.dataset.mkt)'>→ " + displayVal + " (Book)</span>";
+      }
+      return "<div class='orow'><div class='orow-lbl'>" + esc(x.name) + (pnlLine ? "<br>" + pnlLine : "") + "<small>Min Max 100-50k</small></div><div class='orow-btns'>" +
+        (sMask ? "<div class='susp-mask'>" + esc(sMask) + "</div>" : "") +
+        "<button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button>" +
+        "<button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button>" +
+      "</div></div>";
+    }).join('');
+
+    if (fancyTab === 'all' || fancyTab === 'digit') {
+      var dMask = isMarketSuspended("Last Digit", liveState);
+      fancyHtml += "<div class='sec-hdr'><span>🔢 20 OVER LAST DIGIT (" + esc(liveState.batTeam) + ")</span><span>Back (9.80)</span></div><div style='display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;background:#fff;position:relative'>";
+      if (dMask) fancyHtml += "<div class='susp-mask'>" + esc(dMask) + "</div>";
+      for (var d = 0; d <= 9; d++) {
+         function renderMarkets(o1, o2, sessions, ballsArr) {
+    if (!ballsArr || !ballsArr.length) {
+      document.getElementById('recentBalls').innerHTML = '<span style="color:#94a3b8;font-size:10px">Pre-Match Active</span>';
+    } else {
+      document.getElementById('recentBalls').innerHTML = '<span style="color:#86efac;font-weight:800">Recent:</span> ' + ballsArr.slice(-6).map(function(v) {
         var s = String(v).toUpperCase();
         return '<span class="ball ' + (s.includes('4') ? 'b4' : s.includes('6') ? 'b6' : s.includes('W') ? 'bw' : '') + '">' + esc(s) + '</span>';
       }).join('');
@@ -822,44 +1306,72 @@ function openMatchByIdx(idx) {
     var bm2Back = Math.max(5, Math.round((n2 - 1) * 100));
     var bm2Lay = bm2Back + (bm2Back > 150 ? 35 : 4);
 
-    var oddsHtml =
-      "<div class='sec-hdr' style='background:#0f172a;border-top:1px solid #334155'><span>🏆 MATCH ODDS <small style='color:#4ade80'>Min 100 - Max 10k</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
-      "<div class='orow'><div class='orow-lbl'><b>" + t1Safe + "</b></div><div class='orow-btns'><button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<br><small>Back</small></button><button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<br><small>Lay</small></button></div></div>" +
-      "<div class='orow'><div class='orow-lbl'><b>" + t2Safe + "</b></div><div class='orow-btns'><button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<br><small>Back</small></button><button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<br><small>Lay</small></button></div></div>" +
+    var moSusp = isMarketSuspended("Match Odds", liveState);
+    var bmSusp = isMarketSuspended("Bookmaker", liveState);
+    var moPos = getMatchOddsPosition(matchId, m.t1, m.t2, o1, o2);
 
-      "<div class='sec-hdr' style='background:#0f172a;margin-top:4px'><span>📘 BOOKMAKER <small style='color:#facc15'>Min 100 - Max 50k</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
-      "<div class='orow'><div class='orow-lbl'><b>" + t1Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='" + t1Safe + " [BM] Back' data-odd='" + (1 + bm1Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Back + "<br><small>Back</small></button><button class='lay' data-sel='" + t1Safe + " [BM] Lay' data-odd='" + (1 + bm1Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Lay + "<br><small>Lay</small></button></div></div>" +
-      "<div class='orow'><div class='orow-lbl'><b>" + t2Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='" + t2Safe + " [BM] Back' data-odd='" + (1 + bm2Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Back + "<br><small>Back</small></button><button class='lay' data-sel='" + t2Safe + " [BM] Lay' data-odd='" + (1 + bm2Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Lay + "<br><small>Lay</small></button></div></div>";
+    var cashoutTag = moPos
+      ? "<button class='cashout-btn active' onclick=\"doMatchCashout('" + esc(m.t1) + "','" + esc(m.t2) + "'," + o1 + "," + o2 + ")\">CASHOUT (" + (moPos.cashoutPnl >= 0 ? "+" : "") + "₹" + moPos.cashoutPnl + ")</button>"
+      : "<button class='cashout-btn' onclick=\"toast('Place a Match Odds bet first to Cashout!', true)\">CASHOUT</button>";
+
+    var t1PnlHtml = moPos ? "<small style='color:" + (moPos.pnl1 >= 0 ? "#16a34a" : "#dc2626") + ";font-weight:800'>" + (moPos.pnl1 >= 0 ? "+" : "") + moPos.pnl1 + "</small>" : "";
+    var t2PnlHtml = moPos ? "<small style='color:" + (moPos.pnl2 >= 0 ? "#16a34a" : "#dc2626") + ";font-weight:800'>" + (moPos.pnl2 >= 0 ? "+" : "") + moPos.pnl2 + "</small>" : "";
+
+    var oddsHtml =
+      "<div class='sec-hdr'><span>🏏 MATCH ODDS " + cashoutTag + "</span><span style='font-size:10px;color:#fde047'>Min/Max 100-25k</span></div>" +
+      "<div class='sub-bar'><span>Team</span><span style='display:flex;gap:46px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t1Safe + t1PnlHtml + "</div><div class='orow-btns'>" + (moSusp ? "<div class='susp-mask'>" + moSusp + "</div>" : "") + "<button class='back" + fl + "' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o1 + "<small>10000</small></button><button class='lay" + fl + "' data-sel='" + t1Safe + " Lay' data-odd='" + lay1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay1 + "<small>10000</small></button></div></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t2Safe + t2PnlHtml + "</div><div class='orow-btns'>" + (moSusp ? "<div class='susp-mask'>" + moSusp + "</div>" : "") + "<button class='back" + fl + "' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + o2 + "<small>10000</small></button><button class='lay" + fl + "' data-sel='" + t2Safe + " Lay' data-odd='" + lay2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + lay2 + "<small>10000</small></button></div></div>" +
+
+      "<div class='sec-hdr'><span>📘 BOOKMAKER</span><span style='font-size:10px;color:#fde047'>Min/Max 100-100k</span></div>" +
+      "<div class='sub-bar'><span>Team</span><span style='display:flex;gap:46px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t1Safe + "</div><div class='orow-btns'>" + (bmSusp ? "<div class='susp-mask'>" + bmSusp + "</div>" : "") + "<button class='back' data-sel='" + t1Safe + " [BM] Back' data-odd='" + (1 + bm1Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Back + "<small>100000</small></button><button class='lay' data-sel='" + t1Safe + " [BM] Lay' data-odd='" + (1 + bm1Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm1Lay + "<small>100000</small></button></div></div>" +
+      "<div class='orow'><div class='orow-lbl'>" + t2Safe + "</div><div class='orow-btns'>" + (bmSusp ? "<div class='susp-mask'>" + bmSusp + "</div>" : "") + "<button class='back' data-sel='" + t2Safe + " [BM] Back' data-odd='" + (1 + bm2Back / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Back + "<small>100000</small></button><button class='lay' data-sel='" + t2Safe + " [BM] Lay' data-odd='" + (1 + bm2Lay / 100).toFixed(2) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + bm2Lay + "<small>100000</small></button></div></div>";
 
     if (!liveState.started) {
       oddsHtml +=
-        "<div class='sec-hdr' style='background:#1e293b;margin-top:4px'><span>🪙 TOSS <small style='color:#38bdf8'>Min 100 - Max 50k</small></span><span style='display:flex;gap:34px;padding-right:18px'><span>Back</span><span>Lay</span></span></div>" +
-        "<div class='orow'><div class='orow-lbl'><b>" + t1Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='Toss " + t1Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>" +
-        "<div class='orow'><div class='orow-lbl'><b>" + t2Safe + "</b></div><div class='orow-btns'><button class='back' data-sel='Toss " + t2Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<br><small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<br><small>Locked</small></button></div></div>";
+        "<div class='sec-hdr'><span>🪙 TOSS</span><span style='font-size:10px;color:#fde047'>Min/Max 100-50k</span></div>" +
+        "<div class='orow'><div class='orow-lbl'>" + t1Safe + "</div><div class='orow-btns'><button class='back' data-sel='Toss " + t1Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<small>Locked</small></button></div></div>" +
+        "<div class='orow'><div class='orow-lbl'>" + t2Safe + "</div><div class='orow-btns'><button class='back' data-sel='Toss " + t2Safe + " Back' data-odd='1.98' onclick='openSlip(this.dataset.sel, 1.98)'>98<small>Back</small></button><button class='lay' style='opacity:0.45' disabled>0<small>Locked</small></button></div></div>";
     }
 
     oddsHtml +=
-      "<div class='sec-hdr' style='background:#172554;margin-top:4px'><span>🎯 WHO WILL WIN THE MATCH?</span><span>Back</span></div>" +
-      "<div style='display:flex;gap:8px;padding:8px;background:#1e293b'><button class='back' style='flex:1;padding:9px' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t1Safe + "<br><b>" + o1 + "</b></button><button class='back' style='flex:1;padding:9px' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t2Safe + "<br><b>" + o2 + "</b></button></div>";
+      "<div class='sec-hdr'><span>🎯 WHO WILL WIN THE MATCH?</span><span style='font-size:10px'>Back</span></div>" +
+      "<div style='display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #cbd5e1'><button class='back' style='flex:1;padding:8px' data-sel='" + t1Safe + " Back' data-odd='" + o1 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t1Safe + "<br><b>" + o1 + "</b></button><button class='back' style='flex:1;padding:8px' data-sel='" + t2Safe + " Back' data-odd='" + o2 + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + t2Safe + "<br><b>" + o2 + "</b></button></div>";
 
     document.getElementById('oddsBox').innerHTML = oddsHtml;
 
-    var tabsHtml =
+    var fancyHeader =
+      "<div class='sec-hdr'><span>⚡ Fancy Bet</span><span style='display:flex;gap:48px;padding-right:20px'><span>No</span><span>Yes</span></span></div>" +
       "<div class='fd-tabs'>" +
       "<button class='fd-tab " + (fancyTab === 'all' ? 'act' : '') + "' onclick=\"setFancyTab('all')\">All</button>" +
       "<button class='fd-tab " + (fancyTab === 'sessions' ? 'act' : '') + "' onclick=\"setFancyTab('sessions')\">Sessions</button>" +
       "<button class='fd-tab " + (fancyTab === 'player' ? 'act' : '') + "' onclick=\"setFancyTab('player')\">W/P Market</button>" +
       "<button class='fd-tab " + (fancyTab === 'oddeven' ? 'act' : '') + "' onclick=\"setFancyTab('oddeven')\">Odd/Even</button>" +
+      "<button class='fd-tab " + (fancyTab === 'xtra' ? 'act' : '') + "' onclick=\"setFancyTab('xtra')\">Xtra Market</button>" +
       "<button class='fd-tab " + (fancyTab === 'digit' ? 'act' : '') + "' onclick=\"setFancyTab('digit')\">Last Digit</button>" +
       "</div>";
 
     var filtered = sessions.filter(function(x) { return fancyTab === 'all' || x.cat === fancyTab; });
-    var fancyHtml = tabsHtml + filtered.map(function(x) {
-      return "<div class='orow'><div class='orow-lbl'><b>" + esc(x.name) + "</b><br><small style='color:#94a3b8'>Min 100 - Max 25k</small></div><div class='orow-btns'><button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<br><small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button><button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<br><small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button></div></div>";
+    var fancyHtml = fancyHeader + filtered.map(function(x) {
+      var fSusp = isMarketSuspended(x.name, liveState);
+      var fStats = getFancyMarketStats(matchId, x.name);
+      var bookHtml = "";
+      if (fStats) {
+        var isHedged = fStats.minPnl >= 0;
+        var tagCol = isHedged ? "#16a34a" : "#dc2626";
+        var tagTxt = isHedged ? ("→ +" + fStats.minPnl + " (View Book)") : ("→ -" + fStats.exposure + " (View Book)");
+        bookHtml = "<span class='pnl-tag' style='color:" + tagCol + "' data-mkt='" + esc(x.name) + "' onclick='openFancyBook(this.dataset.mkt)'>" + tagTxt + "</span>";
+      }
+      return "<div class='orow'><div class='orow-lbl'>" + esc(x.name) + bookHtml + "<small>Min Max 100-100k</small></div>" +
+             "<div class='orow-btns'>" + (fSusp ? "<div class='susp-mask'>" + fSusp + "</div>" : "") +
+             "<button class='lay' data-sel='" + esc(x.name) + " NO (" + x.no + ")' data-odd='" + (x.noRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.no + "<small>" + (x.noRate ? Math.round((x.noRate - 1) * 100) : 100) + "</small></button>" +
+             "<button class='back' data-sel='" + esc(x.name) + " YES (" + x.yes + ")' data-odd='" + (x.yesRate || 2.0) + "' onclick='openSlip(this.dataset.sel, Number(this.dataset.odd))'>" + x.yes + "<small>" + (x.yesRate ? Math.round((x.yesRate - 1) * 100) : 100) + "</small></button></div></div>";
     }).join('');
 
     if (fancyTab === 'all' || fancyTab === 'digit') {
-      fancyHtml += "<div class='sec-hdr' style='background:#064e3b;margin-top:4px'><span>🔢 20 OVER LAST DIGIT (" + esc(liveState.batTeam) + ")</span><span>Back (9.80)</span></div><div style='display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;background:#0f172a'>";
+      var ldSusp = isMarketSuspended("Last Digit", liveState);
+      fancyHtml += "<div class='sec-hdr'><span>🔢 20 OVER LAST DIGIT (" + esc(liveState.batTeam) + ")</span><span>Back (9.80)</span></div><div style='display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;background:#fff;position:relative'>" + (ldSusp ? "<div class='susp-mask'>" + ldSusp + "</div>" : "");
       for (var d = 0; d <= 9; d++) {
         fancyHtml += "<button class='back' style='display:flex;justify-content:space-between;align-items:center;padding:8px 10px' data-sel='Last Digit " + d + " (" + esc(liveState.batTeam) + ")' data-odd='9.80' onclick='openSlip(this.dataset.sel, 9.80)'><span>" + d + " Number</span><b>9.80</b></button>";
       }
@@ -867,20 +1379,14 @@ function openMatchByIdx(idx) {
     }
 
     document.getElementById('fancyBox').innerHTML = fancyHtml;
-    checkAutoHedge(sessions);
-  }
-  function refFastLine() {
-    let d = Math.random() > 0.5 ? 0.01 : -0.01;
-    liveState.o1 = Math.max(1.04, Number((liveState.o1 + d).toFixed(2)));
-    liveState.o2 = Math.max(1.04, Number((liveState.o2 - d).toFixed(2)));
-    renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
   }
 
-  function refScore() {
+  function refFastLine() {
+     function refScore() {
     if (!matchId) return;
     smFetch("/fixtures/" + matchId + "?include=runs,batting,bowling,lineup,balls,odds").then(function(res) {
       var d = res.data;
-      if (!d) return;
+      if (!d || Array.isArray(d)) return;
 
       if (d.odds && d.odds.length) {
         var mw = d.odds.find(function(o) { return String(o.market_id) === "1" || (o.name && o.name.toLowerCase().includes("match winner")); });
@@ -907,10 +1413,16 @@ function openMatchByIdx(idx) {
         if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
         if (r2) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
 
-        var curInn = d.runs.at(-1);
+        var curInn = d.runs[d.runs.length - 1];
         if (curInn) {
+          var newWkts = Number(curInn.wickets || 0);
+          if (lastWktCount !== -1 && newWkts > lastWktCount) {
+            triggerTempSuspend("SUSPENDED • WICKET", 6000);
+          }
+          lastWktCount = newWkts;
+
           liveState.runs = Number(curInn.score || 0);
-          liveState.wkts = Number(curInn.wickets || 0);
+          liveState.wkts = newWkts;
           liveState.overs = Number(curInn.overs || 0);
           var wholeOv = Math.floor(liveState.overs);
           var ballsPart = Math.round((liveState.overs - wholeOv) * 10);
@@ -924,6 +1436,17 @@ function openMatchByIdx(idx) {
             var firstInnRuns = (curInn.team_id === r2.team_id) ? Number(r1.score) : Number(r2.score);
             liveState.target = firstInnRuns + 1;
           }
+
+          /* Track over completion for 2-second session auto-settlement */
+          var innPrefix = liveState.isSecondInn ? "2nd Inn " : "";
+          if (ballsPart === 0 && wholeOv > 0) {
+            liveState.overScores[wholeOv] = liveState.runs;
+            [6, 10, 15, 20].forEach(function(ovMark) {
+              if (wholeOv >= ovMark && liveState.overScores[ovMark] !== undefined) {
+                scheduleFastSessionSettle(matchId, innPrefix + ovMark + " Over Runs (" + liveState.batTeam + ")", liveState.overScores[ovMark]);
+              }
+            });
+          }
           calcSmartOdds();
         }
       }
@@ -935,6 +1458,10 @@ function openMatchByIdx(idx) {
       document.getElementById('mvSt').innerHTML = statusLine;
 
       if (d.balls && d.balls.length) {
+        var latestBall = d.balls[d.balls.length - 1];
+        if (latestBall && latestBall.score && latestBall.score.is_wicket) {
+          triggerTempSuspend("SUSPENDED • BALL RUNNING", 5000);
+        }
         liveBalls = d.balls.slice(-6).map(function(bl) {
           if (bl.score && bl.score.is_wicket) return "W";
           if (bl.score && bl.score.four) return "4";
@@ -945,13 +1472,13 @@ function openMatchByIdx(idx) {
 
       if (d.batting && d.batting.length) {
         var outBats = d.batting.filter(function(b) { return b.fow_score; });
-        var lastOut = outBats.at(-1);
+        var lastOut = outBats[outBats.length - 1];
         var lastFow = lastOut ? Number(lastOut.fow_score || 0) : 0;
         var pRuns = Math.max(0, liveState.runs - lastFow);
         document.getElementById('mvPship').innerText = "Partnership: " + pRuns + " runs";
         document.getElementById('mvLastWkt').innerText = lastOut
-          ? ("Last Wkt: " + (pMap[lastOut.player_id] || "Batter") + " (" + lastOut.score + ")")
-          : "Last Wkt: None";
+          ? ("Last Wicket: " + (pMap[lastOut.player_id] || "Batter") + " (" + lastOut.score + ")")
+          : "Last Wicket: None";
 
         var activeBat = d.batting.filter(function(b) { return b.active || !b.fow_score; }).slice(-2);
         if (!activeBat.length) activeBat = d.batting.slice(-2);
@@ -963,15 +1490,15 @@ function openMatchByIdx(idx) {
           return "<tr><td><b>" + esc(nm) + "*</b></td><td>" + (b.score || 0) + "</td><td>" + (b.ball || 0) + "</td><td>" + (b.four_x || 0) + "/" + (b.six_x || 0) + "</td><td>" + (b.rate || 0) + "</td></tr>";
         }).join('');
       } else {
-        document.getElementById('battersBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Match has not started yet</td></tr>';
+        document.getElementById('battersBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8">Match has not started yet</td></tr>';
       }
 
       if (d.bowling && d.bowling.length) {
-        var bw = d.bowling.at(-1);
+        var bw = d.bowling[d.bowling.length - 1];
         var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
-        document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.wickets || 0) + "</td></tr>";
+        document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.wickets || 0) + "</td><td>" + (bw.rate || 0) + "</td></tr>";
       } else {
-        document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Waiting for innings to begin</td></tr>';
+        document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8">Waiting for innings to begin</td></tr>';
       }
 
       renderMarkets(liveState.o1.toFixed(2), liveState.o2.toFixed(2), buildFairdealMarkets(), liveBalls);
@@ -983,9 +1510,10 @@ function openMatchByIdx(idx) {
   clearInterval(rateTimer);
   clearInterval(scoreTimer);
   rateTimer = setInterval(refFastLine, 2500);
-  scoreTimer = setInterval(refScore, 15000);
+  scoreTimer = setInterval(refScore, 10000);
   go('matchView');
 }
+
 function setFilter(f, btn) {
   matchFilter = f;
   document.querySelectorAll('.ftab').forEach(function(b) { b.classList.remove('act'); });
@@ -1000,11 +1528,17 @@ function renderMatchCards() {
   });
   document.getElementById('liveBox').innerHTML = list.map(function(m) {
     var realIdx = matchCache.indexOf(m);
-    return "<div class='card' onclick='openMatchByIdx(" + realIdx + ")' style='cursor:pointer'>" +
-      "<div style='display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:4px'><span>" + esc(m.sr || 'CRICKET') + "</span><span class='" + (m.ms === "live" ? "b-live" : "b-up") + "'>" + (m.ms === "live" ? "LIVE" : "UPCOMING") + "</span></div>" +
-      "<div style='font-weight:bold;font-size:14px'>" + esc(m.t1) + " <span style='color:#4ade80'>" + (m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat" ? "(" + esc(m.s1) + ")" : "") + "</span> V " + esc(m.t2) + " <span style='color:#38bdf8'>" + (m.s2 && m.s2 !== "Upcoming" && m.s2 !== "Yet to bat" ? "(" + esc(m.s2) + ")" : "") + "</span></div>" +
-      "<small style='color:#f87171'>" + esc(m.st) + "</small></div>";
-  }).join('') || "<div class='card'>No matches in this category</div>";
+    var scoreLine = (m.s1 && m.s1 !== "Upcoming" && m.s1 !== "Yet to bat")
+      ? "<div style='font-size:11px;color:#15803d;font-weight:700;margin-top:2px'>" + esc(m.s1) + " vs " + esc(m.s2) + "</div>"
+      : "";
+    return "<div class='m-row' onclick='openMatchByIdx(" + realIdx + ")'>" +
+      "<div style='flex:1;min-width:0'>" +
+      "<div class='m-tags'><span class='tag-pill' style='background:#0284c7'>F</span><span class='tag-pill' style='background:#1d4ed8'>B</span><span class='" + (m.ms === "live" ? "b-live" : "b-up") + "'>" + (m.ms === "live" ? "IN-PLAY" : "UPCOMING") + "</span><span style='color:#64748b'>" + esc(m.sr || 'CRICKET') + "</span></div>" +
+      "<div style='font-weight:800;font-size:13.5px;color:#0f172a'>🟢 " + esc(m.t1) + " v " + esc(m.t2) + "</div>" +
+      scoreLine +
+      "<div style='font-size:11px;color:#dc2626;font-weight:600;margin-top:2px'>" + esc(m.st) + "</div>" +
+      "</div><div style='color:#1e3a8a;font-weight:900;font-size:16px;padding-left:8px'>›</div></div>";
+  }).join('') || "<div class='card'>No matches available right now</div>";
 }
 
 function formatSMFixture(f, isLive) {
@@ -1012,83 +1546,46 @@ function formatSMFixture(f, isLive) {
   var t2 = f.visitorteam ? f.visitorteam.name : "Team 2";
   var s1 = isLive ? "Yet to bat" : "Upcoming";
   var s2 = isLive ? "Yet to bat" : "Upcoming";
-
   if (f.runs && f.runs.length) {
     var r1 = f.runs.find(function(x) { return x.team_id === f.localteam_id; });
     var r2 = f.runs.find(function(x) { return x.team_id === f.visitorteam_id; });
     if (r1) s1 = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
     if (r2) s2 = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
   }
-
   var dt = f.starting_at ? new Date(f.starting_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : "Scheduled";
   return {
-    id: f.id,
-    t1: t1,
-    t2: t2,
-    s1: s1,
-    s2: s2,
+    id: f.id, t1: t1, t2: t2, s1: s1, s2: s2,
     st: f.note || (isLive ? (f.status || "Live In-Play") : ("Starts " + dt)),
-    tv: "",
-    ms: isLive ? "live" : "fixture",
+    tv: "", ms: isLive ? "live" : "fixture",
     sr: (f.league ? f.league.name : "Cricket") + (f.round ? " - " + f.round : "")
   };
 }
 
 function loadMatches() {
-  var custom = (db.m || new Array()).map(function(m) {
-    return { id: "", t1: m.t1, t2: m.t2, s1: "Live", s2: "In-Play", st: "Admin Live Match", tv: m.tv || "", ms: "live", sr: "BATFLOW SPECIAL" };
+  var custom = (db.m || []).map(function(m) {
+    return { id: "custom_" + m.id, t1: m.t1, t2: m.t2, s1: "Live", s2: "In-Play", st: "Live Exchange Active", tv: m.tv || "", ms: "live", sr: "BATFLOW SPECIAL" };
   });
-  document.getElementById('liveBox').innerHTML = "<div class='card' style='text-align:center;color:#fde047'>Loading live & upcoming matches...</div>";
+  document.getElementById('liveBox').innerHTML = "<div class='card' style='text-align:center;color:#1e3a8a;font-weight:700'>Loading live & upcoming matches...</div>";
 
-  var dStart = new Date(Date.now() - 86400000).toISOString().split('T').at(0);
-  var dEnd = new Date(Date.now() + 4 * 86400000).toISOString().split('T').at(0);
+  var dStart = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  var dEnd = new Date(Date.now() + 4 * 86400000).toISOString().split('T')[0];
 
   var pLive = smFetch("/livescores?include=localteam,visitorteam,runs,league");
   var pFix = smFetch("/fixtures?filter[starts_between]=" + dStart + "," + dEnd + "&include=localteam,visitorteam,runs,league");
 
   Promise.all([pLive, pFix]).then(function(results) {
-    var r0 = results.at(0);
-    var r1 = results.at(1);
-    var liveArr = (r0 && Array.isArray(r0.data)) ? r0.data : new Array();
-    var fixArr = (r1 && Array.isArray(r1.data)) ? r1.data : new Array();
-
-    autoSettleSportmonks(liveArr.concat(fixArr));
-
-    var seenIds = {};
-    var combined = new Array();
-
-    liveArr.forEach(function(f) {
-      if (f.status !== "Finished" && !seenIds[f.id]) {
-        seenIds[f.id] = true;
-        combined.push(formatSMFixture(f, true));
-      }
-    });
-
-    fixArr.forEach(function(f) {
-      if (f.status !== "Finished" && !seenIds[f.id]) {
-        seenIds[f.id] = true;
-        combined.push(formatSMFixture(f, !!f.live));
-      }
-    });
-
-    matchCache = custom.concat(combined.slice(0, 40));
-    if (!matchCache.length && ((r0 && r0.err) || (r1 && r1.err))) {
-      document.getElementById('liveBox').innerHTML = "<div class='card' style='color:#f87171;text-align:center'>API Notice: " + esc(r0.err || r1.err) + "<br><button onclick='loadMatches()' style='margin-top:8px;background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:5px;font-weight:bold'>Retry</button></div>";
-      return;
-    }
-    renderMatchCards();
-  });
-}
-
+    var r0 = results[0], r1 = results[1];
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
   document.getElementById('slipSel').innerText = sel;
   document.getElementById('slipOdd').innerText = odd;
   document.getElementById('slipAmt').value = "";
-  var isFancy = sel.includes(" YES (") || sel.includes(" NO (");
-  document.getElementById('autoHedgeBox').classList.toggle('hide', !isFancy);
-  document.getElementById('hedgeChk').checked = false;
-  document.getElementById('hedgeGapRow').classList.add('hide');
+
+  var isLayOrNo = sel.endsWith(" Lay") || sel.includes(" NO (");
+  var sideTag = document.getElementById('slipSideTag');
+  sideTag.innerText = isLayOrNo ? "LAY / NO" : "BACK / YES";
+  sideTag.style.background = isLayOrNo ? "#faa9ba" : "#72bbef";
+
   updSlipWin();
   document.getElementById('slipOverlay').classList.remove('hide');
 }
@@ -1110,54 +1607,96 @@ function updSlipWin() {
   var ret = Math.round(a * o);
   document.getElementById('slipRet').innerText = "₹" + ret;
   document.getElementById('slipProf').innerText = "₹" + Math.max(0, ret - a);
+
+  var note = document.getElementById('hedgeNote');
+  if (slipData && a >= 100) {
+    var p = parseFancyBet(slipData.sel);
+    if (p) {
+      var prevStats = getFancyMarketStats(matchId, p.market);
+      if (prevStats && prevStats.exposure > 0) {
+        var isOpposite = prevStats.bets.some(function(b) {
+          var bp = parseFancyBet(b.sel);
+          return bp && bp.side !== p.side;
+        });
+        if (isOpposite) {
+          var newWorst = 0;
+          var lines = prevStats.bets.map(function(b) { return parseFancyBet(b.sel).line; }).concat([p.line]);
+          var minR = Math.max(0, Math.min.apply(null, lines) - 4);
+          var maxR = Math.max.apply(null, lines) + 4;
+          for (var r = minR; r <= maxR; r++) {
+            var net = 0;
+            prevStats.bets.forEach(function(b) {
+              var bp = parseFancyBet(b.sel);
+              var prof = (b.w && b.w > b.s) ? (b.w - b.s) : b.s;
+              net += ((bp.side === "YES") ? (r >= bp.line) : (r < bp.line)) ? prof : -b.s;
+            });
+            var curProf = Math.round(a * o) - a;
+            net += ((p.side === "YES") ? (r >= p.line) : (r < p.line)) ? curProf : -a;
+            if (net < newWorst) newWorst = net;
+          }
+          var newExp = Math.abs(Math.round(newWorst));
+          var released = prevStats.exposure - newExp;
+          if (released > 0) {
+            note.innerText = "⚡ Opposite Bet Hedge: ₹" + released + " locked exposure will be released back to your wallet!";
+            note.classList.remove('hide');
+            return;
+          }
+        }
+      }
+    }
+  }
+  note.classList.add('hide');
 }
 
 function confirmBet() {
   if (!slipData) return;
   var a = Number(document.getElementById('slipAmt').value);
   if (!Number.isFinite(a) || a < 100 || a > 50000) return toast("Min 100 - Max 50,000 Pts!", true);
-  if (a > db.u[me].bal) return toast("Insufficient Balance!", true);
 
-  var hedgeCfg = null;
-  if (document.getElementById('hedgeChk').checked) {
-    var m = slipData.sel.match(/^(.*) (YES|NO) \((\d+)\)$/);
-    var gap = Number(document.getElementById('hedgeGap').value || 6);
-    if (m) {
-      var baseRun = Number(m.at(3));
-      hedgeCfg = {
-        market: m.at(1),
-        oppSide: m.at(2) === "YES" ? "NO" : "YES",
-        targetRun: m.at(2) === "YES" ? (baseRun + gap) : (baseRun - gap),
-        done: false
-      };
+  var p = parseFancyBet(slipData.sel);
+  var prevStats = p ? getFancyMarketStats(matchId, p.market) : null;
+  var prevExp = prevStats ? prevStats.exposure : 0;
+
+  var newBetObj = {
+    id: Date.now() + Math.floor(Math.random() * 99),
+    mid: matchId, u: me,
+    sel: slipData.sel, s: a, w: Math.round(a * slipData.odd),
+    st: "UNSETTLED"
+  };
+
+  if (p) {
+    /* Temporarily push to calculate net exposure after hedging */
+    db.b.push(newBetObj);
+    var nextStats = getFancyMarketStats(matchId, p.market);
+    var nextExp = nextStats ? nextStats.exposure : a;
+    var deltaExp = nextExp - prevExp;
+
+    if (deltaExp > db.u[me].bal) {
+      db.b.pop();
+      return toast("Insufficient Balance!", true);
     }
+    db.u[me].bal -= deltaExp; // If deltaExp < 0 (hedged), wallet balance increases immediately!
+    closeSlip();
+    renderU();
+    sync(1);
+    if (curLiveRef) curLiveRef.refresh();
+    toast(deltaExp < 0 ? ("Hedged! ₹" + Math.abs(deltaExp) + " added back to wallet!") : "Session Bet Placed!");
+    return;
   }
 
+  if (a > db.u[me].bal) return toast("Insufficient Balance!", true);
   db.u[me].bal -= a;
-  db.b.push({
-    id: Date.now(), mid: matchId, u: me,
-    sel: slipData.sel, s: a, w: Math.round(a * slipData.odd),
-    st: "UNSETTLED", hedge: hedgeCfg
-  });
+  db.b.push(newBetObj);
   closeSlip();
   renderU();
   sync(1);
-  toast(hedgeCfg ? "Bet + Auto-Hedge Active!" : "Bet Placed!");
-}
-
-function cancelHedge(betId) {
-  var b = db.b.find(function(x) { return x.id === betId; });
-  if (b && b.hedge) {
-    b.hedge = null;
-    renderU();
-    sync(1);
-    toast("Auto-Hedge Cancelled!");
-  }
+  if (curLiveRef) curLiveRef.refresh();
+  toast("Bet Placed!");
 }
 
 function saveUserBank() {
   var u = db.u[me];
-  if (!u.banks) u.banks = new Array();
+  if (!u.banks) u.banks = [];
   if (u.banks.length >= 2) return toast("Maximum 2 Bank Accounts allowed!", true);
   var h = bHolder.value.trim(), b = bName.value.trim(), a = bAcc.value.trim(), i = bIfsc.value.trim().toUpperCase();
   if (!h || !b || !a || !i) return toast("Fill all Bank Details!", true);
@@ -1183,9 +1722,9 @@ function saveUserUpi() {
 function renderU() {
   var u = db.u[me];
   if (!u) return;
-  if (!u.banks) u.banks = new Array();
+  if (!u.banks) u.banks = [];
 
-  var newsEl = document.querySelector('.news');
+  var newsEl = document.getElementById('newsTicker');
   if (newsEl && db.news) newsEl.innerText = db.news;
 
   uBal.innerText = u.bal;
@@ -1196,12 +1735,12 @@ function renderU() {
   var p = db.pay || { upi: "", bank: "" };
   var hasPayment = p.upi || p.bank;
   if (!hasPayment) {
-    userPayInfo.innerHTML = '<div style="color:#f87171;font-weight:bold;padding:10px;text-align:center">Bank & UPI details are currently being updated by Admin.<br><small style="color:#94a3b8">Please check back shortly or contact WhatsApp Support.</small></div>';
+    userPayInfo.innerHTML = '<div style="color:#dc2626;font-weight:700;padding:8px;text-align:center">Bank & UPI details are currently being updated by Admin.<br><small style="color:#64748b">Please check back shortly or message in Support Chat.</small></div>';
   } else {
     userPayInfo.innerHTML =
-      '<div style="font-size:11px;color:#facc15;font-weight:800;margin-bottom:8px;text-transform:uppercase">Official Deposit Account Details</div>' +
-      (p.upi ? '<div style="background:#1e293b;padding:8px 10px;border-radius:6px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><small style="color:#94a3b8;display:block;font-size:10px">UPI ID</small><b style="color:#4ade80;font-size:13px">' + esc(p.upi) + '</b></div><button data-upi="' + esc(p.upi) + '" onclick="navigator.clipboard.writeText(this.dataset.upi);toast(\'UPI ID Copied!\')" style="background:#facc15;color:#000;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:11px">Copy UPI</button></div>' : '') +
-      (p.bank ? '<div style="background:#1e293b;padding:8px 10px;border-radius:6px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center"><div><small style="color:#94a3b8;display:block;font-size:10px">BANK ACCOUNT DETAILS</small><b style="color:#38bdf8;font-size:12px">' + esc(p.bank) + '</b></div><button data-bank="' + esc(p.bank) + '" onclick="navigator.clipboard.writeText(this.dataset.bank);toast(\'Bank Details Copied!\')" style="background:#38bdf8;color:#000;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:11px">Copy</button></div>' : '');
+      '<div style="font-size:11px;color:#1e3a8a;font-weight:800;margin-bottom:6px;text-transform:uppercase">Official Deposit Account Details</div>' +
+      (p.upi ? '<div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div><small style="color:#64748b;display:block;font-size:10px">UPI ID</small><b style="color:#15803d;font-size:13px">' + esc(p.upi) + '</b></div><button data-upi="' + esc(p.upi) + '" onclick="navigator.clipboard.writeText(this.dataset.upi);toast(\'UPI ID Copied!\')" style="background:#facc15;color:#000;border:none;padding:5px 10px;border-radius:4px;font-weight:800;font-size:11px">COPY UPI</button></div>' : '') +
+      (p.bank ? '<div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center"><div><small style="color:#64748b;display:block;font-size:10px">BANK ACCOUNT</small><b style="color:#1d4ed8;font-size:12px">' + esc(p.bank) + '</b></div><button data-bank="' + esc(p.bank) + '" onclick="navigator.clipboard.writeText(this.dataset.bank);toast(\'Bank Details Copied!\')" style="background:#3b82f6;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-weight:800;font-size:11px">COPY</button></div>' : '');
   }
 
   bankCnt.innerText = u.banks.length;
@@ -1213,27 +1752,57 @@ function renderU() {
   u.banks.forEach(function(b, i) {
     var l = "Bank " + (i + 1) + ": " + b.b + " | A/C:" + b.a + " | IFSC:" + b.i + " (" + b.h + ")";
     opts += '<option value="' + esc(l) + '">' + esc(l) + '</option>';
-    sh += '<div style="padding:4px 0;border-bottom:1px solid #334155">Bank: ' + esc(l) + '</div>';
+    sh += '<div style="padding:4px 0;border-bottom:1px solid #e2e8f0">🏦 ' + esc(l) + '</div>';
   });
   if (u.upi) {
     var ul = "UPI: " + u.upi;
     opts += '<option value="' + esc(ul) + '">' + esc(ul) + '</option>';
-    sh += '<div style="padding:4px 0">UPI: ' + esc(ul) + '</div>';
+    sh += '<div style="padding:4px 0">📲 ' + esc(ul) + '</div>';
   }
   selPayMethod.innerHTML = opts;
-  savedAccList.innerHTML = sh || "<small style='color:#f87171'>No account added yet. Add below first.</small>";
+  savedAccList.innerHTML = sh || "<small style='color:#dc2626'>No account added yet. Add below first.</small>";
 
-  var exp = 0;
-  dList.innerHTML = db.d.filter(function(x) { return x.u === me; }).map(function(x) { return "<div style='padding:3px 0;border-bottom:1px solid #334155'>" + esc(x.utr) + " | ₹" + x.a + " - <b style='color:#facc15'>" + x.st + "</b></div>"; }).join('');
-  wList.innerHTML = db.w.filter(function(x) { return x.u === me; }).map(function(x) { return "<div style='padding:3px 0;border-bottom:1px solid #334155'>₹" + x.a + " (" + esc(x.upi) + ") - <b style='color:#facc15'>" + x.st + "</b></div>"; }).join('');
-  bList.innerHTML = db.b.filter(function(x) { return x.u === me; }).map(function(x) {
-    if (x.st === "UNSETTLED") exp += x.s;
-    var hTag = (x.st === "UNSETTLED" && x.hedge && !x.hedge.done)
-      ? "<div style='font-size:10px;color:#fde047;margin-top:2px'>Auto-Hedge: " + x.hedge.oppSide + " @ " + x.hedge.targetRun + " <button onclick='cancelHedge(" + x.id + ")' style='background:#dc2626;color:#fff;border:none;padding:2px 6px;border-radius:3px;font-size:9px'>Cancel</button></div>"
-      : "";
-    return "<div style='padding:5px 0;border-bottom:1px solid #334155'>" + esc(x.sel) + " | Stake:₹" + x.s + " -> Win:₹" + x.w + " - <b style='color:#facc15'>" + x.st + "</b>" + hTag + "</div>";
-  }).join('');
+  /* Calculate net exposure (accounting for hedged fancy markets) */
+  var fancyMarketsSeen = {}, exp = 0;
+  db.b.filter(function(x) { return x.u === me && x.st === "UNSETTLED"; }).forEach(function(x) {
+    var p = parseFancyBet(x.sel);
+    if (p) {
+      var key = x.mid + "_" + p.market;
+      if (!fancyMarketsSeen[key]) {
+        fancyMarketsSeen[key] = true;
+        var st = getFancyMarketStats(x.mid, p.market);
+        exp += st ? st.exposure : x.s;
+      }
+    } else {
+      exp += x.s;
+    }
+  });
   uExp.innerText = exp;
+
+  dList.innerHTML = db.d.filter(function(x) { return x.u === me; }).map(function(x) {
+    return "<div style='padding:5px 0;border-bottom:1px solid #e2e8f0'>" + esc(x.utr) + " | <b>₹" + x.a + "</b> - <b style='color:" + (x.st === "APPROVED" ? "#16a34a" : "#d97706") + "'>" + x.st + "</b></div>";
+  }).join('') || "<small style='color:#64748b'>No deposits yet</small>";
+
+  wList.innerHTML = db.w.filter(function(x) { return x.u === me; }).map(function(x) {
+    return "<div style='padding:5px 0;border-bottom:1px solid #e2e8f0'><b>₹" + x.a + "</b> (" + esc(x.upi) + ") - <b style='color:" + (x.st === "PAID" ? "#16a34a" : "#d97706") + "'>" + x.st + "</b></div>";
+  }).join('') || "<small style='color:#64748b'>No withdrawals yet</small>";
+
+  bList.innerHTML = db.b.filter(function(x) { return x.u === me; }).slice().reverse().map(function(x) {
+    var stCol = x.st === "WON" ? "#16a34a" : (x.st === "LOST" ? "#dc2626" : "#d97706");
+    return "<div style='padding:6px 0;border-bottom:1px solid #e2e8f0'><b>" + esc(x.sel) + "</b><br>Stake: ₹" + x.s + " → Return: ₹" + x.w + " • <b style='color:" + stCol + "'>" + x.st + "</b></div>";
+  }).join('') || "<div style='text-align:center;color:#64748b;padding:12px'>No bets placed yet</div>";
+
+  /* Render User Chat Box */
+  var uChat = document.getElementById('uChatBox');
+  if (uChat) {
+    var msgs = (db.chat && db.chat[me]) ? db.chat[me] : [];
+    uChat.innerHTML = msgs.length
+      ? msgs.map(function(m) {
+          return "<div class='" + (m.from === 'u' ? 'msg-u' : 'msg-a') + "'>" + esc(m.txt) + "<span class='msg-time'>" + (m.from === 'u' ? 'You' : 'Admin Support') + " • " + esc(m.t || '') + "</span></div>";
+        }).join('')
+      : "<div style='text-align:center;color:#64748b;margin:auto'>👋 Welcome to Batflow Support! Send a message below to chat directly with Admin.</div>";
+    uChat.scrollTop = uChat.scrollHeight;
+  }
 }
 
 async function subDep() {
@@ -1245,12 +1814,11 @@ async function subDep() {
   if (db.d.some(function(x) { return String(x.utr).trim() === utr; })) {
     return toast("UTR number already existed", true);
   }
-
   db.d.push({ id: Date.now(), u: me, utr: utr, a: amt, st: "PENDING" });
   dUtr.value = dAmt.value = "";
   renderU();
   await sync(1);
-  toast("Request submitted successfully");
+  toast("Deposit request submitted!");
 }
 
 function subWith() {
@@ -1264,24 +1832,50 @@ function subWith() {
   toast("Withdrawal Request Submitted!");
 }
 
-async function savePayInfo() {
-  db.pay = {
-    upi: pUpi.value.trim(),
-    bank: pBank.value.trim()
-  };
+function toggleGlobalSuspend() {
+  ensureDbShape();
+  db.susp.global = !db.susp.global;
   renderA();
-  await fetch(PAY_CLOUD, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(db.pay)
-  });
+  sync(1);
+  toast(db.susp.global ? "All Markets Suspended!" : "All Markets Re-Opened!");
+}
+
+function addManualSusp() {
+  var inp = document.getElementById('suspKeyInp');
+  var kw = inp.value.trim();
+  if (!kw) return toast("Enter a session or market keyword!", true);
+  ensureDbShape();
+  if (!db.susp.keys.includes(kw)) db.susp.keys.push(kw);
+  inp.value = "";
+  renderA();
+  sync(1);
+  toast("Suspended: " + kw);
+}
+
+function delManualSusp(idx) {
+  db.susp.keys.splice(idx, 1);
+  renderA();
+  sync(1);
+  toast("Session Re-Opened!");
+}
+
+async function savePayInfo() {
+  db.pay = { upi: pUpi.value.trim(), bank: pBank.value.trim() };
+  renderA();
+  if (PAY_CLOUD !== "https://firebaseio.com") {
+    await fetch(PAY_CLOUD, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db.pay)
+    });
+  }
   await sync(1);
   toast("Bank & UPI Details Saved!");
 }
 
 function saveNews() {
   var txt = document.getElementById('aNewsInp').value.trim();
-  db.news = txt || "News | REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • SPORTMONKS LIVE FEED ACTIVE!";
+  db.news = txt || "🎙️ News | 🎁 REFER & EARN 2% DEPOSIT COMMISSION (UPTO ₹5,000) • LIVE EXCHANGE ACTIVE!";
   renderA();
   sync(1);
   toast("News Banner Updated!");
@@ -1289,7 +1883,6 @@ function saveNews() {
 
 function addMatch() {
   if (mT1.value.trim() && mT2.value.trim()) {
-    if (!db.m) db.m = new Array();
     db.m.unshift({ id: Date.now(), t1: mT1.value.trim(), t2: mT2.value.trim(), tv: mTv.value.trim() });
     mT1.value = mT2.value = mTv.value = "";
     renderA();
@@ -1329,51 +1922,75 @@ function resetUserPass(u) {
 }
 
 function renderA() {
+  ensureDbShape();
   var uKeys = Object.keys(db.u || {}).filter(function(u) { return u !== "_init"; });
-  var totDep = (db.d || new Array()).filter(function(x) { return x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
-  var totWith = (db.w || new Array()).filter(function(x) { return x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
+  var totDep = db.d.filter(function(x) { return x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
+  var totWith = db.w.filter(function(x) { return x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
   var netProf = totDep - totWith;
 
   var stBox = document.getElementById('aStats');
   if (stBox) {
     stBox.innerHTML =
-      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>TOTAL USERS</small><br><b style='font-size:18px;color:#38bdf8'>" + uKeys.length + "</b></div>" +
-      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>NET PROFIT</small><br><b style='font-size:18px;color:" + (netProf >= 0 ? "#4ade80" : "#f87171") + "'>₹" + netProf + "</b></div>" +
-      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>APPROVED DEP</small><br><b style='font-size:16px;color:#4ade80'>₹" + totDep + "</b></div>" +
-      "<div class='card' style='margin:0;text-align:center'><small style='color:#94a3b8'>PAID WITHDRAW</small><br><b style='font-size:16px;color:#facc15'>₹" + totWith + "</b></div>";
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#64748b'>TOTAL USERS</small><br><b style='font-size:18px;color:#1d4ed8'>" + uKeys.length + "</b></div>" +
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#64748b'>NET PROFIT</small><br><b style='font-size:18px;color:" + (netProf >= 0 ? "#16a34a" : "#dc2626") + "'>₹" + netProf + "</b></div>" +
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#64748b'>APPROVED DEP</small><br><b style='font-size:16px;color:#16a34a'>₹" + totDep + "</b></div>" +
+      "<div class='card' style='margin:0;text-align:center'><small style='color:#64748b'>PAID WITHDRAW</small><br><b style='font-size:16px;color:#d97706'>₹" + totWith + "</b></div>";
   }
 
   var nInp = document.getElementById('aNewsInp');
   if (nInp && document.activeElement !== nInp) nInp.value = db.news || "";
+  if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
+  if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
 
-  if (db.pay) {
-    if (document.activeElement !== pUpi) pUpi.value = db.pay.upi || "";
-    if (document.activeElement !== pBank) pBank.value = db.pay.bank || "";
+  var gBtn = document.getElementById('btnGlobalSusp');
+  if (gBtn) {
+    gBtn.innerText = db.susp.global ? "🔓 UNLOCK ALL MARKETS (CURRENTLY SUSPENDED)" : "🔒 SUSPEND ALL MARKETS";
+    gBtn.className = db.susp.global ? "tbtn g" : "tbtn r";
+  }
+  var sList = document.getElementById('aSuspList');
+  if (sList) {
+    sList.innerHTML = (db.susp.keys || []).map(function(k, idx) {
+      return "<span style='display:inline-flex;align-items:center;gap:6px;background:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:4px;margin:3px;font-weight:800'>" + esc(k) + " <button onclick='delManualSusp(" + idx + ")' style='background:none;border:none;color:#991b1b;font-weight:900;cursor:pointer'>✕</button></span>";
+    }).join('') || "<small style='color:#64748b'>No individual session keywords suspended</small>";
   }
 
-  document.getElementById('aMatches').innerHTML = (db.m || new Array()).map(function(m, idx) {
-    return "<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0f172a;border:1px solid #334155;border-radius:6px;margin-top:5px'><span><b>" + esc(m.t1) + "</b> vs <b>" + esc(m.t2) + "</b></span><button onclick='delMatch(" + idx + ")' style='background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold'>Delete</button></div>";
-  }).join('') || "<small style='color:#94a3b8'>No custom matches posted</small>";
+  document.getElementById('aMatches').innerHTML = db.m.map(function(m, idx) {
+    return "<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-top:5px'><span><b>" + esc(m.t1) + "</b> vs <b>" + esc(m.t2) + "</b></span><button onclick='delMatch(" + idx + ")' style='background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:800'>Delete</button></div>";
+  }).join('') || "<small style='color:#64748b'>No custom matches posted</small>";
 
   aD.innerHTML = db.d.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
-    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | ₹" + x.a + " (UTR: " + esc(x.utr) + ") <div style='float:right'><button onclick='appD(" + x.id + ")' class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px'>Approve</button> <button onclick='rejD(" + x.id + ")' class='r' style='border:none;color:#fff;padding:5px 8px;border-radius:4px'>Reject</button></div></div>";
+    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | ₹" + x.a + " (UTR: " + esc(x.utr) + ") <div style='float:right'><button onclick='appD(" + x.id + ")' class='g' style='border:none;color:#fff;padding:5px 10px;border-radius:4px;font-weight:800'>Approve</button> <button onclick='rejD(" + x.id + ")' class='r' style='border:none;color:#fff;padding:5px 8px;border-radius:4px;font-weight:800'>Reject</button></div></div>";
   }).join('') || "<div class='card'>No Pending Deposits</div>";
 
   aW.innerHTML = db.w.filter(function(x) { return x.st === "PENDING"; }).map(function(x) {
-    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | <b style='color:#f87171'>₹" + x.a + "</b><div style='background:#0f172a;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> " + esc(x.upi) + "</div><button data-pay='" + esc(x.upi) + "' onclick='navigator.clipboard.writeText(this.dataset.pay);toast(\"Copied!\")' style='background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-weight:bold'>Copy</button> <button onclick='markPaid(" + x.id + ")' class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>Mark Paid</button> <button onclick='rejW(" + x.id + ")' class='r' style='border:none;color:#fff;padding:4px 8px;border-radius:4px'>Reject</button></div>";
-  }).join('') || "<div class='card'>No Pending Withdraws</div>";
+    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b> | <b style='color:#dc2626'>₹" + x.a + "</b><div style='background:#f1f5f9;padding:6px;margin:5px 0;font-size:12px;border-radius:4px'><b>Pay To:</b> " + esc(x.upi) + "</div><button data-pay='" + esc(x.upi) + "' onclick='navigator.clipboard.writeText(this.dataset.pay);toast(\"Copied!\")' style='background:#facc15;color:#000;border:none;padding:4px 8px;border-radius:4px;font-weight:800'>Copy</button> <button onclick='markPaid(" + x.id + ")' class='b' style='border:none;color:#fff;padding:4px 10px;border-radius:4px;font-weight:800'>Mark Paid</button> <button onclick='rejW(" + x.id + ")' class='r' style='border:none;color:#fff;padding:4px 8px;border-radius:4px;font-weight:800'>Reject</button></div>";
+  }).join('') || "<div class='card'>No Pending Withdrawals</div>";
 
   aB.innerHTML = db.b.filter(function(x) { return x.st === "UNSETTLED"; }).map(function(x) {
-    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b>: " + esc(x.sel) + " (₹" + x.s + ") <div style='margin-top:5px'><button onclick='setB(" + x.id + ",\"WON\")' class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>WON</button> <button onclick='setB(" + x.id + ",\"LOST\")' class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px'>LOST</button></div></div>";
+    return "<div class='card'><b>" + esc(x.u.toUpperCase()) + "</b>: " + esc(x.sel) + " (₹" + x.s + ") <div style='margin-top:5px'><button onclick='setB(" + x.id + ",\"WON\")' class='g' style='border:none;color:#fff;padding:4px 10px;border-radius:4px;font-weight:800'>WON</button> <button onclick='setB(" + x.id + ",\"LOST\")' class='r' style='border:none;color:#fff;padding:4px 10px;border-radius:4px;font-weight:800'>LOST</button></div></div>";
   }).join('') || "<div class='card'>No Unsettled Bets</div>";
 
-  aUsers.innerHTML = uKeys.map(function(u) {
+  var q = (document.getElementById('usrSearchInp') ? document.getElementById('usrSearchInp').value : "").trim().toLowerCase();
+  var filteredUsers = uKeys.filter(function(u) { return !q || u.includes(q); });
+  aUsers.innerHTML = filteredUsers.map(function(u) {
     var o = db.u[u];
     var td = db.d.filter(function(x) { return x.u === u && x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
     var tw = db.w.filter(function(x) { return x.u === u && x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
-    var si = (o.banks || new Array()).map(function(b, i) { return "Bank " + (i + 1) + ": " + b.b + " (" + b.a + " / " + b.i + ")"; }).join(' | ') + (o.upi ? " | UPI: " + o.upi : "");
-    return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>' + esc(u.toUpperCase()) + '</b><div><button onclick="adjBal(\'' + esc(u) + '\',1)" style="background:#16a34a;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:bold">+₹</button> <button onclick="adjBal(\'' + esc(u) + '\',-1)" style="background:#dc2626;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:bold">-₹</button> <button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:bold">Pass</button></div></div><div style="font-size:11px;color:#cbd5e1;margin:3px 0">Pass: <b style="color:#facc15">' + esc(o.pass || o.p) + '</b> | Bal: <b style="color:#4ade80">₹' + o.bal + '</b></div><small>Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#38bdf8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
-  }).join('') || "<div class='card'>No users yet</div>";
+    var si = (o.banks || []).map(function(b, i) { return "Bank " + (i + 1) + ": " + b.b + " (" + b.a + " / " + b.i + ")"; }).join(' | ') + (o.upi ? " | UPI: " + o.upi : "");
+    return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>' + esc(u.toUpperCase()) + '</b><div><button onclick="adjBal(\'' + esc(u) + '\',1)" style="background:#16a34a;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">+₹</button> <button onclick="adjBal(\'' + esc(u) + '\',-1)" style="background:#dc2626;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">-₹</button> <button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:800">Pass</button></div></div><div style="font-size:11px;color:#334155;margin:3px 0">Pass: <b style="color:#d97706">' + esc(o.pass || o.p) + '</b> | Bal: <b style="color:#16a34a">₹' + o.bal + '</b></div><small style="color:#64748b">Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#1d4ed8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
+  }).join('') || "<div class='card'>No users found</div>";
+
+  var chatSel = document.getElementById('admChatUserSel');
+  if (chatSel) {
+    var prevVal = chatSel.value;
+    var chatUsers = Array.from(new Set(Object.keys(db.chat || {}).concat(uKeys)));
+    chatSel.innerHTML = '<option value="">-- Select User Conversation --</option>' + chatUsers.map(function(u) {
+      var cnt = (db.chat[u] || []).length;
+      return '<option value="' + esc(u) + '">' + esc(u.toUpperCase()) + (cnt ? ' (' + cnt + ' msgs)' : '') + '</option>';
+    }).join('');
+    if (prevVal) chatSel.value = prevVal;
+    renderAdmChat();
+  }
 }
 
 function markPaid(id) {
