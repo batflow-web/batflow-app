@@ -2055,6 +2055,10 @@ function setB(id, r) {
   sync(1);
   toast("Bet Settled as " + r);
 }
+   window.onerror = function(msg, url, line) {
+  alert("JS Error on Line " + line + ":\n" + msg);
+};
+
 </script>
 </body>
 </html>
