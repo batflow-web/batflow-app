@@ -1980,7 +1980,7 @@ function renderA() {
     return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>' + esc(u.toUpperCase()) + '</b><div><button onclick="adjBal(\'' + esc(u) + '\',1)" style="background:#16a34a;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">+₹</button> <button onclick="adjBal(\'' + esc(u) + '\',-1)" style="background:#dc2626;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">-₹</button> <button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:800">Pass</button></div></div><div style="font-size:11px;color:#334155;margin:3px 0">Pass: <b style="color:#d97706">' + esc(o.pass || o.p) + '</b> | Bal: <b style="color:#16a34a">₹' + o.bal + '</b></div><small style="color:#64748b">Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#1d4ed8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
   }).join('') || "<div class='card'>No users found</div>";
 
-  var chatSel = document.getElementById('admChatUserSel');
+    var chatSel = document.getElementById('admChatUserSel');
   if (chatSel) {
     var prevVal = chatSel.value;
     var chatUsers = Array.from(new Set(Object.keys(db.chat || {}).concat(uKeys)));
