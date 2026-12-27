@@ -390,21 +390,21 @@ const CLOUD = "https://firebaseio.com";
 const PAY_CLOUD = "https://firebaseio.com";
 
 var db = JSON.parse(localStorage.getItem('bf_db')) || {
-  u: { _init: true }, d: [], w: [], b: [], m: [], chat: {},
-  susp: { global: false, keys: [] },
+  u: { _init: true }, d: new Array(), w: new Array(), b: new Array(), m: new Array(), chat: {},
+  susp: { global: false, keys: new Array() },
   adminPass: "Veer@1990",
   pay: { upi: "", bank: "" },
   news: ""
 };
 function ensureDbShape() {
   if (!db.u) db.u = { _init: true };
-  if (!db.d) db.d = [];
-  if (!db.w) db.w = [];
-  if (!db.b) db.b = [];
-  if (!db.m) db.m = [];
+  if (!db.d) db.d = new Array();
+  if (!db.w) db.w = new Array();
+  if (!db.b) db.b = new Array();
+  if (!db.m) db.m = new Array();
   if (!db.chat) db.chat = {};
-  if (!db.susp) db.susp = { global: false, keys: [] };
-  if (!db.susp.keys) db.susp.keys = [];
+  if (!db.susp) db.susp = { global: false, keys: new Array() };
+  if (!db.susp.keys) db.susp.keys = new Array();
   if (!db.adminPass) db.adminPass = "Veer@1990";
   if (!db.pay) db.pay = { upi: "", bank: "" };
 }
@@ -413,7 +413,7 @@ ensureDbShape();
 var me = "", authMode = "login", matchFilter = "all", admTab = "ov";
 var rateTimer = null, scoreTimer = null, cloudTimer = null;
 var tvUrl = "", matchId = "", deferredPrompt = null;
-var curSec = "home", isPushing = false, matchCache = [], slipData = null;
+var curSec = "home", isPushing = false, matchCache = new Array(), slipData = null;
 var curLiveRef = null;
 
 function toast(msg, isErr) {
@@ -448,7 +448,7 @@ function setAdmTab(tab, btn) {
   admTab = tab;
   document.querySelectorAll('.admtab').forEach(function(b) { b.classList.remove('act'); });
   if (btn) btn.classList.add('act');
-  ['ov', 'pay', 'mkt', 'usr', 'sup'].forEach(function(x) {
+  new Array('ov', 'pay', 'mkt', 'usr', 'sup').forEach(function(x) {
     document.getElementById('adm_' + x).classList.toggle('hide', x !== tab);
   });
   renderA();
@@ -487,7 +487,7 @@ function showSec(s) {
     closeSlip();
     closeBook();
   }
-  ['home', 'matchView', 'prof', 'dep', 'with', 'bets', 'chat'].forEach(function(x) {
+  new Array('home', 'matchView', 'prof', 'dep', 'with', 'bets', 'chat').forEach(function(x) {
     document.getElementById(x).classList.toggle('hide', x !== s);
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -603,7 +603,7 @@ function doLogout() {
 function demoLogin() {
   ensureDbShape();
   if (!db.u["demo_user"]) {
-    db.u["demo_user"] = { pass: "Demo@123", bal: 25000, refBy: "", refEarn: 0, banks: [], upi: "" };
+    db.u["demo_user"] = { pass: "Demo@123", bal: 25000, refBy: "", refEarn: 0, banks: new Array(), upi: "" };
   } else if (db.u["demo_user"].bal < 5000) {
     db.u["demo_user"].bal = 25000;
   }
@@ -659,7 +659,7 @@ async function enterApp() {
       return toast("Password needs 1 Capital, 1 Small, 1 Number & 1 Symbol!", true);
     }
     var validRef = (ref && ref !== u && ref !== "_init" && db.u[ref]) ? ref : "";
-    db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: [], upi: "" };
+    db.u[u] = { pass: p, bal: 0, refBy: validRef, refEarn: 0, banks: new Array(), upi: "" };
     await sync(1);
     toast("Account created successfully!");
   } else {
@@ -692,7 +692,7 @@ function sendUserChat() {
   var inp = document.getElementById('uChatInp');
   var txt = inp.value.trim();
   if (!txt || !me) return;
-  if (!db.chat[me]) db.chat[me] = [];
+  if (!db.chat[me]) db.chat[me] = new Array();
   db.chat[me].push({ from: "u", txt: txt, t: nowTimeStr() });
   inp.value = "";
   renderU();
@@ -721,7 +721,7 @@ function sendAdminChat() {
   var txt = inp.value.trim();
   if (!target) return toast("Select a user first!", true);
   if (!txt) return;
-  if (!db.chat[target]) db.chat[target] = [];
+  if (!db.chat[target]) db.chat[target] = new Array();
   db.chat[target].push({ from: "a", txt: txt, t: nowTimeStr() });
   inp.value = "";
   renderAdmChat();
@@ -764,20 +764,20 @@ async function smFetch(endpoint) {
     var res = await fetch("/api/sm?path=" + encodeURIComponent(endpoint));
     var json = await res.json();
     if (json && json.data) return json;
-    return { data: [], err: (json && json.message) ? json.message : "No data" };
+    return { data: new Array(), err: (json && json.message) ? json.message : "No data" };
   } catch (e) {
-    return { data: [], err: String(e) };
+    return { data: new Array(), err: String(e) };
   }
 }
 
 function parseFancyBet(sel) {
   var m = String(sel || "").match(/^(.*) (YES|NO) \((\d+)\)$/);
   if (!m) return null;
-  return { market: m[1].trim(), side: m[2], line: Number(m[3]) };
+  return { market: m.at(1).trim(), side: m.at(2), line: Number(m.at(3)) };
 }
 
 function getFancyMarketStats(mid, mktName) {
-  var bets = (db.b || []).filter(function(b) {
+  var bets = (db.b || new Array()).filter(function(b) {
     if (b.u !== me || b.st !== "UNSETTLED" || String(b.mid) !== String(mid)) return false;
     var p = parseFancyBet(b.sel);
     return p && p.market === mktName;
@@ -787,7 +787,7 @@ function getFancyMarketStats(mid, mktName) {
   var lines = bets.map(function(b) { return parseFancyBet(b.sel).line; });
   var minR = Math.max(0, Math.min.apply(null, lines) - 4);
   var maxR = Math.max.apply(null, lines) + 4;
-  var rows = [];
+  var rows = new Array();
   var worstLoss = 0;
 
   for (var r = minR; r <= maxR; r++) {
@@ -827,7 +827,7 @@ function closeBook() {
 }
 
 function getMatchOddsPosition(mid, t1, t2, o1, o2) {
-  var bets = (db.b || []).filter(function(b) {
+  var bets = (db.b || new Array()).filter(function(b) {
     if (b.u !== me || b.st !== "UNSETTLED" || String(b.mid) !== String(mid)) return false;
     return !b.sel.includes("[BM]") && !b.sel.startsWith("Toss ") &&
            (b.sel.endsWith(" Back") || b.sel.endsWith(" Lay")) &&
@@ -887,14 +887,13 @@ function doMatchCashout(t1, t2, o1, o2) {
   if (curLiveRef) curLiveRef.refresh();
 }
 
-
 var sessionSettleTimers = {};
 function scheduleFastSessionSettle(mid, mktName, actualRuns) {
   var key = String(mid) + "_" + mktName;
   if (sessionSettleTimers[key]) return;
   sessionSettleTimers[key] = setTimeout(function() {
     var settled = false;
-    (db.b || []).forEach(function(b) {
+    (db.b || new Array()).forEach(function(b) {
       if (b.st !== "UNSETTLED" || String(b.mid) !== String(mid)) return;
       var p = parseFancyBet(b.sel);
       if (p && p.market === mktName) {
@@ -948,8 +947,8 @@ function autoSettleSportmonks(fixtures) {
 
         var ldMatch = b.sel.match(/^Last Digit (\d) \((.*)\)$/);
         if (ldMatch && f.runs && f.runs.length) {
-          var pickedDigit = Number(ldMatch[1]);
-          var targetTeam = ldMatch[2].toLowerCase();
+          var pickedDigit = Number(ldMatch.at(1));
+          var targetTeam = ldMatch.at(2).toLowerCase();
           var inn = f.runs.find(function(r) {
             return (r.team_id === f.localteam_id && ltName.includes(targetTeam)) ||
                    (r.team_id === f.visitorteam_id && vtName.includes(targetTeam));
@@ -971,16 +970,16 @@ function autoSettleSportmonks(fixtures) {
 function isMarketSuspended(mktName, liveState) {
   if (db.susp && db.susp.global) return "SUSPENDED";
   if (liveState && liveState.autoSuspReason) return liveState.autoSuspReason;
-  var keys = (db.susp && db.susp.keys) ? db.susp.keys : [];
+  var keys = (db.susp && db.susp.keys) ? db.susp.keys : new Array();
   var low = String(mktName || "").toLowerCase();
   for (var i = 0; i < keys.length; i++) {
-    if (keys[i] && low.includes(String(keys[i]).toLowerCase())) return "SUSPENDED";
+    if (keys.at(i) && low.includes(String(keys.at(i)).toLowerCase())) return "SUSPENDED";
   }
   return "";
 }
 
 function openMatchByIdx(idx) {
-  var m = matchCache[idx];
+  var m = matchCache.at(idx);
   if (!m) return;
   matchId = m.id || "";
   tvUrl = m.tv || "";
@@ -997,7 +996,7 @@ function openMatchByIdx(idx) {
   document.getElementById('bowlerBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8">Loading live bowler data...</td></tr>';
 
   var t1Safe = esc(m.t1), t2Safe = esc(m.t2), prevO1 = "", fancyTab = "all";
-  var liveBalls = [], lastWktCount = -1, autoSuspTimer = null;
+  var liveBalls = new Array(), lastWktCount = -1, autoSuspTimer = null;
 
   function getTeamPower(name) {
     var n = String(name || "").toLowerCase();
@@ -1020,7 +1019,7 @@ function openMatchByIdx(idx) {
     p1: p1, p2: p2,
     batTeam: m.t1, isSecondInn: false, target: 0,
     runs: 0, wkts: 0, overs: 0, crr: 8.5, rrr: 0, remBalls: 120,
-    batters: [],
+    batters: new Array(),
     overScores: {},
     autoSuspReason: ""
   };
@@ -1079,7 +1078,7 @@ function openMatchByIdx(idx) {
 
   function buildFairdealMarkets() {
     var st = liveState;
-    var list = [];
+    var list = new Array();
 
     if (!st.started) {
       var t1_20 = Math.round(115 + st.p1 * 1.08);
@@ -1130,7 +1129,6 @@ function openMatchByIdx(idx) {
     list.push({ cat: "oddeven", name: "20 Over Odd/Even (" + st.batTeam + ")", no: "EVEN", yes: "ODD", noRate: 1.96, yesRate: 1.96 });
     return list;
   }
-
 
   function renderMarkets(o1, o2, sessions, ballsArr) {
     if (!ballsArr || !ballsArr.length) {
@@ -1237,8 +1235,8 @@ function openMatchByIdx(idx) {
 
       if (d.odds && d.odds.length) {
         var mw = d.odds.find(function(o) { return String(o.market_id) === "1" || (o.name && o.name.toLowerCase().includes("match winner")); });
-        if (mw && mw.bookmaker && mw.bookmaker.length && mw.bookmaker[0].odds) {
-          var oArr = mw.bookmaker[0].odds;
+        if (mw && mw.bookmaker && mw.bookmaker.length && mw.bookmaker.at(0).odds) {
+          var oArr = mw.bookmaker.at(0).odds;
           var oddHome = oArr.find(function(x) { return x.label === "1" || x.label === m.t1; });
           var oddAway = oArr.find(function(x) { return x.label === "2" || x.label === m.t2; });
           if (oddHome && oddAway) {
@@ -1260,7 +1258,7 @@ function openMatchByIdx(idx) {
         if (r1) document.getElementById('mvS1').innerText = r1.score + "/" + r1.wickets + " (" + r1.overs + ")";
         if (r2) document.getElementById('mvS2').innerText = r2.score + "/" + r2.wickets + " (" + r2.overs + ")";
 
-        var curInn = d.runs[d.runs.length - 1];
+        var curInn = d.runs.at(-1);
         if (curInn) {
           var newWkts = Number(curInn.wickets || 0);
           if (lastWktCount !== -1 && newWkts > lastWktCount) {
@@ -1287,7 +1285,7 @@ function openMatchByIdx(idx) {
           var innPrefix = liveState.isSecondInn ? "2nd Inn " : "";
           if (ballsPart === 0 && wholeOv > 0) {
             liveState.overScores[wholeOv] = liveState.runs;
-            [6, 10, 15, 20].forEach(function(ovMark) {
+            new Array(6, 10, 15, 20).forEach(function(ovMark) {
               if (wholeOv >= ovMark && liveState.overScores[ovMark] !== undefined) {
                 scheduleFastSessionSettle(matchId, innPrefix + ovMark + " Over Runs (" + liveState.batTeam + ")", liveState.overScores[ovMark]);
               }
@@ -1304,7 +1302,7 @@ function openMatchByIdx(idx) {
       document.getElementById('mvSt').innerHTML = statusLine;
 
       if (d.balls && d.balls.length) {
-        var latestBall = d.balls[d.balls.length - 1];
+        var latestBall = d.balls.at(-1);
         if (latestBall && latestBall.score && latestBall.score.is_wicket) {
           triggerTempSuspend("SUSPENDED • BALL RUNNING", 5000);
         }
@@ -1318,7 +1316,7 @@ function openMatchByIdx(idx) {
 
       if (d.batting && d.batting.length) {
         var outBats = d.batting.filter(function(b) { return b.fow_score; });
-        var lastOut = outBats[outBats.length - 1];
+        var lastOut = outBats.at(-1);
         var lastFow = lastOut ? Number(lastOut.fow_score || 0) : 0;
         var pRuns = Math.max(0, liveState.runs - lastFow);
         document.getElementById('mvPship').innerText = "Partnership: " + pRuns + " runs";
@@ -1340,7 +1338,7 @@ function openMatchByIdx(idx) {
       }
 
       if (d.bowling && d.bowling.length) {
-        var bw = d.bowling[d.bowling.length - 1];
+        var bw = d.bowling.at(-1);
         var bNm = pMap[bw.player_id] || ("Bowler " + bw.player_id);
         document.getElementById('bowlerBody').innerHTML = "<tr><td><b>" + esc(bNm) + "*</b></td><td>" + (bw.overs || 0) + "</td><td>" + (bw.runs || 0) + "</td><td>" + (bw.medians || 0) + "</td><td>" + (bw.wickets || 0) + "</td><td>" + (bw.rate || 0) + "</td></tr>";
       } else {
@@ -1408,43 +1406,20 @@ function formatSMFixture(f, isLive) {
 }
 
 function loadMatches() {
-  var custom = (db.m || []).map(function(m) {
+  var custom = (db.m || new Array()).map(function(m) {
     return { id: "custom_" + m.id, t1: m.t1, t2: m.t2, s1: "Live", s2: "In-Play", st: "Live Exchange Active", tv: m.tv || "", ms: "live", sr: "BATFLOW SPECIAL" };
   });
   document.getElementById('liveBox').innerHTML = "<div class='card' style='text-align:center;color:#1e3a8a;font-weight:700'>Loading live & upcoming matches...</div>";
 
-  var dStart = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-  var dEnd = new Date(Date.now() + 4 * 86400000).toISOString().split('T')[0];
+  var dStart = new Date(Date.now() - 86400000).toISOString().split('T').at(0);
+  var dEnd = new Date(Date.now() + 4 * 86400000).toISOString().split('T').at(0);
 
   var pLive = smFetch("/livescores?include=localteam,visitorteam,runs,league");
   var pFix = smFetch("/fixtures?filter[starts_between]=" + dStart + "," + dEnd + "&include=localteam,visitorteam,runs,league");
 
-  Promise.all([pLive, pFix]).then(function(results) {
-    var r0 = results[0], r1 = results[1];
-    var liveArr = (r0 && Array.isArray(r0.data)) ? r0.data : [];
-    var fixArr = (r1 && Array.isArray(r1.data)) ? r1.data : [];
-
-    autoSettleSportmonks(liveArr.concat(fixArr));
-
-    var seenIds = {}, combined = [];
-    liveArr.forEach(function(f) {
-      if (f.status !== "Finished" && !seenIds[f.id]) { seenIds[f.id] = true; combined.push(formatSMFixture(f, true)); }
-    });
-    fixArr.forEach(function(f) {
-      if (f.status !== "Finished" && !seenIds[f.id]) { seenIds[f.id] = true; combined.push(formatSMFixture(f, !!f.live)); }
-    });
-
-    if (!custom.length && !combined.length) {
-      combined = [
-        { id: "demo_1", t1: "India", t2: "Australia", s1: "Yet to bat", s2: "Yet to bat", st: "Advance Match & Session Bets Open", tv: "", ms: "live", sr: "T20 INTERNATIONAL" },
-        { id: "demo_2", t1: "South Africa W", t2: "India W", s1: "Yet to bat", s2: "Yet to bat", st: "In-Play Session Active", tv: "", ms: "live", sr: "WOMENS T20 SERIES" }
-      ];
-    }
-
-    matchCache = custom.concat(combined.slice(0, 40));
-    renderMatchCards();
-  });
-}
+  Promise.all(new Array(pLive, pFix)).then(function(results) {
+    var r0 = results.at(0), r1 = results.at(1);
+    var liveArr = (r0 && Array.isArray(r0.data)) ? r0.data : new Array();
 function openSlip(sel, odd) {
   slipData = { sel: sel, odd: odd };
   document.getElementById('slipSel').innerText = sel;
@@ -1490,7 +1465,7 @@ function updSlipWin() {
         });
         if (isOpposite) {
           var newWorst = 0;
-          var lines = prevStats.bets.map(function(b) { return parseFancyBet(b.sel).line; }).concat([p.line]);
+          var lines = prevStats.bets.map(function(b) { return parseFancyBet(b.sel).line; }).concat(new Array(p.line));
           var minR = Math.max(0, Math.min.apply(null, lines) - 4);
           var maxR = Math.max.apply(null, lines) + 4;
           for (var r = minR; r <= maxR; r++) {
@@ -1565,7 +1540,7 @@ function confirmBet() {
 
 function saveUserBank() {
   var u = db.u[me];
-  if (!u.banks) u.banks = [];
+  if (!u.banks) u.banks = new Array();
   if (u.banks.length >= 2) return toast("Maximum 2 Bank Accounts allowed!", true);
   var h = bHolder.value.trim(), b = bName.value.trim(), a = bAcc.value.trim(), i = bIfsc.value.trim().toUpperCase();
   if (!h || !b || !a || !i) return toast("Fill all Bank Details!", true);
@@ -1590,7 +1565,7 @@ function saveUserUpi() {
 function renderU() {
   var u = db.u[me];
   if (!u) return;
-  if (!u.banks) u.banks = [];
+  if (!u.banks) u.banks = new Array();
 
   var newsEl = document.getElementById('newsTicker');
   if (newsEl && db.news) newsEl.innerText = db.news;
@@ -1661,7 +1636,7 @@ function renderU() {
 
   var uChat = document.getElementById('uChatBox');
   if (uChat) {
-    var msgs = (db.chat && db.chat[me]) ? db.chat[me] : [];
+    var msgs = (db.chat && db.chat[me]) ? db.chat[me] : new Array();
     uChat.innerHTML = msgs.length
       ? msgs.map(function(m) {
           return "<div class='" + (m.from === 'u' ? 'msg-u' : 'msg-a') + "'>" + esc(m.txt) + "<span class='msg-time'>" + (m.from === 'u' ? 'You' : 'Admin Support') + " • " + esc(m.t || '') + "</span></div>";
@@ -1815,7 +1790,7 @@ function renderA() {
   }
   var sList = document.getElementById('aSuspList');
   if (sList) {
-    sList.innerHTML = (db.susp.keys || []).map(function(k, idx) {
+    sList.innerHTML = (db.susp.keys || new Array()).map(function(k, idx) {
       return "<span style='display:inline-flex;align-items:center;gap:6px;background:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:4px;margin:3px;font-weight:800'>" + esc(k) + " <button onclick='delManualSusp(" + idx + ")' style='background:none;border:none;color:#991b1b;font-weight:900;cursor:pointer'>✕</button></span>";
     }).join('') || "<small style='color:#64748b'>No individual session keywords suspended</small>";
   }
@@ -1842,7 +1817,7 @@ function renderA() {
     var o = db.u[u];
     var td = db.d.filter(function(x) { return x.u === u && x.st === "APPROVED"; }).reduce(function(s, x) { return s + x.a; }, 0);
     var tw = db.w.filter(function(x) { return x.u === u && x.st === "PAID"; }).reduce(function(s, x) { return s + x.a; }, 0);
-    var si = (o.banks || []).map(function(b, i) { return "Bank " + (i + 1) + ": " + b.b + " (" + b.a + " / " + b.i + ")"; }).join(' | ') + (o.upi ? " | UPI: " + o.upi : "");
+    var si = (o.banks || new Array()).map(function(b, i) { return "Bank " + (i + 1) + ": " + b.b + " (" + b.a + " / " + b.i + ")"; }).join(' | ') + (o.upi ? " | UPI: " + o.upi : "");
     return '<div class="ubox"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>' + esc(u.toUpperCase()) + '</b><div><button onclick="adjBal(\'' + esc(u) + '\',1)" style="background:#16a34a;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">+₹</button> <button onclick="adjBal(\'' + esc(u) + '\',-1)" style="background:#dc2626;color:#fff;border:none;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:800">-₹</button> <button onclick="resetUserPass(\'' + esc(u) + '\')" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:800">Pass</button></div></div><div style="font-size:11px;color:#334155;margin:3px 0">Pass: <b style="color:#d97706">' + esc(o.pass || o.p) + '</b> | Bal: <b style="color:#16a34a">₹' + o.bal + '</b></div><small style="color:#64748b">Dep: ₹' + td + ' | With: ₹' + tw + ' | Ref Earn: ₹' + (o.refEarn || 0) + '</small>' + (si ? '<div style="font-size:11px;color:#1d4ed8;margin-top:3px"><b>Saved Payout:</b> ' + esc(si) + '</div>' : '') + '</div>';
   }).join('') || "<div class='card'>No users found</div>";
 
@@ -1851,7 +1826,7 @@ function renderA() {
     var prevVal = chatSel.value;
     var chatUsers = Array.from(new Set(Object.keys(db.chat || {}).concat(uKeys)));
     chatSel.innerHTML = '<option value="">-- Select User Conversation --</option>' + chatUsers.map(function(u) {
-      var cnt = (db.chat[u] || []).length;
+      var cnt = (db.chat[u] || new Array()).length;
       return '<option value="' + esc(u) + '">' + esc(u.toUpperCase()) + (cnt ? ' (' + cnt + ' msgs)' : '') + '</option>';
     }).join('');
     if (prevVal) chatSel.value = prevVal;
